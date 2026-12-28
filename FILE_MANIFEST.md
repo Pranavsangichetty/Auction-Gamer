@@ -3,7 +3,7 @@
 SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 1 (2026-12-28). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
 
 - `.env.example` — `20257c528d73bce8f2d46c93415d99a1b1c82906dd36f7cecc8eb8111d38e8a6`
-- `.gitattributes` — `db75ba65da7c845cb1023facc1fabbf5eb4b7b1371b5ddfab2d92be10c6f691d`
+- `.gitattributes` — `ff179429193c279ace0a4362ff43478a8412390160a4a29843c1a31a191a5c42`
 - `.gitignore` — `934c31ec86993eeaa4aa1c80ab6aea47c1187359f5f097062542254c4cae7d8c`
 - `assets/README.md` — `67882c9e9d7a0c2b2f908b8e5f77618ea6b11faa6f4bc4baa85608dd858666e7`
 - `backend/.env.example` — `bfb56ca551430e5a203d7d1c8fb2238af805ad0267fdd53b3097384a9410169e`
@@ -76,7 +76,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `frontend/package.json` — `56d32327f540f459842785186eb3facd67527f39d939d992c56e1b237dd77c6a`
 - `frontend/postcss.config.mjs` — `141ef24ca27a99d08962210fdf20212d3435fdcfa21b46cd88b44d22f751dfae`
 - `frontend/README.md` — `70b3d6480e8ce743c38eb70010298e7ddb50647d083e314ab3face6d9ca892a3`
-- `frontend/src/app/favicon.ico` — `7ee5c0eb17221a11ff38e4e15ddc51687abc6d633a514f2dd3516d8721ac3c2b`
+- `frontend/src/app/favicon.ico` — `2b8ad2d33455a8f736fc3a8ebf8f0bdea8848ad4c0db48a2833bd0f9cd775932`
 - `frontend/src/app/globals.css` — `04a0635330791556ffd2f08e2fbd2139620f1fbadb41e98bbdc99386b1b53c09`
 - `frontend/src/app/layout.tsx` — `ed3723bcc8cc3e86a6468fd12b6ebc8671d38d07cf12b85bd2534acb0734f38a`
 - `frontend/src/app/login/page.tsx` — `ae5b611a46988b5adcaa57241997477f01b1ed24b5f096d33944b965372396a3`

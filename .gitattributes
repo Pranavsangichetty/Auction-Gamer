@@ -4,3 +4,5 @@
 *.jpg binary
 *.glb binary
 *.blend binary
+*.ico binary
+*.woff2 binary
