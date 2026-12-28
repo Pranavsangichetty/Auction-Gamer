@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -58,8 +59,11 @@ export function WarRoom() {
           Welcome, <span className="gold-text">{user?.display_name}</span>
         </h1>
         <p className="mt-3 max-w-2xl text-white/65">
-          Your seat is secured. Rooms, the player catalogue and the live auction floor open in upcoming
-          releases.
+          Your seat is secured. Study the{" "}
+          <Link href="/franchises" className="text-gold-300 underline underline-offset-2">franchises</Link>, the{" "}
+          <Link href="/players" className="text-gold-300 underline underline-offset-2">player pool</Link> and the{" "}
+          <Link href="/auction/2026" className="text-gold-300 underline underline-offset-2">2026 auction record</Link>.
+          Rooms and the live auction floor open in upcoming releases.
         </p>
       </header>
 

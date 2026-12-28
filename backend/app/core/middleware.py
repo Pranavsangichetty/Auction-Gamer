@@ -51,8 +51,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers.setdefault(
             "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
         )
-        if request.url.path.startswith("/api/v1/auth") or request.url.path.startswith(
-            "/api/v1/users"
-        ):
+        if request.url.path.startswith(("/api/v1/auth", "/api/v1/users", "/api/v1/admin")):
             response.headers["Cache-Control"] = "no-store"
+        elif request.url.path.startswith("/api/v1/"):
+            # Catalogue data is per-user authorised; never cache it in shared caches.
+            response.headers.setdefault("Cache-Control", "private, max-age=60")
         return response

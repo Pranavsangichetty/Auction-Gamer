@@ -13,7 +13,7 @@
 
 ## Current status
 
-Phase 1 (foundation and authentication) is implemented. See `docs/PHASE_1_COMPLETION_REPORT.md`. No auction, player data, AI or 3D features exist yet.
+Phases 1 (foundation and authentication) and 2 (IPL 2026 data foundation) are implemented. See `docs/PHASE_1_COMPLETION_REPORT.md` and `docs/PHASE_2_COMPLETION_REPORT.md`. There is no auction bidding, AI or 3D yet.
 
 ## Quick start (local development)
 
@@ -29,6 +29,7 @@ cd backend
 Copy-Item .env.example .env            # set DATABASE_URL, TEST_DATABASE_URL and JWT_SECRET
 uv sync
 uv run alembic upgrade head
+uv run python -m app.data_import.cli import   # load the IPL 2026 dataset (idempotent)
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 # 3. Frontend (http://localhost:3000), in a second terminal
@@ -53,7 +54,7 @@ See `backend/README.md`, `frontend/README.md` and `docs/SECURITY.md` for details
 
 - `CORTEX_CODE_PROMPT.md`: Phase 0 audit prompt to paste into Cortex Code.
 - `docs/`: product, architecture, auction rules, CFAI, simulation, 3D, data, security, testing and roadmap specifications.
-- `data/ipl_2026/`: blank CSV import templates only. No player, statistic, price or outcome rows are fabricated.
+- `data/ipl_2026/`: IPL 2026 facts extracted from official sources, each row with its source and verification status, plus header-only templates. Raw source documents are not committed. See `data/ipl_2026/README.md`.
 - `backend/`: FastAPI API with authentication, SQLAlchemy 2 models and Alembic migrations.
 - `frontend/`: Next.js 15 web client.
 - `assets/`: 3D asset guidance (no assets yet).

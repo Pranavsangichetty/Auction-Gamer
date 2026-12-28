@@ -2,7 +2,7 @@
 
 ## Source-grounded historical frame
 
-The official IPL 2026 retention announcement states: 173 retained players (49 overseas), 77 available slots, combined auction purse ₹237.55 crore, maximum squad size 25 and auction date 16 December 2025 in Abu Dhabi. The official IPL auction portal reports 77 players sold and aggregate spend of ₹215.45 crore. The same portal page states 29 overseas players sold in its overview text and 28 in its statistics tile, so the overseas sold count is recorded as `conflicting`. Sources:
+The official IPL 2026 retention announcement states: 173 retained players (49 overseas), 77 available slots, combined auction purse ₹237.55 crore, maximum squad size 25 and auction date 16 December 2025 in Abu Dhabi. The official IPL auction portal reports 77 players sold and aggregate spend of ₹215.45 crore. The same portal page states 29 overseas players sold in its overview text and 28 in its statistics tile. Phase 2 traced the difference to one player record and uses 29 (see R-26). Sources:
 - https://www.iplt20.com/news/article/tata-ipl-2026-player-retentions-announced
 - https://www.iplt20.com/auction/2026
 
@@ -46,7 +46,7 @@ Source keys:
 | R-04 | Squad minimum | Not stated in any retrieved official source | none | UNCONFIRMED | Blocked for historical mode. Simulation may use a labelled `game_assumption` |
 | R-05 | Overseas squad maximum | 8 per franchise. For all 10 teams retained overseas plus available overseas slots equals 8 and every post-auction squad on [PORTAL] has 7 or 8 overseas players | [RET] [PORTAL] | VERIFIED_DERIVED | `official_event_fact`; governing clause text not yet obtained |
 | R-06 | Overseas playing XI maximum | 4 is widely reported | [MPC] not retrievable | UNCONFIRMED | Match eligibility only, not a bidding cap. Used by CFAI XI estimation as `game_assumption` until verified |
-| R-07 | Auction purse per franchise (total) | ₹125 crore. For all 10 teams retained spend plus remaining purse equals ₹125 crore | [RET] | VERIFIED_DERIVED | No official sentence states ₹125 crore for 2026; [REG] states ₹120 crore for 2025 only |
+| R-07 | Auction purse per franchise (total) | ₹125 crore. For all 10 teams retained spend plus remaining purse equals ₹125 crore. Phase 2: the official auction overview page description also states "an increased ₹125-crore salary cap" | [RET] [PORTAL] | VERIFIED | The overview uses the term "salary cap" for the auction purse; [REG] defines the salary cap differently (₹151 crore), so the label differs between official sources |
 | R-08 | Remaining auction purse per franchise | Team-specific values in the [RET] table (₹2.75 crore to ₹64.3 crore) | [RET] | VERIFIED | Import per team. Never assign identical purses |
 | R-09 | Salary cap | ₹151 crore for 2026 (auction purse plus incremental performance pay plus match fees) | [REG] | VERIFIED | Not an auction constraint. Do not use as purse |
 | R-10 | Purse constraint during bidding | A franchise cannot commit more than its remaining purse | [RET] purse figures | VERIFIED_DERIVED | Enforced by bid validator |
@@ -65,7 +65,7 @@ Source keys:
 | R-23 | Accelerated rounds | After the first 70 players franchises nominate unsold players for accelerated rounds | [MI] | SECONDARY | Optional configurable phase; label `secondary_verified` |
 | R-24 | Lot clock and anti-snipe | No official value | none | UNCONFIRMED | `game_assumption` |
 | R-25 | Event facts | 77 sold, ₹215.45 crore spent, 38 uncapped sold | [PORTAL] | VERIFIED | Benchmark facts only |
-| R-26 | Overseas players sold | 29 (overview text) versus 28 (statistics tile) on the same page | [PORTAL] | CONFLICTING | Do not use as a validation target until resolved |
+| R-26 | Overseas players sold | 29. Phase 2 found the cause of the 29 versus 28 difference: the official player record for Rachin Ravindra (nationality New Zealand) carries `isOverseas=false`. Counting by nationality gives 29, matching the published text | [PORTAL] | VERIFIED (conflict documented) | 29 is used. The tile value 28 and the flag error stay in `source_conflicts` |
 
 **Important:** Rules marked UNCONFIRMED must not be silently assigned a value. A development simulation may use explicitly labelled provisional assumptions and must show them in the room rules summary. Historical-fidelity mode remains blocked for R-04, R-21 and R-24 until official sources are captured.
 

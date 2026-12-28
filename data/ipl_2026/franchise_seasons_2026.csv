@@ -1,0 +1,11 @@
+franchise_code,season,retained_player_count,retained_overseas_count,retained_spend_inr_crore,remaining_purse_inr_crore,total_purse_inr_crore,available_slots,available_overseas_slots,post_auction_purse_inr_crore,post_auction_squad_size,post_auction_overseas_count,source_code,post_auction_source_code,verification_status,notes
+CSK,2026,16,4,81.6,43.4,125,9,4,2.4,25,8,ipl2026_retentions_article,ipl2026_auction_overview_page,verified,Per-player retention amounts do not sum to the published total.
+DC,2026,17,3,103.2,21.8,125,8,5,0.35,25,8,ipl2026_retentions_article,ipl2026_auction_overview_page,verified,Per-player retention amounts do not sum to the published total.
+GT,2026,20,4,112.1,12.9,125,5,4,1.95,25,7,ipl2026_retentions_article,ipl2026_auction_overview_page,verified,
+KKR,2026,12,2,60.7,64.3,125,13,6,0.45,25,7,ipl2026_retentions_article,ipl2026_auction_overview_page,verified,Per-player retention amounts do not sum to the published total.
+LSG,2026,19,4,102.05,22.95,125,6,4,4.55,25,7,ipl2026_retentions_article,ipl2026_auction_overview_page,verified,
+MI,2026,20,7,122.25,2.75,125,5,1,0.55,25,8,ipl2026_retentions_article,ipl2026_auction_overview_page,verified,
+PBKS,2026,21,6,113.5,11.5,125,4,2,3.5,25,8,ipl2026_retentions_article,ipl2026_auction_overview_page,verified,
+RCB,2026,17,6,108.6,16.4,125,8,2,0.25,25,7,ipl2026_retentions_article,ipl2026_auction_overview_page,verified,
+RR,2026,16,7,108.95,16.05,125,9,1,2.65,25,8,ipl2026_retentions_article,ipl2026_auction_overview_page,verified,Per-player retention amounts do not sum to the published total.
+SRH,2026,15,6,99.5,25.5,125,10,2,5.45,25,7,ipl2026_retentions_article,ipl2026_auction_overview_page,verified,

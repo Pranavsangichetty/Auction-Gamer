@@ -31,6 +31,16 @@ npm run dev                         # http://localhost:3000
 
 Three.js, React Three Fiber and Framer Motion are not installed yet. They arrive with the 3D phase.
 
+### Pages (Phase 2)
+
+| Route | Purpose |
+|---|---|
+| `/franchises` and `/franchises/[code]` | Franchise directory and detail (purse, squad, releases) |
+| `/players` and `/players/[id]` | Player directory with search, filters and pagination; player profile |
+| `/auction/2026` | IPL 2026 auction overview, results and source disagreements |
+
+All data pages require sign-in. Money arrives from the API as integer paise and is formatted by `src/lib/format.ts` with integer arithmetic only.
+
 ## Original bootstrap guidance
 
 1. Use the Node.js version supported by the chosen Next.js 15 release.

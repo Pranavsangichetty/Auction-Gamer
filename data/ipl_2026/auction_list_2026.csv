@@ -1,0 +1,370 @@
+list_sr_no,set_no,set_code,full_name,first_name,surname,country,is_overseas,state_association,date_of_birth,primary_role,is_wicketkeeper,batting_style,bowling_style,previous_team_code,capped_status,reserve_price_inr_lakh,source_code,verification_status
+1,1,BA1,Devon Conway,Devon,Conway,New Zealand,true,,1991-07-08,BATTER,false,LHB,,CSK,CAPPED,200,ipl2026_auction_list_pdf,verified
+2,1,BA1,Jake Fraser-McGurk,Jake,Fraser-McGurk,Australia,true,,2002-04-11,BATTER,false,RHB,,DC,CAPPED,200,ipl2026_auction_list_pdf,verified
+3,1,BA1,Cameron Green,Cameron,Green,Australia,true,,1999-06-03,BATTER,false,RHB,RIGHT ARM Fast,,CAPPED,200,ipl2026_auction_list_pdf,verified
+4,1,BA1,Sarfaraz Khan,Sarfaraz,Khan,India,false,MCA,1997-10-22,BATTER,false,RHB,RIGHT ARM Leg Spin,,CAPPED,75,ipl2026_auction_list_pdf,verified
+5,1,BA1,David Miller,David,Miller,South Africa,true,,1989-06-10,BATTER,false,LHB,,,CAPPED,200,ipl2026_auction_list_pdf,verified
+6,1,BA1,Prithvi Shaw,Prithvi,Shaw,India,false,MACA,1999-11-09,BATTER,false,RHB,,,CAPPED,75,ipl2026_auction_list_pdf,verified
+7,2,AL1,Gus Atkinson,Gus,Atkinson,England,true,,1998-01-19,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,,CAPPED,200,ipl2026_auction_list_pdf,verified
+8,2,AL1,Wanindu Hasaranga,Wanindu,Hasaranga,Sri Lanka,true,,1997-07-29,ALL_ROUNDER,false,RHB,RIGHT ARM Leg Spin,RR,CAPPED,200,ipl2026_auction_list_pdf,verified
+9,2,AL1,Deepak Hooda,Deepak,Hooda,India,false,RCA,1995-04-19,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,CAPPED,75,ipl2026_auction_list_pdf,verified
+10,2,AL1,Venkatesh Iyer,Venkatesh,Iyer,India,false,MPCA,1994-12-25,ALL_ROUNDER,false,LHB,RIGHT ARM Medium,KKR,CAPPED,200,ipl2026_auction_list_pdf,verified
+11,2,AL1,Liam Livingstone,Liam,Livingstone,England,true,,1993-08-04,ALL_ROUNDER,false,RHB,RIGHT ARM Leg Spin,RCB,CAPPED,200,ipl2026_auction_list_pdf,verified
+12,2,AL1,Wiaan Mulder,Wiaan,Mulder,South Africa,true,,1998-02-19,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,SRH,CAPPED,100,ipl2026_auction_list_pdf,verified
+13,2,AL1,Rachin Ravindra,Rachin,Ravindra,New Zealand,true,,1999-11-18,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,CSK,CAPPED,200,ipl2026_auction_list_pdf,verified
+14,3,WK1,Finn Allen,Finn,Allen,New Zealand,true,,1999-04-22,WICKETKEEPER,true,RHB,,,CAPPED,200,ipl2026_auction_list_pdf,verified
+15,3,WK1,Jonny Bairstow,Jonny,Bairstow,England,true,,1989-09-26,WICKETKEEPER,true,RHB,,MI,CAPPED,100,ipl2026_auction_list_pdf,verified
+16,3,WK1,K.S. Bharat,K.S.,Bharat,India,false,ACA,1993-10-03,WICKETKEEPER,true,RHB,,,CAPPED,75,ipl2026_auction_list_pdf,verified
+17,3,WK1,Quinton De Kock,Quinton,De Kock,South Africa,true,,1992-12-17,WICKETKEEPER,true,LHB,,,CAPPED,100,ipl2026_auction_list_pdf,verified
+18,3,WK1,Ben Duckett,Ben,Duckett,England,true,,1994-10-17,WICKETKEEPER,true,LHB,,,CAPPED,200,ipl2026_auction_list_pdf,verified
+19,3,WK1,Rahmanullah Gurbaz,Rahmanullah,Gurbaz,Afghanistan,true,,2001-11-28,WICKETKEEPER,true,RHB,,KKR,CAPPED,150,ipl2026_auction_list_pdf,verified
+20,3,WK1,Jamie Smith,Jamie,Smith,England,true,,2000-07-12,WICKETKEEPER,true,RHB,,,CAPPED,200,ipl2026_auction_list_pdf,verified
+21,4,FA1,Gerald Coetzee,Gerald,Coetzee,South Africa,true,,2000-10-02,BOWLER,false,RHB,RIGHT ARM Fast,GT,CAPPED,200,ipl2026_auction_list_pdf,verified
+22,4,FA1,Akash Deep,Akash,Deep,India,false,CAB,1996-12-15,BOWLER,false,RHB,RIGHT ARM Fast,LSG,CAPPED,100,ipl2026_auction_list_pdf,verified
+23,4,FA1,Jacob Duffy,Jacob,Duffy,New Zealand,true,,1994-08-02,BOWLER,false,RHB,RIGHT ARM Fast Medium,,CAPPED,200,ipl2026_auction_list_pdf,verified
+24,4,FA1,Fazalhaq Farooqi,Fazalhaq,Farooqi,Afghanistan,true,,2000-09-22,BOWLER,false,RHB,LEFT ARM Fast Medium,RR,CAPPED,100,ipl2026_auction_list_pdf,verified
+25,4,FA1,Matt Henry,Matt,Henry,New Zealand,true,,1991-12-14,BOWLER,false,RHB,RIGHT ARM Fast Medium,,CAPPED,200,ipl2026_auction_list_pdf,verified
+26,4,FA1,Spencer Johnson,Spencer,Johnson,Australia,true,,1995-12-16,BOWLER,false,LHB,LEFT ARM Fast,KKR,CAPPED,150,ipl2026_auction_list_pdf,verified
+27,4,FA1,Shivam Mavi,Shivam,Mavi,India,false,UPCA,1998-11-26,BOWLER,false,RHB,RIGHT ARM Fast Medium,,CAPPED,75,ipl2026_auction_list_pdf,verified
+28,4,FA1,Anrich Nortje,Anrich,Nortje,South Africa,true,,1993-11-16,BOWLER,false,RHB,RIGHT ARM Fast,KKR,CAPPED,200,ipl2026_auction_list_pdf,verified
+29,4,FA1,Matheesha Pathirana,Matheesha,Pathirana,Sri Lanka,true,,2002-12-18,BOWLER,false,RHB,RIGHT ARM Fast,CSK,CAPPED,200,ipl2026_auction_list_pdf,verified
+30,5,SP1,Ravi Bishnoi,Ravi,Bishnoi,India,false,GUCA,2000-09-05,BOWLER,false,RHB,RIGHT ARM Leg Spin,LSG,CAPPED,200,ipl2026_auction_list_pdf,verified
+31,5,SP1,Rahul Chahar,Rahul,Chahar,India,false,RCA,1999-08-04,BOWLER,false,RHB,RIGHT ARM Leg Spin,,CAPPED,100,ipl2026_auction_list_pdf,verified
+32,5,SP1,Akeal Hosein,Akeal,Hosein,West Indies,true,,1993-04-25,BOWLER,false,LHB,LEFT ARM Slow Orthodox,,CAPPED,200,ipl2026_auction_list_pdf,verified
+33,5,SP1,Mujeeb Rahman,Mujeeb,Rahman,Afghanistan,true,,2001-03-28,BOWLER,false,RHB,RIGHT ARM Off Spin,MI,CAPPED,200,ipl2026_auction_list_pdf,verified
+34,5,SP1,Maheesh Theekshana,Maheesh,Theekshana,Sri Lanka,true,,2000-08-01,BOWLER,false,RHB,RIGHT ARM Off Spin,RR,CAPPED,200,ipl2026_auction_list_pdf,verified
+35,6,UBA1,Aarya Desai,Aarya,Desai,India,false,GUCA,2003-04-03,BATTER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+36,6,UBA1,Yash Dhull,Yash,Dhull,India,false,DDCA,2002-11-11,BATTER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+37,6,UBA1,Abhinav Manohar,Abhinav,Manohar,India,false,KSCA,1994-09-16,BATTER,false,RHB,RIGHT ARM Leg Spin,SRH,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+38,6,UBA1,Anmolpreet Singh,Anmolpreet,Singh,India,false,PCA,1998-03-28,BATTER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+39,6,UBA1,Atharva Taide,Atharva,Taide,India,false,VCA,2000-04-26,BATTER,false,LHB,LEFT ARM Slow Orthodox,SRH,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+40,6,UBA1,Abhinav Tejrana,Abhinav,Tejrana,India,false,GCA,2000-12-17,BATTER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+41,7,UAL1,Auqib Dar,Auqib,Dar,India,false,JKCA,1996-11-04,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+42,7,UAL1,Rajvardhan Hangargekar,Rajvardhan,Hangargekar,India,false,MACA,2002-11-10,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,LSG,UNCAPPED,40,ipl2026_auction_list_pdf,verified
+43,7,UAL1,Tanush Kotian,Tanush,Kotian,India,false,MCA,1998-10-16,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+44,7,UAL1,Shivang Kumar,Shivang,Kumar,India,false,MPCA,2002-05-26,ALL_ROUNDER,false,RHB,LEFT ARM Slow Unorthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+45,7,UAL1,Mahipal Lomror,Mahipal,Lomror,India,false,RCA,1999-11-16,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,GT,UNCAPPED,50,ipl2026_auction_list_pdf,verified
+46,7,UAL1,Kamlesh Nagarkoti,Kamlesh,Nagarkoti,India,false,RCA,1999-12-28,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,CSK,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+47,7,UAL1,Vijay Shankar,Vijay,Shankar,India,false,TCA,1991-01-26,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,CSK,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+48,7,UAL1,Sanvir Singh,Sanvir,Singh,India,false,PCA,1996-10-12,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+49,7,UAL1,Edhen Tom,Edhen,Tom,India,false,KCA,2005-07-02,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+50,7,UAL1,Prashant Veer,Prashant,Veer,India,false,UPCA,2005-11-24,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+51,8,UWK1,Ruchit Ahir,Ruchit,Ahir,India,false,SCA,2000-10-28,WICKETKEEPER,true,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+52,8,UWK1,Vansh Bedi,Vansh,Bedi,India,false,DDCA,2002-12-23,WICKETKEEPER,true,RHB,,CSK,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+53,8,UWK1,Mukul Choudhary,Mukul,Choudhary,India,false,RCA,2004-08-06,WICKETKEEPER,true,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+54,8,UWK1,Tushar Raheja,Tushar,Raheja,India,false,TNCA,2001-02-07,WICKETKEEPER,true,LHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+55,8,UWK1,Kartik Sharma,Kartik,Sharma,India,false,RCA,2006-04-26,WICKETKEEPER,true,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+56,8,UWK1,Tejasvi Singh,Tejasvi,Singh,India,false,DDCA,2002-04-18,WICKETKEEPER,true,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+57,9,UFA1,Raj Limbani,Raj,Limbani,India,false,BCA,2005-02-02,BOWLER,false,LHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+58,9,UFA1,Akash Madhwal,Akash,Madhwal,India,false,CAU,1993-11-25,BOWLER,false,RHB,RIGHT ARM Fast Medium,RR,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+59,9,UFA1,Sushant Mishra,Sushant,Mishra,India,false,JSCA,2000-12-23,BOWLER,false,LHB,LEFT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+60,9,UFA1,Ashok Sharma,Ashok,Sharma,India,false,RCA,2002-06-17,BOWLER,false,RHB,RIGHT ARM Fast,RR,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+61,9,UFA1,Simarjeet Singh,Simarjeet,Singh,India,false,DDCA,1998-01-17,BOWLER,false,RHB,RIGHT ARM Fast,SRH,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+62,9,UFA1,Naman Tiwari,Naman,Tiwari,India,false,UPCA,2005-11-08,BOWLER,false,LHB,LEFT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+63,9,UFA1,Kartik Tyagi,Kartik,Tyagi,India,false,UPCA,2000-11-08,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+64,10,USP1,Yash Raj Punja,Yash Raj,Punja,India,false,KSCA,2006-01-26,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+65,10,USP1,Vignesh Puthur,Vignesh,Puthur,India,false,KCA,2001-03-02,BOWLER,false,RHB,LEFT ARM Slow Unorthodox,MI,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+66,10,USP1,Karn Sharma,Karn,Sharma,India,false,RSPB,1987-10-23,BOWLER,false,LHB,RIGHT ARM Leg Spin,MI,UNCAPPED,50,ipl2026_auction_list_pdf,verified
+67,10,USP1,Shivam Shukla,Shivam,Shukla,India,false,MPCA,1995-12-11,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+68,10,USP1,Kumar Kartikeya Singh,Kumar Kartikeya,Singh,India,false,MPCA,1997-12-26,BOWLER,false,RHB,LEFT ARM Slow Orthodox,RR,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+69,10,USP1,Prashant Solanki,Prashant,Solanki,India,false,MACA,2000-02-22,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+70,10,USP1,Wahidullah Zadran,Wahidullah,Zadran,Afghanistan,true,,2007-11-15,BOWLER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+71,11,BA2,Mayank Agarawal,Mayank,Agarawal,India,false,KSCA,1991-02-16,BATTER,false,RHB,RIGHT ARM Off Spin,,CAPPED,75,ipl2026_auction_list_pdf,verified
+72,11,BA2,Sediqullah Atal,Sediqullah,Atal,Afghanistan,true,,2001-08-12,BATTER,false,LHB,,DC,CAPPED,75,ipl2026_auction_list_pdf,verified
+73,11,BA2,Ackeem Auguste,Ackeem,Auguste,West Indies,true,,2003-09-12,BATTER,false,LHB,RIGHT ARM Leg Spin,,CAPPED,75,ipl2026_auction_list_pdf,verified
+74,11,BA2,Reeza Hendricks,Reeza,Hendricks,South Africa,true,,1989-08-14,BATTER,false,RHB,RIGHT ARM Off Spin,,CAPPED,100,ipl2026_auction_list_pdf,verified
+75,11,BA2,Pathum Nissanka,Pathum,Nissanka,Sri Lanka,true,,1998-05-18,BATTER,false,RHB,,,CAPPED,75,ipl2026_auction_list_pdf,verified
+76,11,BA2,Tim Robinson,Tim,Robinson,New Zealand,true,,2002-04-28,BATTER,false,RHB,RIGHT ARM Medium,,CAPPED,75,ipl2026_auction_list_pdf,verified
+77,11,BA2,Steve Smith,Steve,Smith,Australia,true,,1989-06-02,BATTER,false,RHB,,,CAPPED,200,ipl2026_auction_list_pdf,verified
+78,11,BA2,Rahul Tripathi,Rahul,Tripathi,India,false,MACA,1991-03-02,BATTER,false,RHB,RIGHT ARM Medium,,CAPPED,75,ipl2026_auction_list_pdf,verified
+79,12,AL2,Sean Abbott,Sean,Abbott,Australia,true,,1992-02-29,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,CAPPED,200,ipl2026_auction_list_pdf,verified
+80,12,AL2,Michael Bracewell,Michael,Bracewell,New Zealand,true,,1991-02-14,ALL_ROUNDER,false,LHB,RIGHT ARM Off Spin,,CAPPED,200,ipl2026_auction_list_pdf,verified
+81,12,AL2,Ben Dwarshuis,Ben,Dwarshuis,Australia,true,,1994-06-23,ALL_ROUNDER,false,LHB,LEFT ARM Fast Medium,,CAPPED,100,ipl2026_auction_list_pdf,verified
+82,12,AL2,Zak Foulkes,Zak,Foulkes,New Zealand,true,,2002-06-05,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,CAPPED,75,ipl2026_auction_list_pdf,verified
+83,12,AL2,Jason Holder,Jason,Holder,West Indies,true,,1991-11-05,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,,CAPPED,200,ipl2026_auction_list_pdf,verified
+84,12,AL2,Daryl Mitchell,Daryl,Mitchell,New Zealand,true,,1991-05-20,ALL_ROUNDER,false,RHB,RIGHT ARM Medium,,CAPPED,200,ipl2026_auction_list_pdf,verified
+85,12,AL2,Daniel Sams,Daniel,Sams,Australia,true,,1992-10-27,ALL_ROUNDER,false,RHB,LEFT ARM Fast Medium,,CAPPED,100,ipl2026_auction_list_pdf,verified
+86,12,AL2,Dasun Shanaka,Dasun,Shanaka,Sri Lanka,true,,1991-09-09,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,GT,CAPPED,75,ipl2026_auction_list_pdf,verified
+87,12,AL2,Matthew Short,Matthew,Short,Australia,true,,1995-11-08,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,CAPPED,150,ipl2026_auction_list_pdf,verified
+88,13,WK2,Tom Banton,Tom,Banton,England,true,,1998-11-11,WICKETKEEPER,true,RHB,,,CAPPED,200,ipl2026_auction_list_pdf,verified
+89,13,WK2,Jordan Cox,Jordan,Cox,England,true,,2000-10-21,WICKETKEEPER,true,RHB,,,CAPPED,75,ipl2026_auction_list_pdf,verified
+90,13,WK2,Shai Hope,Shai,Hope,West Indies,true,,1993-11-10,WICKETKEEPER,true,RHB,,,CAPPED,200,ipl2026_auction_list_pdf,verified
+91,13,WK2,Josh Inglis,Josh,Inglis,Australia,true,,1995-03-04,WICKETKEEPER,true,RHB,,,CAPPED,200,ipl2026_auction_list_pdf,verified
+92,13,WK2,Benjamin McDermott,Benjamin,McDermott,Australia,true,,1994-12-12,WICKETKEEPER,true,RHB,,,CAPPED,75,ipl2026_auction_list_pdf,verified
+93,13,WK2,Kusal Mendis,Kusal,Mendis,Sri Lanka,true,,1995-02-02,WICKETKEEPER,true,RHB,,GT,CAPPED,75,ipl2026_auction_list_pdf,verified
+94,13,WK2,Kusal Perera,Kusal,Perera,Sri Lanka,true,,1990-08-17,WICKETKEEPER,true,LHB,,,CAPPED,100,ipl2026_auction_list_pdf,verified
+95,13,WK2,Tim Seifert,Tim,Seifert,New Zealand,true,,1994-12-14,WICKETKEEPER,true,RHB,,RCB,CAPPED,150,ipl2026_auction_list_pdf,verified
+96,14,FA2,Kyle Jamieson,Kyle,Jamieson,New Zealand,true,,1994-12-30,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,200,ipl2026_auction_list_pdf,verified
+97,14,FA2,Saqib Mahmood,Saqib,Mahmood,England,true,,1997-02-25,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,150,ipl2026_auction_list_pdf,verified
+98,14,FA2,Adam Milne,Adam,Milne,New Zealand,true,,1992-04-13,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,200,ipl2026_auction_list_pdf,verified
+99,14,FA2,Lungisani Ngidi,Lungisani,Ngidi,South Africa,true,,1996-03-29,BOWLER,false,RHB,RIGHT ARM Fast Medium,RCB,CAPPED,200,ipl2026_auction_list_pdf,verified
+100,14,FA2,William Orourke,William,Orourke,New Zealand,true,,2001-08-06,BOWLER,false,RHB,RIGHT ARM Fast,LSG,CAPPED,200,ipl2026_auction_list_pdf,verified
+101,14,FA2,Mustafizur Rahman,Mustafizur,Rahman,Bangladesh,true,,1995-09-06,BOWLER,false,LHB,LEFT ARM Fast Medium,DC,CAPPED,200,ipl2026_auction_list_pdf,verified
+102,14,FA2,Chetan Sakariya,Chetan,Sakariya,India,false,SCA,1998-02-28,BOWLER,false,LHB,LEFT ARM Medium,KKR,CAPPED,75,ipl2026_auction_list_pdf,verified
+103,14,FA2,Kuldeep Sen,Kuldeep,Sen,India,false,MPCA,1996-10-22,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,75,ipl2026_auction_list_pdf,verified
+104,14,FA2,Umesh Yadav,Umesh,Yadav,India,false,VCA,1987-10-25,BOWLER,false,RHB,RIGHT ARM Fast Medium,,CAPPED,150,ipl2026_auction_list_pdf,verified
+105,15,SP2,Qais Ahmad,Qais,Ahmad,Afghanistan,true,,2000-08-15,BOWLER,false,RHB,RIGHT ARM Leg Spin,,CAPPED,75,ipl2026_auction_list_pdf,verified
+106,15,SP2,Rishad Hossain,Rishad,Hossain,Bangladesh,true,,2002-07-15,BOWLER,false,RHB,RIGHT ARM Leg Spin,,CAPPED,75,ipl2026_auction_list_pdf,verified
+107,15,SP2,Mohammad Waqar Salamkheil,Mohammad Waqar,Salamkheil,Afghanistan,true,,2001-10-02,BOWLER,false,RHB,LEFT ARM Slow Unorthodox,,CAPPED,100,ipl2026_auction_list_pdf,verified
+108,15,SP2,Viyaskanth Vijayakanth,Viyaskanth,Vijayakanth,Sri Lanka,true,,2001-12-05,BOWLER,false,RHB,RIGHT ARM Leg Spin,,CAPPED,75,ipl2026_auction_list_pdf,verified
+109,16,UBA2,Ankit Kumar,Ankit,Kumar,India,false,DDCA,2004-01-02,BATTER,false,LHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+110,16,UBA2,Rohan Kunnummal,Rohan,Kunnummal,India,false,KCA,1998-05-10,BATTER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+111,16,UBA2,Danish Malewar,Danish,Malewar,India,false,VCA,2003-10-08,BATTER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+112,16,UBA2,Pukhraj Mann,Pukhraj,Mann,India,false,HPCA,2001-06-07,BATTER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+113,16,UBA2,Salman Nizar,Salman,Nizar,India,false,KCA,1997-06-30,BATTER,false,LHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+114,16,UBA2,Aman Rao Perala,Aman Rao,Perala,India,false,HYCA,2004-06-02,BATTER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+115,16,UBA2,Akshat Raghuwanshi,Akshat,Raghuwanshi,India,false,MPCA,2003-09-15,BATTER,false,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+116,16,UBA2,Manan Vohra,Manan,Vohra,India,false,UTCA,1993-07-18,BATTER,false,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+117,17,UAL2,Yuvraj Chaudhary,Yuvraj,Chaudhary,India,false,CAU,2001-10-06,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,LSG,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+118,17,UAL2,Satvik Deswal,Satvik,Deswal,India,false,CAP,2007-03-23,ALL_ROUNDER,false,RHB,LEFT ARM Slow Unorthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+119,17,UAL2,Aman Khan,Aman,Khan,India,false,CAP,1996-11-23,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+120,17,UAL2,Darshan Nalkande,Darshan,Nalkande,India,false,VCA,1998-10-04,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,DC,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+121,17,UAL2,Vicky Ostwal,Vicky,Ostwal,India,false,MACA,2002-09-01,ALL_ROUNDER,false,RHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+122,17,UAL2,Sairaj Patil,Sairaj,Patil,India,false,MCA,1996-10-31,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+123,17,UAL2,Suyash Prabhudessai,Suyash,Prabhudessai,India,false,GCA,1997-12-06,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+124,17,UAL2,Mayank Rawat,Mayank,Rawat,India,false,DDCA,1999-12-04,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+125,17,UAL2,Harsh Tyagi,Harsh,Tyagi,India,false,DDCA,1999-12-23,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+126,17,UAL2,Mangesh Yadav,Mangesh,Yadav,India,false,MPCA,2002-10-10,ALL_ROUNDER,false,LHB,LEFT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+127,18,UWK2,Salil Arora,Salil,Arora,India,false,PCA,2002-11-07,WICKETKEEPER,true,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+128,18,UWK2,Ricky Bhui,Ricky,Bhui,India,false,ACA,1996-09-29,WICKETKEEPER,true,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+129,18,UWK2,Rahul Buddhi,Rahul,Buddhi,India,false,HYCA,1997-09-20,WICKETKEEPER,true,LHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+130,18,UWK2,Saurav Chuahan,Saurav,Chuahan,India,false,GUCA,2000-05-27,WICKETKEEPER,true,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+131,18,UWK2,Yashvardhan Dalal,Yashvardhan,Dalal,India,false,HCA,2005-07-20,WICKETKEEPER,true,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+132,18,UWK2,Abhishek Pathak,Abhishek,Pathak,India,false,MPCA,1997-02-17,WICKETKEEPER,true,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+133,18,UWK2,Kunal Rathore,Kunal,Rathore,India,false,RCA,2002-10-09,WICKETKEEPER,true,LHB,,RR,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+134,18,UWK2,Ravi Singh,Ravi,Singh,India,false,RSPB,2001-05-25,WICKETKEEPER,true,LHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+135,19,UFA2,K.M Asif,K.M,Asif,India,false,KCA,1993-07-24,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,40,ipl2026_auction_list_pdf,verified
+136,19,UFA2,Sakib Hussain,Sakib,Hussain,India,false,BICA,2004-12-14,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+137,19,UFA2,Mohammad Izhar,Mohammad,Izhar,India,false,BICA,2004-01-01,BOWLER,false,RHB,LEFT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+138,19,UFA2,Vidwath Kaverappa,Vidwath,Kaverappa,India,false,KSCA,1999-02-25,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+139,19,UFA2,Vijay Kumar,Vijay,Kumar,India,false,UPCA,2005-12-24,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+140,19,UFA2,Vidyadhar Patil,Vidyadhar,Patil,India,false,KSCA,2000-09-05,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+141,19,UFA2,PV.Satyanarayana Raju,PV.Satyanarayana,Raju,India,false,ACA,1999-07-10,BOWLER,false,RHB,RIGHT ARM Fast Medium,MI,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+142,19,UFA2,Onkar Tarmale,Onkar,Tarmale,India,false,MCA,2002-08-22,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+143,19,UFA2,Prithviraj Yarra,Prithviraj,Yarra,India,false,ACA,1998-02-20,BOWLER,false,LHB,LEFT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+144,20,USP2,Shubham Agrawal,Shubham,Agrawal,India,false,CSCSCA,1993-11-21,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,40,ipl2026_auction_list_pdf,verified
+145,20,USP2,Murugan Ashwin,Murugan,Ashwin,India,false,JKCA,1990-09-08,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+146,20,USP2,Tejas Baroka,Tejas,Baroka,India,false,DDCA,1996-02-01,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+147,20,USP2,K.C. Cariappa,K.C.,Cariappa,India,false,CAM,1994-04-13,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+148,20,USP2,Kartik Chadha,Kartik,Chadha,India,false,PCA,2004-01-08,BOWLER,false,LHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+149,20,USP2,Pravin Dubey,Pravin,Dubey,India,false,KSCA,1993-07-01,BOWLER,false,RHB,RIGHT ARM Leg Spin,PBKS,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+150,20,USP2,Mohit Rathee,Mohit,Rathee,India,false,SSCB,1999-01-13,BOWLER,false,RHB,RIGHT ARM Leg Spin,RCB,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+151,20,USP2,Himanshu Sharma,Himanshu,Sharma,India,false,CAP,1998-06-06,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+152,20,USP2,Bailapudi Yeswanth,Bailapudi,Yeswanth,India,false,ACA,2005-03-19,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+153,21,AL3,Rehan Ahmed,Rehan,Ahmed,England,true,,2004-08-13,ALL_ROUNDER,false,RHB,RIGHT ARM Leg Spin,,CAPPED,75,ipl2026_auction_list_pdf,verified
+154,21,AL3,Cooper Connolly,Cooper,Connolly,Australia,true,,2003-08-22,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,CAPPED,200,ipl2026_auction_list_pdf,verified
+155,21,AL3,Tom Curran,Tom,Curran,England,true,,1995-03-12,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,,CAPPED,200,ipl2026_auction_list_pdf,verified
+156,21,AL3,Bevon-John Jacobs,Bevon-John,Jacobs,New Zealand,true,,2002-05-06,ALL_ROUNDER,false,RHB,RIGHT ARM Medium,MI,CAPPED,75,ipl2026_auction_list_pdf,verified
+157,21,AL3,Daniel Lawrence,Daniel,Lawrence,England,true,,1997-07-12,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,CAPPED,200,ipl2026_auction_list_pdf,verified
+158,21,AL3,George Linde,George,Linde,South Africa,true,,1991-12-04,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,CAPPED,100,ipl2026_auction_list_pdf,verified
+159,21,AL3,Gulbadin Naib,Gulbadin,Naib,Afghanistan,true,,1991-06-04,ALL_ROUNDER,false,RHB,RIGHT ARM Medium,,CAPPED,100,ipl2026_auction_list_pdf,verified
+160,21,AL3,William Sutherland,William,Sutherland,Australia,true,,1999-10-27,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,,CAPPED,100,ipl2026_auction_list_pdf,verified
+161,21,AL3,Beau Webster,Beau,Webster,Australia,true,,1993-12-01,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,CAPPED,125,ipl2026_auction_list_pdf,verified
+162,22,FA3,Taskin Ahmed,Taskin,Ahmed,Bangladesh,true,,1995-04-03,BOWLER,false,LHB,RIGHT ARM Fast,,CAPPED,75,ipl2026_auction_list_pdf,verified
+163,22,FA3,Richard Gleeson,Richard,Gleeson,England,true,,1987-12-02,BOWLER,false,RHB,RIGHT ARM Fast,MI,CAPPED,75,ipl2026_auction_list_pdf,verified
+164,22,FA3,Alzarri Joseph,Alzarri,Joseph,West Indies,true,,1996-11-20,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,200,ipl2026_auction_list_pdf,verified
+165,22,FA3,Shamar Joseph,Shamar,Joseph,West Indies,true,,1999-08-31,BOWLER,false,LHB,RIGHT ARM Fast,LSG,CAPPED,75,ipl2026_auction_list_pdf,verified
+166,22,FA3,Riley Meredith,Riley,Meredith,Australia,true,,1996-06-21,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,150,ipl2026_auction_list_pdf,verified
+167,22,FA3,Jhye Richardson,Jhye,Richardson,Australia,true,,1996-09-20,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,150,ipl2026_auction_list_pdf,verified
+168,22,FA3,Navdeep Saini,Navdeep,Saini,India,false,DDCA,1992-11-23,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,75,ipl2026_auction_list_pdf,verified
+169,22,FA3,Naveen Ul Haq,Naveen,Ul Haq,Afghanistan,true,,1999-09-23,BOWLER,false,RHB,RIGHT ARM Medium,,CAPPED,200,ipl2026_auction_list_pdf,verified
+170,22,FA3,Luke Wood,Luke,Wood,England,true,,1995-08-02,BOWLER,false,LHB,LEFT ARM Fast,,CAPPED,75,ipl2026_auction_list_pdf,verified
+171,23,UBA3,Kunal Chandela,Kunal,Chandela,India,false,CAU,1994-07-07,BATTER,false,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+172,23,UBA3,Ayush Doseja,Ayush,Doseja,India,false,DDCA,2002-08-30,BATTER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+173,23,UBA3,Qamran Iqbal,Qamran,Iqbal,India,false,JKCA,2001-10-17,BATTER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+174,23,UBA3,M.Dheeraj Kumar,M.Dheeraj,Kumar,India,false,ACA,1999-09-04,BATTER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+175,23,UBA3,Bhanu Pania,Bhanu,Pania,India,false,BCA,1996-09-04,BATTER,false,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+176,23,UBA3,Sahil Parakh,Sahil,Parakh,India,false,MACA,2007-06-07,BATTER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+177,23,UBA3,Arsh Kabir Ranga,Arsh Kabir,Ranga,India,false,HCA,2004-11-13,BATTER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+178,23,UBA3,Adarsh Singh,Adarsh,Singh,India,false,UPCA,2005-12-03,BATTER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+179,24,UAL3,Manoj Bhandage,Manoj,Bhandage,India,false,KSCA,1998-10-05,ALL_ROUNDER,false,LHB,RIGHT ARM Fast Medium,RCB,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+180,24,UAL3,Mayank Dagar,Mayank,Dagar,India,false,HPCA,1996-11-11,ALL_ROUNDER,false,RHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+181,24,UAL3,Raghav Goyal,Raghav,Goyal,India,false,CAP,2001-06-20,ALL_ROUNDER,false,LHB,LEFT ARM Slow Unorthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+182,24,UAL3,Manvanth Kumar,Manvanth,Kumar,India,false,KSCA,2004-01-11,ALL_ROUNDER,false,LHB,RIGHT ARM Fast Medium,DC,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+183,24,UAL3,Abid Mushtaq,Abid,Mushtaq,India,false,JKCA,1997-01-17,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+184,24,UAL3,Jalaj Saxena,Jalaj,Saxena,India,false,MACA,1986-12-15,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,40,ipl2026_auction_list_pdf,verified
+185,24,UAL3,Atit Sheth,Atit,Sheth,India,false,BCA,1996-02-03,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+186,24,UAL3,Hritik Shokeen,Hritik,Shokeen,India,false,DDCA,2000-08-14,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+187,24,UAL3,Jagadeesha Suchith,Jagadeesha,Suchith,India,false,CAU,1994-01-16,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+188,24,UAL3,Tanay Thyagarajann,Tanay,Thyagarajann,India,false,HYCA,1995-11-15,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+189,25,UWK3,Joe Clarke,Joe,Clarke,England,true,,1996-05-26,WICKETKEEPER,true,RHB,,,UNCAPPED,50,ipl2026_auction_list_pdf,verified
+190,25,UWK3,Connor Esterhuizen,Connor,Esterhuizen,South Africa,true,,2001-05-31,WICKETKEEPER,true,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+191,25,UWK3,Ajitesh Guruswamy,Ajitesh,Guruswamy,India,false,TNCA,2002-09-26,WICKETKEEPER,true,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+192,25,UWK3,Siddharth Joon,Siddharth,Joon,India,false,DDCA,2006-08-11,WICKETKEEPER,true,LHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+193,25,UWK3,Tom Moores,Tom,Moores,England,true,,1996-09-04,WICKETKEEPER,true,LHB,,,UNCAPPED,40,ipl2026_auction_list_pdf,verified
+194,25,UWK3,Bipin Saurabh,Bipin,Saurabh,India,false,BICA,1999-11-20,WICKETKEEPER,true,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+195,25,UWK3,Vishnu Solanki,Vishnu,Solanki,India,false,BCA,1992-10-15,WICKETKEEPER,true,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+196,25,UWK3,Hardik Tamore,Hardik,Tamore,India,false,MCA,1997-10-20,WICKETKEEPER,true,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+197,26,UFA3,Sayan Ghosh,Sayan,Ghosh,India,false,CAB,1992-09-16,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+198,26,UFA3,Money Grewal,Money,Grewal,India,false,DDCA,2000-10-04,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+199,26,UFA3,Arpit Guleria,Arpit,Guleria,India,false,HPCA,1997-04-26,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+200,26,UFA3,Sunil Kumar,Sunil,Kumar,India,false,UPCA,1997-09-15,BOWLER,false,LHB,LEFT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+201,26,UFA3,Tristan Luus,Tristan,Luus,South Africa,true,,2005-06-26,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+202,26,UFA3,Divesh Sharma,Divesh,Sharma,India,false,HPCA,2001-04-20,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+203,26,UFA3,Abhilash Shetty,Abhilash,Shetty,India,false,KSCA,1998-06-06,BOWLER,false,LHB,LEFT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+204,26,UFA3,Irfan Umair,Irfan,Umair,India,false,MCA,1996-07-27,BOWLER,false,LHB,LEFT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+205,26,UFA3,Kuldip Yadav,Kuldip,Yadav,India,false,DDCA,1996-10-15,BOWLER,false,LHB,LEFT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+206,27,USP3,Manan Bhardwaj,Manan,Bhardwaj,India,false,DDCA,2003-12-15,BOWLER,false,RHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+207,27,USP3,Shreyas Chavan,Shreyas,Chavan,India,false,MACA,2003-09-01,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+208,27,USP3,Parikshit Dhanak,Parikshit,Dhanak,India,false,MCA,2002-11-30,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+209,27,USP3,Chintal Gandhi,Chintal,Gandhi,India,false,BCA,1994-08-25,BOWLER,false,LHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+210,27,USP3,Dharmendrasinh Jadeja,Dharmendrasinh,Jadeja,India,false,SCA,1990-08-04,BOWLER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+211,27,USP3,Amit Kumar,Amit,Kumar,India,false,JSCA,2002-11-02,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+212,27,USP3,Vishal Nishad,Vishal,Nishad,India,false,UPCA,2005-04-01,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+213,27,USP3,Saumy Pandey,Saumy,Pandey,India,false,MPCA,2004-11-04,BOWLER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+214,27,USP3,Jhathavedh Subramanyan,Jhathavedh,Subramanyan,India,false,TNCA,1999-09-16,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+215,28,AL4,Muhammad Abbas,Muhammad,Abbas,New Zealand,true,,2003-11-29,ALL_ROUNDER,false,RHB,LEFT ARM Fast Medium,,CAPPED,75,ipl2026_auction_list_pdf,verified
+216,28,AL4,Charith Asalanka,Charith,Asalanka,Sri Lanka,true,,1997-06-29,ALL_ROUNDER,false,LHB,RIGHT ARM Off Spin,MI,CAPPED,100,ipl2026_auction_list_pdf,verified
+217,28,AL4,Roston Chase,Roston,Chase,West Indies,true,,1992-03-22,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,CAPPED,125,ipl2026_auction_list_pdf,verified
+218,28,AL4,Liam Dawson,Liam,Dawson,England,true,,1990-03-01,ALL_ROUNDER,false,RHB,LEFT ARM Slow Orthodox,,CAPPED,200,ipl2026_auction_list_pdf,verified
+219,28,AL4,George Garton,George,Garton,England,true,,1997-04-15,ALL_ROUNDER,false,LHB,LEFT ARM Fast,,CAPPED,75,ipl2026_auction_list_pdf,verified
+220,28,AL4,Kyle Mayers,Kyle,Mayers,West Indies,true,,1992-09-08,ALL_ROUNDER,false,LHB,RIGHT ARM Fast Medium,,CAPPED,125,ipl2026_auction_list_pdf,verified
+221,28,AL4,Dwaine Pretorius,Dwaine,Pretorius,South Africa,true,,1989-03-29,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,CAPPED,100,ipl2026_auction_list_pdf,verified
+222,28,AL4,Nathan Smith,Nathan,Smith,New Zealand,true,,1998-07-15,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,CAPPED,75,ipl2026_auction_list_pdf,verified
+223,28,AL4,Dunith Wellalage,Dunith,Wellalage,Sri Lanka,true,,2003-01-09,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,CAPPED,75,ipl2026_auction_list_pdf,verified
+224,29,FA4,Jason Behrendorff,Jason,Behrendorff,Australia,true,,1990-04-20,BOWLER,false,RHB,LEFT ARM Fast Medium,,CAPPED,150,ipl2026_auction_list_pdf,verified
+225,29,FA4,Tanzim Hasan Sakib,Tanzim,Hasan Sakib,Bangladesh,true,,2002-10-20,BOWLER,false,RHB,RIGHT ARM Fast Medium,,CAPPED,75,ipl2026_auction_list_pdf,verified
+226,29,FA4,Matthew Potts,Matthew,Potts,England,true,,1998-10-29,BOWLER,false,RHB,RIGHT ARM Fast Medium,,CAPPED,75,ipl2026_auction_list_pdf,verified
+227,29,FA4,Nahid Rana,Nahid,Rana,Bangladesh,true,,2002-10-25,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,75,ipl2026_auction_list_pdf,verified
+228,29,FA4,Olly Stone,Olly,Stone,England,true,,1993-10-09,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,125,ipl2026_auction_list_pdf,verified
+229,29,FA4,Joshua Tongue,Joshua,Tongue,England,true,,1997-11-15,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,100,ipl2026_auction_list_pdf,verified
+230,29,FA4,Sandeep Warrier,Sandeep,Warrier,India,false,TNCA,1991-04-04,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,75,ipl2026_auction_list_pdf,verified
+231,30,UBA4,Sachin Dhas,Sachin,Dhas,India,false,MACA,2005-02-03,BATTER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+232,30,UBA4,Miles Hammond,Miles,Hammond,England,true,,1996-01-11,BATTER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+233,30,UBA4,Ahammed Imran,Ahammed,Imran,India,false,KCA,2006-05-22,BATTER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+234,30,UBA4,Vishvarajsinh Jadeja,Vishvarajsinh,Jadeja,India,false,SCA,1998-07-19,BATTER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+235,30,UBA4,Ayaz Khan,Ayaz,Khan,India,false,MCA,2002-09-10,BATTER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+236,30,UBA4,Daniel Lategan,Daniel,Lategan,England,true,,2006-05-25,BATTER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+237,30,UBA4,Siddhant Rana,Siddhant,Rana,India,false,SCA,2001-02-18,BATTER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+238,30,UBA4,Aaron Varghese,Aaron,Varghese,India,false,HYCA,2006-10-01,BATTER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+239,31,UAL4,Atharva Ankolekar,Atharva,Ankolekar,India,false,MCA,2000-09-26,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+240,31,UAL4,Abdul Bazith,Abdul,Bazith,India,false,KCA,1998-10-09,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+241,31,UAL4,Karan Lal,Karan,Lal,India,false,CAB,2000-10-19,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+242,31,UAL4,Shams Mulani,Shams,Mulani,India,false,MCA,1997-03-13,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+243,31,UAL4,Ripal Patel,Ripal,Patel,India,false,GUCA,1995-09-28,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+244,31,UAL4,Prince Rai,Prince,Rai,India,false,PCA,1999-05-05,ALL_ROUNDER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+245,31,UAL4,Vivrant Sharma,Vivrant,Sharma,India,false,JKCA,1999-10-30,ALL_ROUNDER,false,LHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+246,31,UAL4,Utkarsh Singh,Utkarsh,Singh,India,false,JSCA,1998-05-07,ALL_ROUNDER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+247,31,UAL4,Ayush Vartak,Ayush,Vartak,India,false,MCA,2004-10-29,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+248,31,UAL4,Sanjay Yadav,Sanjay,Yadav,India,false,TNCA,1995-05-10,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+249,32,UFA4,Sayed Irfan Aftab,Sayed Irfan,Aftab,India,false,CAB,2003-11-20,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+250,32,UFA4,Esakkimuthu Ayyakutti,Esakkimuthu,Ayyakutti,India,false,TNCA,2002-02-11,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+251,32,UFA4,Praful Hinge,Praful,Hinge,India,false,VCA,2002-01-18,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+252,32,UFA4,Pankaj Jaswal,Pankaj,Jaswal,India,false,DDCA,1995-09-20,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+253,32,UFA4,Kulwant Khejroliya,Kulwant,Khejroliya,India,false,MPCA,1992-03-13,BOWLER,false,LHB,LEFT ARM Fast Medium,GT,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+254,32,UFA4,Ravi Kumar,Ravi,Kumar,India,false,CAB,2003-10-29,BOWLER,false,LHB,LEFT ARM Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+255,32,UFA4,Rajan Kumar,Rajan,Kumar,India,false,CAU,1996-07-08,BOWLER,false,LHB,LEFT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+256,32,UFA4,Safvan Patel,Safvan,Patel,India,false,BCA,1998-10-03,BOWLER,false,RHB,LEFT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+257,32,UFA4,Ishan Porel,Ishan,Porel,India,false,CAB,1998-09-05,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+258,33,USP4,Purav Agarwal,Purav,Agarwal,India,false,MECA,2003-08-30,BOWLER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+259,33,USP4,Jikku Bright,Jikku,Bright,India,false,KCA,1997-01-16,BOWLER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+260,33,USP4,Yash Dicholkar,Yash,Dicholkar,India,false,MCA,1996-07-15,BOWLER,false,RHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+261,33,USP4,Arab Gul,Arab,Gul,Afghanistan,true,,2005-09-01,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,40,ipl2026_auction_list_pdf,verified
+262,33,USP4,Rakibul Hasan,Rakibul,Hasan,Bangladesh,true,,2002-09-09,BOWLER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+263,33,USP4,Traveen Mathew,Traveen,Mathew,Sri Lanka,true,,2004-06-14,BOWLER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+264,33,USP4,Naman Pushpak,Naman,Pushpak,India,false,MCA,2006-12-18,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+265,33,USP4,Izaz Sawariya,Izaz,Sawariya,India,false,RCA,2005-07-04,BOWLER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+266,33,USP4,Roshan Wagshare,Roshan,Wagshare,India,false,MACA,2003-09-07,BOWLER,false,RHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+267,34,FA5,Wesley Agar,Wesley,Agar,Australia,true,,1997-02-05,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,75,ipl2026_auction_list_pdf,verified
+268,34,FA5,Binura Fernando,Binura,Fernando,Sri Lanka,true,,1995-07-12,BOWLER,false,RHB,LEFT ARM Fast Medium,,CAPPED,75,ipl2026_auction_list_pdf,verified
+269,34,FA5,Md Shoriful Islam,Md Shoriful,Islam,Bangladesh,true,,2001-06-03,BOWLER,false,LHB,LEFT ARM Fast Medium,,CAPPED,75,ipl2026_auction_list_pdf,verified
+270,34,FA5,Joshua Little,Joshua,Little,Ireland,true,,1999-11-01,BOWLER,false,RHB,LEFT ARM Fast Medium,,CAPPED,75,ipl2026_auction_list_pdf,verified
+271,34,FA5,Obed McCoy,Obed,McCoy,West Indies,true,,1997-01-04,BOWLER,false,LHB,LEFT ARM Fast,,CAPPED,75,ipl2026_auction_list_pdf,verified
+272,34,FA5,Billy Stanlake,Billy,Stanlake,Australia,true,,1994-11-04,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,75,ipl2026_auction_list_pdf,verified
+273,35,UAL5,R.S Ambrish,R.S,Ambrish,India,false,TNCA,2007-05-28,ALL_ROUNDER,false,LHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+274,35,UAL5,Nikhil Chaudhary,Nikhil,Chaudhary,Australia,true,,1996-05-04,ALL_ROUNDER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,40,ipl2026_auction_list_pdf,verified
+275,35,UAL5,Krains Fuletra,Krains,Fuletra,India,false,SCA,2004-06-19,ALL_ROUNDER,false,RHB,LEFT ARM Slow Unorthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+276,35,UAL5,Macneil Noronha,Macneil,Noronha,India,false,KSCA,2001-09-23,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+277,35,UAL5,R Rajkumar,R,Rajkumar,India,false,TNCA,1993-09-21,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+278,35,UAL5,Ninad Rathva,Ninad,Rathva,India,false,BCA,1999-03-10,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+279,35,UAL5,Sunny Sandhu,Sunny,Sandhu,India,false,TNCA,2003-10-15,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+280,35,UAL5,Shivalik Sharma,Shivalik,Sharma,India,false,BCA,1998-11-28,ALL_ROUNDER,false,LHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+281,35,UAL5,Siddharth Yadav,Siddharth,Yadav,India,false,UPCA,2003-08-13,ALL_ROUNDER,false,LHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+282,35,UAL5,R.Sonu Yadav,R.Sonu,Yadav,India,false,TNCA,1999-11-11,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+283,36,UFA5,Waseem Khanday,Waseem,Khanday,India,false,JKCA,2000-01-20,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+284,36,UFA5,Atif Mushtaq,Atif,Mushtaq,India,false,JKCA,2003-03-20,BOWLER,false,LHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+285,36,UFA5,Atal Rai,Atal,Rai,India,false,RSPB,1999-08-05,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+286,36,UFA5,C.Rakshann Readdi,C.Rakshann,Readdi,India,false,HYCA,2000-09-29,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+287,36,UFA5,Manish Reddy,Manish,Reddy,India,false,HYCA,1999-01-07,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+288,36,UFA5,Nishanth Saranu,Nishanth,Saranu,India,false,HYCA,2005-03-03,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+289,36,UFA5,Deependra Singh,Deependra,Singh,India,false,RCA,2005-08-15,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+290,36,UFA5,Rajat Verma,Rajat,Verma,India,false,HPCA,1997-12-25,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+291,36,UFA5,Rohit Yadav,Rohit,Yadav,India,false,DDCA,1999-12-04,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+292,37,UAL6,Emanjot Chahal,Emanjot,Chahal,India,false,PCA,2004-08-17,ALL_ROUNDER,false,RHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+293,37,UAL6,Shubhang Hegde,Shubhang,Hegde,India,false,KSCA,2001-03-30,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+294,37,UAL6,Bal Krishna,Bal,Krishna,India,false,JSCA,1998-12-11,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+295,37,UAL6,Vihaan Malhotra,Vihaan,Malhotra,India,false,PCA,2007-01-01,ALL_ROUNDER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+296,37,UAL6,Khilan Patel,Khilan,Patel,India,false,GUCA,2006-11-26,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+297,37,UAL6,Delano Potgieter,Delano,Potgieter,South Africa,true,,1996-08-05,ALL_ROUNDER,false,LHB,RIGHT ARM Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+298,37,UAL6,Hardik Raj,Hardik,Raj,India,false,KSCA,2006-03-10,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+299,37,UAL6,Sarthak Ranjan,Sarthak,Ranjan,India,false,DDCA,1996-09-25,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+300,37,UAL6,Parth Rekhade,Parth,Rekhade,India,false,VCA,1999-07-18,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+301,37,UAL6,Tiaan Van Vuuren,Tiaan,Van Vuuren,South Africa,true,,2001-07-31,ALL_ROUNDER,false,RHB,LEFT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+302,38,UFA6,Shreevatsha Acharya,Shreevatsha,Acharya,India,false,KSCA,2002-03-17,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+303,38,UFA6,Sadek Hussain,Sadek,Hussain,India,false,ACA,2001-10-25,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+304,38,UFA6,Shubham Kapse,Shubham,Kapse,India,false,VCA,1994-07-22,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+305,38,UFA6,Aaqib Khan,Aaqib,Khan,India,false,UPCA,2003-12-25,BOWLER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+306,38,UFA6,Sabir Khan,Sabir,Khan,India,false,BICA,2000-11-24,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+307,38,UFA6,Bayanda Majola,Bayanda,Majola,South Africa,true,,2007-01-08,BOWLER,false,LHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+308,38,UFA6,Srihari Nair,Srihari,Nair,India,false,KCA,2002-10-19,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+309,38,UFA6,Brijesh Sharma,Brijesh,Sharma,India,false,CAB,1998-12-16,BOWLER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+310,38,UFA6,Aman Shekhawat,Aman,Shekhawat,India,false,RCA,2000-10-05,BOWLER,false,RHB,LEFT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+311,39,UAL7,Himanshu Bisht,Himanshu,Bisht,India,false,CAU,1996-11-17,ALL_ROUNDER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+312,39,UAL7,Shreyan Chakraborty,Shreyan,Chakraborty,India,false,CAB,1996-07-21,ALL_ROUNDER,false,RHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+313,39,UAL7,Kanishk Chouhan,Kanishk,Chouhan,India,false,HCA,2006-09-26,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+314,39,UAL7,Mayank Gusain,Mayank,Gusain,India,false,DDCA,2001-09-25,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+315,39,UAL7,Akash Pugazhanthi,Akash,Pugazhanthi,India,false,CAP,2003-11-28,ALL_ROUNDER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+316,39,UAL7,Abhimanyusingh Rajput,Abhimanyusingh,Rajput,India,false,BCA,1998-05-09,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+317,39,UAL7,Shubham Rana,Shubham,Rana,India,false,PCA,2006-05-26,ALL_ROUNDER,false,LHB,LEFT ARM Slow Unorthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+318,39,UAL7,Arpit Rana,Arpit,Rana,India,false,DDCA,2003-11-15,ALL_ROUNDER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+319,39,UAL7,Maramreddy Reddy,Maramreddy,Reddy,India,false,ACA,2002-10-28,ALL_ROUNDER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+320,39,UAL7,Sagar Solanki,Sagar,Solanki,India,false,MPCA,2000-09-01,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+321,40,UAL8,Aryaman Singh Dhaliwal,Aryaman Singh,Dhaliwal,India,false,HPCA,2002-04-30,ALL_ROUNDER,false,RHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+322,40,UAL8,Daksh Kamra,Daksh,Kamra,India,false,HCA,2003-01-09,ALL_ROUNDER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+323,40,UAL8,Vishal Mandwal,Vishal,Mandwal,India,false,HCA,1997-01-26,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+324,40,UAL8,Arfaz Mohammad,Arfaz,Mohammad,India,false,HYCA,2001-09-11,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+325,40,UAL8,Hemang Patel,Hemang,Patel,India,false,GUCA,1998-11-20,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+326,40,UAL8,Mridul Surroch,Mridul,Surroch,India,false,HPCA,2003-07-01,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+327,40,UAL8,Anuj Thakral,Anuj,Thakral,India,false,HCA,2002-10-15,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+328,40,UAL8,Parth Vats,Parth,Vats,India,false,HCA,2004-01-22,ALL_ROUNDER,false,RHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+329,40,UAL8,Lalit Yadav,Lalit,Yadav,India,false,GCA,1997-01-03,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+330,40,UAL8,Nitin Sai Yadav,Nitin Sai,Yadav,India,false,HYCA,2004-04-16,ALL_ROUNDER,false,RHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+331,41,UAL9,Krish Bhagat,Krish,Bhagat,India,false,PCA,2004-11-06,ALL_ROUNDER,false,RHB,RIGHT ARM Fast,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+332,41,UAL9,Prerit Dutta,Prerit,Dutta,India,false,PCA,1998-09-22,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+333,41,UAL9,Sammar Gajjar,Sammar,Gajjar,India,false,SCA,2003-08-14,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+334,41,UAL9,Nasir Lone,Nasir,Lone,India,false,JKCA,1997-09-05,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+335,41,UAL9,Ishan Mulchandani,Ishan,Mulchandani,India,false,MCA,2000-03-28,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+336,41,UAL9,Akhil Scaria,Akhil,Scaria,India,false,KCA,1998-10-05,ALL_ROUNDER,false,LHB,RIGHT ARM Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+337,41,UAL9,Muhammed Sharafuddeen,Muhammed,Sharafuddeen,India,false,KCA,1995-02-14,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+338,41,UAL9,K.Ajay Singh,K.Ajay,Singh,India,false,RCA,1993-06-27,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+339,41,UAL9,Ritik Tada,Ritik,Tada,India,false,MPCA,2002-10-10,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+340,41,UAL9,Luckyrajsinh Vaghela,Luckyrajsinh,Vaghela,India,false,SCA,2002-04-14,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+341,42,UAL10,Mohamed Ali,Mohamed,Ali,India,false,TNCA,2004-10-03,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+342,42,UAL10,Madhav Bajaj,Madhav,Bajaj,India,false,KSCA,2000-05-06,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+343,42,UAL10,Akshu Bajwa,Akshu,Bajwa,India,false,UPCA,2005-12-18,ALL_ROUNDER,false,RHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+344,42,UAL10,Varun Raj Singh Bisht,Varun Raj Singh,Bisht,India,false,VCA,2004-01-05,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+345,42,UAL10,Rishabh Chauhan,Rishabh,Chauhan,India,false,MPCA,1999-09-05,ALL_ROUNDER,false,RHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+346,42,UAL10,Jack Edwards,Jack,Edwards,Australia,true,,2000-04-19,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,50,ipl2026_auction_list_pdf,verified
+347,42,UAL10,Dian Forrester,Dian,Forrester,South Africa,true,,2000-06-07,ALL_ROUNDER,false,LHB,RIGHT ARM Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+348,42,UAL10,Dhurmil Matkar,Dhurmil,Matkar,India,false,MCA,1996-06-03,ALL_ROUNDER,false,LHB,LEFT ARM Slow Orthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+349,42,UAL10,Shiva Singh,Shiva,Singh,India,false,UPCA,1999-10-16,ALL_ROUNDER,false,RHB,LEFT ARM Slow Unorthodox,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+350,42,UAL10,Parikshit Valsangkar,Parikshit,Valsangkar,India,false,MCA,1995-02-24,ALL_ROUNDER,false,RHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+351,42,UAL10,Mani Sankar Mura Singh,Mani Sankar,Mura Singh,India,false,TCA,1993-01-01,ALL_ROUNDER,false,LHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+352,42,UAL10,Virandeep Singh,Virandeep,Singh,Malaysia,true,,1999-03-23,ALL_ROUNDER,false,RHB,LEFT ARM Slow Orthodox,,ASSOCIATE,30,ipl2026_auction_list_pdf,verified
+353,42,UAL10,Chama Milind,Chama,Milind,India,false,HYCA,1994-09-04,ALL_ROUNDER,false,LHB,LEFT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+354,25,UWK3,K.L. Shrijith,K.L.,Shrijith,India,false,KSCA,1996-08-12,WICKETKEEPER,true,LHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+355,28,AL4,Eathan Bosch,Eathan,Bosch,South Africa,true,,1998-04-27,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,CAPPED,75,ipl2026_auction_list_pdf,verified
+356,28,AL4,Chris Green,Chris,Green,Australia,true,,1993-10-01,ALL_ROUNDER,false,RHB,RIGHT ARM Off Spin,,CAPPED,75,ipl2026_auction_list_pdf,verified
+357,30,UBA4,Swastik Chikara,Swastik,Chikara,India,false,UPCA,2005-04-03,BATTER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+358,30,UBA4,Rahul Raj Namala,Rahul Raj,Namala,India,false,CAU,2000-05-10,BATTER,false,RHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+359,30,UBA4,Virat Singh,Virat,Singh,India,false,JSCA,1997-12-08,BATTER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+360,31,UBA4,Abhimanyu Easwaran,Abhimanyu,Easwaran,India,false,CAB,1995-09-06,BATTER,false,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+361,42,UAL10,Tripuresh Singh,Tripuresh,Singh,India,false,MPCA,2002-04-13,ALL_ROUNDER,false,RHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+362,13,WK2,Kyle Verreynne,Kyle,Verreynne,South Africa,true,,1997-05-12,WICKETKEEPER,true,RHB,RIGHT ARM Off Spin,,UNCAPPED,125,ipl2026_auction_list_pdf,verified
+363,34,FA5,Blessing Muzarabani,Blessing,Muzarabani,Zimbabwe,true,,1996-02-10,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,75,ipl2026_auction_list_pdf,verified
+364,34,FA5,Ben Sears,Ben,Sears,New Zealand,true,,1998-02-11,BOWLER,false,RHB,RIGHT ARM Fast,,CAPPED,150,ipl2026_auction_list_pdf,verified
+365,38,UFA6,Rajesh Mohanty,Rajesh,Mohanty,India,false,OCA,2000-05-20,BOWLER,false,LHB,RIGHT ARM Fast Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+366,30,UBA4,Swastik Samal,Swastik,Samal,India,false,OCA,2000-07-27,BATTER,false,RHB,RIGHT ARM Medium,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+367,42,UAL10,Saransh Jain,Saransh,Jain,India,false,MPCA,1993-03-31,ALL_ROUNDER,false,LHB,RIGHT ARM Off Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+368,30,UBA4,Sooraj Sangaraju,Sooraj,Sangaraju,India,false,ACA,2002-11-24,BATTER,false,RHB,,,UNCAPPED,30,ipl2026_auction_list_pdf,verified
+369,30,UBA4,Tanmay Agarwal,Tanmay,Agarwal,India,false,HYCA,1995-05-03,BATTER,false,LHB,RIGHT ARM Leg Spin,,UNCAPPED,30,ipl2026_auction_list_pdf,verified

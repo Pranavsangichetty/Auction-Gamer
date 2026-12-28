@@ -1,0 +1,72 @@
+franchise_code,season,player_name,is_overseas,previous_contract_inr_lakh,source_code,verification_status,notes
+CSK,2026,Andre Siddarth,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+CSK,2026,Deepak Hooda,false,170,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+CSK,2026,Devon Conway,true,625,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+CSK,2026,Kamlesh Nagarkoti,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+CSK,2026,Matheesha Pathirana,true,1300,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+CSK,2026,Rachin Ravindra,true,400,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+CSK,2026,Rahul Tripathi,false,340,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+CSK,2026,Sam Curran,true,240,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+CSK,2026,Shaik Rasheed,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+CSK,2026,Vansh Bedi,false,55,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+CSK,2026,Vijay Shankar,false,120,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+DC,2026,Darshan Nalkande,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+DC,2026,Faf Du Plessis,true,200,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+DC,2026,Jake Fraser-Mcgurk,true,900,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+DC,2026,Manvanth Kumar,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+DC,2026,Mohit Sharma,false,220,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+DC,2026,Sediqullah Atal,true,125,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+GT,2026,Dasun Shanaka,true,75,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+GT,2026,Gerald Coetzee,true,240,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+GT,2026,Karim Janat,true,75,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+GT,2026,Kulwant Khejroliya,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+GT,2026,Mahipal Lomror,false,170,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+KKR,2026,Andre Russell,true,1200,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+KKR,2026,Anrich Nortje,true,650,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+KKR,2026,Chetan Sarkariya,false,75,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+KKR,2026,Luvnith Sisodia,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+KKR,2026,Moeen Ali,true,200,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+KKR,2026,Quinton De Kock,true,360,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+KKR,2026,Rahmanullah Gurbaz,true,200,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+KKR,2026,Spencer Johnson,true,280,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+KKR,2026,Venkatesh Iyer,false,2375,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+LSG,2026,Akash Deep,false,800,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+LSG,2026,Aryan Juyal,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+LSG,2026,David Miller,true,750,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+LSG,2026,Rajvardhan Hangargekar,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+LSG,2026,Ravi Bishnoi,false,1100,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+LSG,2026,Shamar Joseph,true,75,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+LSG,2026,Yuvraj Chaudhary,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+MI,2026,Bevan John Jacobs,true,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+MI,2026,Karn Sharma,false,50,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+MI,2026,Lizaad Williams,true,75,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+MI,2026,Mujeeb Ur Rahman,true,200,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+MI,2026,Reece Topley,true,75,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+MI,2026,Shrijith Krishnan,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+MI,2026,V.Satyanarayana Penmetsa,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+MI,2026,Vignesh Puthur,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+PBKS,2026,Aaron Hardie,true,125,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+PBKS,2026,Glenn Maxwell,true,420,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+PBKS,2026,Josh Inglis,true,260,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+PBKS,2026,Kuldeep Sen,false,80,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+PBKS,2026,Pravin Dubey,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RCB,2026,Liam Livingstone,true,875,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RCB,2026,Lungisani Ngidi,true,100,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RCB,2026,Manoj Bhandage,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RCB,2026,Mayank Agarwal,false,100,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RCB,2026,Mohit Rathee,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RCB,2026,Swastik Chhikara,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RR,2026,Akash Madhwal,false,120,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RR,2026,Ashok Sharma,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RR,2026,Fazalhaq Farooqi,true,200,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RR,2026,Kumar Kartikeya Singh,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RR,2026,Kunal Rathore,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RR,2026,Maheesh Theekshana,true,440,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+RR,2026,Wanindu Hasaranga,true,525,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+SRH,2026,Abhinav Manohar,false,320,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+SRH,2026,Adam Zampa,true,240,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+SRH,2026,Atharva Taide,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+SRH,2026,Rahul Chahar,false,320,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+SRH,2026,Sachin Baby,false,30,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+SRH,2026,Simarjeet Singh,false,150,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.
+SRH,2026,Wiaan Mulder,true,75,ipl2026_released_players_pdf,verified,Amount is the 'Deduction' column as published.

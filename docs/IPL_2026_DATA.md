@@ -60,16 +60,43 @@ Do not overwrite canonical player identity when importing a new season. Do not p
 - Keep corrections as a new dataset version with an audit trail.
 - Parse source currency text (for example `2.75` crore or `30` lakh) with `Decimal`, convert to integer paise exactly and reject any value that does not convert without remainder. Store paise only. Use explicit timezone-aware timestamps.
 
-## CSV templates
+## CSV files and templates
 
-The templates in `data/ipl_2026/` contain headers only. Add rows only from sourced and reviewed records. `source_url`, `retrieved_at_utc` and `verification_status` are required for imported facts. `verification_status` values: `verified`, `unverified`, `conflicting`, `missing`.
+Extracted official data lives in `data/ipl_2026/*.csv`; header-only templates for every file type live in `data/ipl_2026/templates/`. See `data/ipl_2026/README.md` for the file list. `source_code` (resolving to a URL, publication date, retrieval time and checksum in `data_sources.csv`) and `verification_status` are required on every imported fact. `verification_status` values: `verified`, `unverified`, `conflicting`, `missing`.
+
+### Validation rules enforced by the importer (Phase 2)
+
+Row level (`backend/app/data_import/validators/dataset.py`):
+- every required column present and non-empty; unknown columns ignored
+- `source_code` must exist in `data_sources.csv`
+- booleans are `true` or `false`; blank means not published
+- `_inr_crore` and `_inr_lakh` values must convert to whole paise exactly
+- roles, capped status and verification status must be valid enumerations
+- dates must be ISO-8601
+
+Reconciliation (each must hold exactly or be covered by a row in `source_conflicts_2026.csv`):
+- exactly 10 unique franchises and exactly one 2026 season record each
+- retained rows per franchise equal the announced player and overseas counts
+- retained spend plus remaining purse equals the ₹125 crore total for every franchise
+- per-player retention amounts sum to the published team spend
+- available slots equal 25 minus retained; overseas slots equal 8 minus retained overseas
+- totals equal the published 173 players, 49 overseas, ₹1,012.45 crore spent, ₹237.55 crore remaining, 77 slots and 31 overseas slots
+- no player is both retained and released by the same franchise; no player is retained twice
+- auction list serial numbers are contiguous and unique; overseas flag follows country; reserve prices are in the published brackets
+- 77 players sold totalling ₹215.45 crore; each sale links to exactly one auction-list row by exact name; every buyer is a known franchise
+- for every franchise: remaining purse minus auction spend equals the published post-auction purse, and retained plus bought equals the published final squad size
+
+### Identity matching
+
+Players are matched in this order: stable source-row key, official IPL profile id, name plus date of birth, then a unique exact name with a consistent overseas flag. Anything weaker creates a new player and a row in `player_identity_flags` for human review. Records are never merged automatically.
 
 ## Import acceptance
 
 An import is rejected if:
 - a required field has no source or verification status
-- duplicate canonical identities remain unresolved
 - auction prices are not linked to an official/verified auction record
 - stats lack season, competition, units or provenance
 - squad totals contradict source records without a documented discrepancy
 - checksum or raw-source manifest is missing
+
+Possible duplicate identities do not block an import; they are flagged for review and listed on the admin data-quality endpoint.

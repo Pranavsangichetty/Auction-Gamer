@@ -46,6 +46,34 @@ The compose init script creates `auction_gamer_test` the first time the data vol
 | `GET /api/v1/auth/sessions` | bearer | List active sessions |
 | `DELETE /api/v1/auth/sessions/{id}` | bearer + ownership | End one of your sessions |
 | `GET /api/v1/users/me` | bearer | Current user profile |
+| `GET /api/v1/franchises` | bearer | Franchise directory (`?active=`) |
+| `GET /api/v1/franchises/{code}` | bearer | Franchise identity, season records, squad and releases (`?season=`) |
+| `GET /api/v1/seasons` | bearer | Seasons with imported data |
+| `GET /api/v1/seasons/{year}/franchises` | bearer | Per-franchise purse and squad position |
+| `GET /api/v1/players` | bearer | Paginated player search and filters (see below) |
+| `GET /api/v1/seasons/{year}/players` | bearer | Same as `/players` scoped to a season |
+| `GET /api/v1/players/{id}` | bearer | Player profile, auction history, rosters, conflicts and duplicate flags |
+| `GET /api/v1/players/{id}/statistics` | bearer | Season statistics (none imported yet; reported as missing) |
+| `GET /api/v1/seasons/{year}/auction/overview` | bearer | Computed and published auction figures, purses, top buys, conflicts and sources |
+| `GET /api/v1/seasons/{year}/auction/results` | bearer | Paginated auction results (`?outcome=&franchise=&overseas=&role=&q=`) |
+| `GET /api/v1/admin/data-quality` | bearer + admin role | Source conflicts, identity flags and import runs |
+
+Player filters: `q`, `role` (`BATTER`, `BOWLER`, `ALL_ROUNDER`, `WICKETKEEPER`), `overseas` (`true` or `false`), `capped` (`CAPPED`, `UNCAPPED`, `ASSOCIATE`), `franchise` (code), `outcome` (`SOLD`, `UNSOLD`), `acquisition` (`RETAINED`, `TRADE`, `AUCTION`), `pool` (`all`, `auction`, `squad`, `released`), `sort` (`name`, `price_desc`, `reserve_desc`), `page` and `page_size` (1 to 100). All money is integer paise.
+
+Catalogue endpoints require sign-in because the data derives from BCCI material whose terms restrict redistribution. There is no HTTP import endpoint.
+
+### Data import (Phase 2)
+
+```powershell
+uv run python -m app.data_import.cli fetch            # cache official sources (git-ignored)
+uv run python -m app.data_import.cli extract          # cached sources -> data/ipl_2026/*.csv
+uv run python -m app.data_import.cli validate         # checks only
+uv run python -m app.data_import.cli import --dry-run # full import, then roll back
+uv run python -m app.data_import.cli import           # transactional and idempotent
+uv run python -m app.data_import.cli grant-admin --email you@example.com
+```
+
+The committed CSVs are enough to import; `fetch` and `extract` are only needed to rebuild them from the official documents.
 
 Errors always use `{"error": {"code", "message", "request_id"}}`. Interactive docs are at `/docs` outside production.
 

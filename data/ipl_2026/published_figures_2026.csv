@@ -1,0 +1,33 @@
+season,scope,metric,value,unit,source_code,source_text
+2026,retention,retained_players,173,count,ipl2026_retentions_article,"Total row, No of Players"
+2026,retention,retained_overseas,49,count,ipl2026_retentions_article,"Total row, overseas"
+2026,retention,retained_spend,1012450000000,paise,ipl2026_retentions_article,1012.45 crore
+2026,retention,remaining_purse,237550000000,paise,ipl2026_retentions_article,237.55 crore
+2026,retention,available_slots,77,count,ipl2026_retentions_article,"Total row, Available Slots"
+2026,retention,available_overseas_slots,31,count,ipl2026_retentions_article,"Total row, Overseas Slots"
+2026,retention,franchises,10,count,ipl2026_retentions_article,'all 10 franchises confirming'
+2026,auction_list,registered_players,1390,count,ipl2026_auction_list_article,A total of 1390 players registered
+2026,auction_list,shortlisted_players,350,count,ipl2026_auction_list_article,out of which 350 players were shortlisted
+2026,auction_list,shortlisted_indian,240,count,ipl2026_auction_list_article,shortlisted; 240 Indian
+2026,auction_list,shortlisted_overseas,110,count,ipl2026_auction_list_article,and 110 are overseas
+2026,auction_list,available_slots,77,count,ipl2026_auction_list_article,compete for 77 available slots
+2026,auction_list,available_overseas_slots,31,count,ipl2026_auction_list_article,including 31 spots reserved for overseas
+2026,auction_list,capped_indians,16,count,ipl2026_auction_list_article,Capped Indians: 16
+2026,auction_list,capped_overseas,96,count,ipl2026_auction_list_article,Capped Overseas: 96
+2026,auction_list,uncapped_indian,224,count,ipl2026_auction_list_article,Uncapped Indian: 224
+2026,auction_list,uncapped_overseas,14,count,ipl2026_auction_list_article,Uncapped overseas: 14
+2026,auction_list,reserve_200_lakh,40,count,ipl2026_auction_list_article,200: 40
+2026,auction_list,reserve_150_lakh,9,count,ipl2026_auction_list_article,150: 9
+2026,auction_list,reserve_125_lakh,4,count,ipl2026_auction_list_article,125: 4
+2026,auction_list,reserve_100_lakh,17,count,ipl2026_auction_list_article,100: 17
+2026,auction_list,reserve_75_lakh,42,count,ipl2026_auction_list_article,75: 42
+2026,auction_list,reserve_50_lakh,4,count,ipl2026_auction_list_article,50: 4
+2026,auction_list,reserve_40_lakh,7,count,ipl2026_auction_list_article,40: 7
+2026,auction_list,reserve_30_lakh,227,count,ipl2026_auction_list_article,30: 227
+2026,auction_result,total_spend,215450000000,paise,ipl2026_auction_overview_page,spend ₹215.45 crore to sign 77 players (including 29 overseas
+2026,auction_result,players_sold,77,count,ipl2026_auction_overview_page,spend ₹215.45 crore to sign 77 players (including 29 overseas
+2026,auction_result,overseas_sold_text,29,count,ipl2026_auction_overview_page,spend ₹215.45 crore to sign 77 players (including 29 overseas
+2026,retention,total_purse_per_franchise,125000000000,paise,ipl2026_auction_overview_page,₹125-crore salary cap
+2026,auction_result,overseas_sold_tile,28,count,ipl2026_auction_overview_page,Overseas Players Sold 28
+2026,auction_result,uncapped_sold_tile,38,count,ipl2026_auction_overview_page,Uncapped Players Sold 38
+2026,auction_result,players_sold_tile,77,count,ipl2026_auction_overview_page,Players Sold 77

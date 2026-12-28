@@ -43,6 +43,9 @@ next-env.d.ts
 pgdata/
 postgres-data/
 
+# Raw official source documents (BCCI terms prohibit redistribution; keep local only)
+data/_source_cache/
+
 # Logs
 logs/
 *.log

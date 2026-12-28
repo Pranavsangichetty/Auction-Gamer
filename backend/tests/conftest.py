@@ -1,6 +1,7 @@
 """Test configuration. Tests run against a dedicated PostgreSQL database, never the dev one."""
 
 import os
+from pathlib import Path
 
 # Configure the environment before any application module reads settings.
 from app.core.config import Settings, get_settings
@@ -41,6 +42,7 @@ from app.main import create_app  # noqa: E402
 
 ORIGIN_HEADERS = {"Origin": "http://localhost:3000", "X-AG-CSRF": "1"}
 STRONG_PASSWORD = "Gavel-Strike-Paddle-42"
+DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "ipl_2026"
 
 
 def _alembic_config() -> Config:
@@ -65,6 +67,20 @@ def clean_state():
         conn.execute(text("TRUNCATE auth_sessions, users RESTART IDENTITY CASCADE"))
     auth_rate_limiter.clear()
     yield
+
+
+@pytest.fixture(scope="session")
+def imported_dataset(migrated_database):
+    """Import the committed official dataset once per test session."""
+    from app.data_import.importers.ipl_2026 import run_import
+
+    session = get_session_factory()()
+    try:
+        report = run_import(session, DATA_DIR)
+        assert report.status == "succeeded", report.errors
+    finally:
+        session.close()
+    return report
 
 
 @pytest.fixture

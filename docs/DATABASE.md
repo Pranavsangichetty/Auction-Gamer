@@ -12,6 +12,22 @@ Use PostgreSQL with SQLAlchemy 2 typed declarative mappings and Alembic.
 - Display boundary: format from paise. Amounts of ₹1 crore or more show in crore (for example ₹2 crore, ₹25.2 crore, ₹2.75 crore) and smaller amounts show in lakh (for example ₹30 lakh, ₹75 lakh). Trailing zero decimals are trimmed. Formatting never feeds back into stored values.
 - All money columns carry `CHECK (column >= 0)` unless a negative value is explicitly meaningful.
 
+## Implementation status
+
+| Migration | Phase | Tables |
+|---|---|---|
+| `0001_initial_auth` | 1 | `users`, `auth_sessions` |
+| `0002_catalog_history` | 2 | `data_sources`, `dataset_versions`, `import_runs`, `published_figures`, `source_conflicts`, `seasons`, `franchises`, `franchise_seasons`, `players`, `player_source_keys`, `player_identity_flags`, `historical_auction_events`, `player_auction_records`, `franchise_season_rosters`, `player_releases`, `player_season_stats`; adds `users.role` |
+
+Phase 2 differences from the design above, all deliberate:
+- `player_auction_records` also stores registration fields (`list_sr_no`, `set_code`, `capped_status`, `previous_team_code`, reserve price) so one row covers eligibility, participation and outcome for a player in one auction. `outcome_basis` records whether an outcome came from an official sold record or was inferred.
+- Roster exclusivity uses a partial unique index (`player_id, season_year` where `effective_to IS NULL`) instead of a `btree_gist` exclusion constraint, so no database extension is needed.
+- `player_source_keys` maps each source row to a player, which makes imports idempotent without relying on names.
+- `player_identity_flags` stores possible duplicates for review; nothing is merged automatically.
+- `published_figures` stores aggregate figures exactly as published so they can be compared with computed values.
+- Season identity uses the season year (`seasons.year`) as its primary key.
+- Capped status is season-specific and lives on the auction record, not the canonical player.
+
 ## Core entities
 
 | Table | Purpose / key relationships |
