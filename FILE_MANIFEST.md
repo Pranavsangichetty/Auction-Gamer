@@ -1,6 +1,6 @@
 # Project File Manifest
 
-SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 1 (2026-12-28). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
+SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 1.1 (2026-12-28). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
 
 - `.env.example` — `20257c528d73bce8f2d46c93415d99a1b1c82906dd36f7cecc8eb8111d38e8a6`
 - `.gitattributes` — `ff179429193c279ace0a4362ff43478a8412390160a4a29843c1a31a191a5c42`
@@ -64,6 +64,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `docs/IPL_2026_DATA.md` — `4edecd223e556f820b81414fe969ec9ad977cc9d535358d4ca6e86e3ca5a65da`
 - `docs/PHASE_0_1_DECISION_REPORT.md` — `90a9f3a6faf7e23f49882f43ad0c3b720b0588ffc5e827daf2fecf63b1e94f14`
 - `docs/PHASE_0_AUDIT_REPORT.md` — `8075de8f974668c0546ac846ff5ff2b890f862209b116639bc9433052300a4f0`
+- `docs/PHASE_1_1_REPORT.md` — `d61fc215d2a124a65d723953307c12403e3f81dc9e2a881371baf02d694ae220`
 - `docs/PHASE_1_COMPLETION_REPORT.md` — `46841397bb18a8c747d31502c976bd2a09a5c49cc198df9b45871e238d6a8355`
 - `docs/PROJECT_VISION.md` — `e8c228940b922553dea833149e33240eda00cd36f88fb97a2ce378880d486ec3`
 - `docs/SECURITY.md` — `e8ff1c4f75c9cc9d95989e13e27b1b91596ca886a5b19d8c6aa23dc106e17cee`
