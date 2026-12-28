@@ -121,13 +121,13 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `frontend/README.md` — `cac73d9ec62194a7a9a065f9751544650509a2b2e38d8dd0c5da9dfc374301c0`
 - `frontend/src/app/auction/2026/page.tsx` — `ce41324b92ce732787aa243505bd2dbbff0c37da07bb2631299603b03680328a`
 - `frontend/src/app/favicon.ico` — `2b8ad2d33455a8f736fc3a8ebf8f0bdea8848ad4c0db48a2833bd0f9cd775932`
-- `frontend/src/app/franchises/[code]/page.tsx` — `5d49c9b73082a5e45b1f862e6546b74bca5296000b0e74afb863125fe456ad40`
+- `frontend/src/app/franchises/[code]/page.tsx` — `4640c4359eab2409585628b009c6d96b0f9aae94468dbb8aa2c8e26a8ac58207`
 - `frontend/src/app/franchises/page.tsx` — `da415162f67800b03e2b643a94375a178e01ca568a6acd006d374918ef72a8da`
 - `frontend/src/app/globals.css` — `04a0635330791556ffd2f08e2fbd2139620f1fbadb41e98bbdc99386b1b53c09`
 - `frontend/src/app/layout.tsx` — `ed3723bcc8cc3e86a6468fd12b6ebc8671d38d07cf12b85bd2534acb0734f38a`
 - `frontend/src/app/login/page.tsx` — `ae5b611a46988b5adcaa57241997477f01b1ed24b5f096d33944b965372396a3`
 - `frontend/src/app/page.tsx` — `c3c7b3c1091d1795e643c15e72f90d117f8f26161d5cf464b510d4188eff343c`
-- `frontend/src/app/players/[id]/page.tsx` — `6b89fde2c62d497381555633edacba20ee26d50224a349bb7e1d6c051d6690eb`
+- `frontend/src/app/players/[id]/page.tsx` — `42d4462577f39f1b9a4e773bc1eaedfd4fbc6c8778eb4cc236163b2977f12790`
 - `frontend/src/app/players/page.tsx` — `5dda94ef0b331da60b11877cd3f30daa1a15636bc456550a9442e9cff6cf618c`
 - `frontend/src/app/register/page.tsx` — `6a39e2b9dd913b3cc441be161b5e5e70ad387f08921642d5083e1f44e44ad6f3`
 - `frontend/src/app/war-room/page.tsx` — `887735a565d5813c5c7899647d0774ea1e82bab8b20d9b28b03ffd45a7c47347`
