@@ -1,0 +1,108 @@
+# Auction Rules — IPL 2026 Mini-Auction Profile
+
+## Source-grounded historical frame
+
+The official IPL 2026 retention announcement states: 173 retained players (49 overseas), 77 available slots, combined auction purse ₹237.55 crore, maximum squad size 25 and auction date 16 December 2025 in Abu Dhabi. The official IPL auction portal reports 77 players sold and aggregate spend of ₹215.45 crore. The same portal page states 29 overseas players sold in its overview text and 28 in its statistics tile, so the overseas sold count is recorded as `conflicting`. Sources:
+- https://www.iplt20.com/news/article/tata-ipl-2026-player-retentions-announced
+- https://www.iplt20.com/auction/2026
+
+These are historical facts, not values to hard-code as every franchise's starting purse. Each team's purse depends on its retained/traded squad and official auction accounting.
+
+The 2025–27 IPL player regulations announcement states the 2026 salary cap is ₹151 crore. Salary cap and auction purse are different concepts. The 2026 retention announcement's team-specific auction purses are the correct source for historical team purse snapshots. Source:
+- https://www.iplt20.com/news/article/ipl-governing-council-announces-tata-ipl-player-regulations-2025-27
+
+A franchise-published explainer for the 2026 auction states that RTM cards were not available in the mini-auction. Use official governing documents as the authority if a complete official auction handbook is obtained:
+- https://www.mumbaiindians.com/amp/news/ipl-2026-auction-purse-slots-everything-you-need-to-know-mumbai-indians-cricket
+
+## Historical profile versus playable simulation
+
+The product's default preset is named `IPL_2026_MINI_SIM_V1`. It is a historically informed simulation profile, not a claim to reproduce every private auctioneer procedure. Each parameter must carry:
+- value
+- unit
+- provenance class: `official`, `official_event_fact`, `secondary_verified`, `game_assumption` or `unverified`
+- source URL and retrieval date
+- verification status
+- ruleset version
+
+Do not invent or infer an exact rule where source evidence is absent. Block production imports until required parameters are reviewed.
+
+## Rules register (verified in Phase 0.1)
+
+All sources below were retrieved on 2026-12-28. Status values: `VERIFIED` (stated in an official source), `VERIFIED_DERIVED` (computed exactly from official figures with no counter-example), `SECONDARY` (stated only by a franchise or other non-governing source), `CONFLICTING` and `UNCONFIRMED`. Full evidence is in `docs/PHASE_0_1_DECISION_REPORT.md`.
+
+Source keys:
+- **[RET]** TATA IPL 2026 Player Retentions Announced, IPL media advisory, published 15 Nov 2025: https://www.iplt20.com/news/article/tata-ipl-2026-player-retentions-announced
+- **[LIST]** TATA IPL 2026 Player Auction List Announced, IPL media advisory, published 9 Dec 2025: https://www.iplt20.com/news/article/tata-ipl-2026-player-auction-list-announced
+- **[PORTAL]** TATA IPL Auction 2026 portal: https://www.iplt20.com/auction/2026
+- **[REG]** IPL Governing Council announces TATA IPL Player Regulations 2025-27, IPL media advisory, published 28 Sep 2024: https://www.iplt20.com/news/article/ipl-governing-council-announces-tata-ipl-player-regulations-2025-27
+- **[MI]** Mumbai Indians explainer, published 15 Dec 2025: https://www.mumbaiindians.com/amp/news/ipl-2026-auction-purse-slots-everything-you-need-to-know-mumbai-indians-cricket
+- **[MPC]** TATA IPL 2026 Match Playing Conditions PDF: https://documents.iplt20.com/bcci/documents/1774265031558_TATA_IPL_2026_Match_Playing_Conditions.pdf (returned HTTP 403 on retrieval; content not verified)
+
+| ID | Rule area | 2026 mini-auction value | Source | Status | Ruleset handling |
+|---|---|---|---|---|---|
+| R-01 | Auction type | Mini-auction; retained and traded squads carry forward | [RET] | VERIFIED | `official` |
+| R-02 | Franchise count | 10 | [RET] | VERIFIED | `official` |
+| R-03 | Squad maximum | 25 players per franchise | [RET] | VERIFIED | `official` |
+| R-04 | Squad minimum | Not stated in any retrieved official source | none | UNCONFIRMED | Blocked for historical mode. Simulation may use a labelled `game_assumption` |
+| R-05 | Overseas squad maximum | 8 per franchise. For all 10 teams retained overseas plus available overseas slots equals 8 and every post-auction squad on [PORTAL] has 7 or 8 overseas players | [RET] [PORTAL] | VERIFIED_DERIVED | `official_event_fact`; governing clause text not yet obtained |
+| R-06 | Overseas playing XI maximum | 4 is widely reported | [MPC] not retrievable | UNCONFIRMED | Match eligibility only, not a bidding cap. Used by CFAI XI estimation as `game_assumption` until verified |
+| R-07 | Auction purse per franchise (total) | ₹125 crore. For all 10 teams retained spend plus remaining purse equals ₹125 crore | [RET] | VERIFIED_DERIVED | No official sentence states ₹125 crore for 2026; [REG] states ₹120 crore for 2025 only |
+| R-08 | Remaining auction purse per franchise | Team-specific values in the [RET] table (₹2.75 crore to ₹64.3 crore) | [RET] | VERIFIED | Import per team. Never assign identical purses |
+| R-09 | Salary cap | ₹151 crore for 2026 (auction purse plus incremental performance pay plus match fees) | [REG] | VERIFIED | Not an auction constraint. Do not use as purse |
+| R-10 | Purse constraint during bidding | A franchise cannot commit more than its remaining purse | [RET] purse figures | VERIFIED_DERIVED | Enforced by bid validator |
+| R-11 | Minimum purse spend or reserve-per-slot rule | Not stated in any retrieved official source | none | UNCONFIRMED | Do not enforce in historical mode |
+| R-12 | Registration and shortlist | 1,390 registered and 350 shortlisted (240 Indian and 110 overseas) | [LIST] | VERIFIED | Player pool must come from the official auction list |
+| R-13 | Reserve (base) price brackets | ₹30, 40, 50, 75, 100, 125, 150 and 200 lakh. Highest is ₹2 crore | [LIST] | VERIFIED | Opening bid equals the player's reserve price |
+| R-14 | Overseas registration eligibility | An overseas player who does not register for the big auction is ineligible for the following year's auction | [REG] | VERIFIED | Data-import eligibility check, not a live bid rule |
+| R-15 | Post-auction withdrawal sanction | A player bought who makes himself unavailable before the season is banned for 2 seasons | [REG] | VERIFIED | Out of scope for live auction. Record only |
+| R-16 | Uncapped Indian definition | Capped Indian becomes uncapped if he has not played in an international starting XI in the previous 5 calendar years and holds no BCCI central contract | [REG] | VERIFIED | Import classification rule |
+| R-17 | Retention limits | The 6 retentions or RTMs framework (max 5 capped and 2 uncapped) applies to the 2025 mega-auction cycle. No 2026 mini-auction retention cap is stated | [REG] | UNCONFIRMED for 2026 | Do not apply mega-auction limits. Retained squads are imported as data, bounded only by R-03 and R-05 |
+| R-18 | Trades | Traded players appear in 2026 squads marked (T) | [RET] | VERIFIED | Imported as roster acquisition type `TRADE` |
+| R-19 | RTM | No RTM in the 2026 mini-auction | [MI] | SECONDARY | No RTM flow in `IPL_2026_MINI_SIM_V1` |
+| R-20 | Replacement players | No replacement rule retrieved | none | UNCONFIRMED | Out of scope for the auction. Not modelled |
+| R-21 | Bid increments | No official increment ladder retrieved | none | UNCONFIRMED | Must be a labelled `game_assumption` shown before play |
+| R-22 | Lot order | Capped batters first; no marquee set | [MI] | SECONDARY | Configurable lot order; default follows [MI] with `secondary_verified` label |
+| R-23 | Accelerated rounds | After the first 70 players franchises nominate unsold players for accelerated rounds | [MI] | SECONDARY | Optional configurable phase; label `secondary_verified` |
+| R-24 | Lot clock and anti-snipe | No official value | none | UNCONFIRMED | `game_assumption` |
+| R-25 | Event facts | 77 sold, ₹215.45 crore spent, 38 uncapped sold | [PORTAL] | VERIFIED | Benchmark facts only |
+| R-26 | Overseas players sold | 29 (overview text) versus 28 (statistics tile) on the same page | [PORTAL] | CONFLICTING | Do not use as a validation target until resolved |
+
+**Important:** Rules marked UNCONFIRMED must not be silently assigned a value. A development simulation may use explicitly labelled provisional assumptions and must show them in the room rules summary. Historical-fidelity mode remains blocked for R-04, R-21 and R-24 until official sources are captured.
+
+## Domain lifecycle
+
+`DRAFT → READY → LIVE → COMPLETED` with `CANCELLED` as a terminal administrative state.
+
+Lot lifecycle: `QUEUED → OPEN → SOLD | UNSOLD`. A lot may be reopened only through a logged administrative correction before final auction completion. No client can directly set lifecycle state.
+
+## Bid rules
+
+- All bids are INR values represented as 64-bit integer paise (₹1 lakh = 10,000,000 paise; ₹1 crore = 1,000,000,000 paise).
+- Bid must exceed current bid by the configured next legal increment.
+- Bidder must own the franchise seat.
+- Franchise must have sufficient available purse and at least one legal roster slot.
+- Overseas player acquisition must not breach the configured overseas squad cap.
+- A franchise at maximum squad size cannot bid.
+- A bid received after the authoritative server deadline is rejected.
+- If an extension rule is configured, it is deterministic and based on server time.
+- No RTM flow in the 2026 mini-auction profile.
+- The winning bid is charged once, atomically with result and squad acquisition.
+- No AI or LLM can bypass the same validations.
+
+## Simulation-specific configurable settings
+
+Bid increments, opening bid, lot clock duration, anti-snipe extension, pause policy and tie/technical-failure policy must be versioned. If the exact 2026 operational values are not verified, label them `game_assumption` and expose them in the room's rules summary before play.
+
+## Invariants before auction start
+
+1. Exactly 10 distinct IPL franchises.
+2. Exactly 10 participants, one per franchise.
+3. Every empty human seat is filled by an AI profile.
+4. Every purse and carry-over squad is imported from the selected dataset version or explicitly created for a custom simulation.
+5. All configured legal limits have verified provenance or are visibly marked as simulation assumptions.
+6. Every lot references one unique player in the auction pool.
+7. Ruleset and dataset versions are frozen for the auction.
+
+## Settlement
+
+On sold lot: write final result, add player to squad and deduct the full winning bid from the franchise auction purse in one transaction. For any special fee cap or remittance rule, store both bid amount and player salary amount separately only after the exact rule is verified. Never conflate winning bid with player remuneration.
