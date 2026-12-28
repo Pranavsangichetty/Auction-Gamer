@@ -1,0 +1,114 @@
+"""Test configuration. Tests run against a dedicated PostgreSQL database, never the dev one."""
+
+import os
+
+# Configure the environment before any application module reads settings.
+from app.core.config import Settings, get_settings
+
+_base = Settings()  # type: ignore[call-arg]
+_test_url = os.environ.get("TEST_DATABASE_URL") or (
+    _base.test_database_url.get_secret_value() if _base.test_database_url else None
+)
+if not _test_url:
+    raise RuntimeError("TEST_DATABASE_URL must be set to run the test suite")
+if _test_url == _base.database_url.get_secret_value():
+    raise RuntimeError("TEST_DATABASE_URL must differ from DATABASE_URL")
+
+os.environ.update(
+    {
+        "ENVIRONMENT": "test",
+        "DATABASE_URL": _test_url,
+        "ALLOWED_HOSTS": "testserver,localhost",
+        "TRUSTED_ORIGINS": "http://localhost:3000",
+        "CORS_ALLOWED_ORIGINS": "http://localhost:3000",
+        "COOKIE_SECURE": "true",
+        # Cheaper Argon2 parameters keep the suite fast; production defaults are tested separately.
+        "ARGON2_TIME_COST": "1",
+        "ARGON2_MEMORY_COST_KIB": "8192",
+    }
+)
+get_settings.cache_clear()
+
+import pytest  # noqa: E402
+from alembic.config import Config  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+
+from alembic import command  # noqa: E402
+from app.core.rate_limit import auth_rate_limiter  # noqa: E402
+from app.db.session import get_engine, get_session_factory  # noqa: E402
+from app.main import create_app  # noqa: E402
+
+ORIGIN_HEADERS = {"Origin": "http://localhost:3000", "X-AG-CSRF": "1"}
+STRONG_PASSWORD = "Gavel-Strike-Paddle-42"
+
+
+def _alembic_config() -> Config:
+    cfg = Config(os.path.join(os.path.dirname(__file__), "..", "alembic.ini"))
+    cfg.attributes["database_url"] = _test_url
+    return cfg
+
+
+@pytest.fixture(scope="session", autouse=True)
+def migrated_database():
+    """Exercise the real migration path: downgrade to base then upgrade to head."""
+    cfg = _alembic_config()
+    command.downgrade(cfg, "base")
+    command.upgrade(cfg, "head")
+    yield
+    get_engine().dispose()
+
+
+@pytest.fixture(autouse=True)
+def clean_state():
+    with get_engine().begin() as conn:
+        conn.execute(text("TRUNCATE auth_sessions, users RESTART IDENTITY CASCADE"))
+    auth_rate_limiter.clear()
+    yield
+
+
+@pytest.fixture
+def client():
+    with TestClient(create_app(), base_url="https://testserver") as c:
+        yield c
+
+
+@pytest.fixture
+def db():
+    session = get_session_factory()()
+    try:
+        yield session
+    finally:
+        session.close()
+
+
+def register(
+    client: TestClient,
+    email: str = "owner@example.com",
+    password: str = STRONG_PASSWORD,
+    display_name: str = "Franchise Owner",
+):
+    return client.post(
+        "/api/v1/auth/register",
+        json={"email": email, "password": password, "display_name": display_name},
+        headers=ORIGIN_HEADERS,
+    )
+
+
+def login(client: TestClient, email: str = "owner@example.com", password: str = STRONG_PASSWORD):
+    return client.post(
+        "/api/v1/auth/login", json={"email": email, "password": password}, headers=ORIGIN_HEADERS
+    )
+
+
+def refresh_with(client: TestClient, token: str | None):
+    """Send an explicit refresh cookie, bypassing the client cookie jar."""
+    client.cookies.clear()
+    headers = dict(ORIGIN_HEADERS)
+    if token:
+        headers["Cookie"] = f"ag_refresh={token}"
+    return client.post("/api/v1/auth/refresh", headers=headers)
+
+
+def bearer(token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {token}"}

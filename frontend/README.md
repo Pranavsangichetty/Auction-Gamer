@@ -4,7 +4,34 @@
 
 Next.js 15, TypeScript, Tailwind CSS, Three.js, React Three Fiber and Framer Motion where useful. Frontend is a presentation client, not an authority for auction rules.
 
-## Suggested bootstrap
+## Setup (implemented in Phase 1)
+
+Requirements: Node.js 20.9 or newer (verified with Node 24.18 and npm 11.16) and a running backend on `127.0.0.1:8000`.
+
+```powershell
+cd frontend
+Copy-Item .env.example .env.local   # API_ORIGIN is server-side only
+npm ci                              # installs exactly what package-lock.json pins
+npm run dev                         # http://localhost:3000
+```
+
+| Task | Command |
+|---|---|
+| Lint | `npm run lint` |
+| Type check | `npm run typecheck` |
+| Production build | `npm run build` then `npm start` |
+| Dependency audit | `npm audit` |
+
+### How it talks to the API
+
+- `next.config.ts` rewrites `/api/v1/*` to `API_ORIGIN`, so the browser sees one origin (same-site deployment). No `NEXT_PUBLIC_*` variables are needed.
+- `src/lib/api/client.ts` keeps the access token in memory only and refreshes it through the HttpOnly cookie. Refresh is single-flight because the server treats a second use of a rotated refresh token as theft.
+- `src/features/auth/AuthProvider.tsx` restores the session on load. `RequireAuth` guards protected pages for UX; the API enforces authorization regardless.
+- Dependency versions are pinned exactly. `overrides.postcss` lifts the PostCSS copy bundled with Next.js 15.5 to a patched release (see the Phase 1 report).
+
+Three.js, React Three Fiber and Framer Motion are not installed yet. They arrive with the 3D phase.
+
+## Original bootstrap guidance
 
 1. Use the Node.js version supported by the chosen Next.js 15 release.
 2. Create the app with TypeScript and Tailwind enabled.
@@ -22,7 +49,7 @@ npm run dev
 
 Review and pin compatible versions before committing. Do not store secrets in `NEXT_PUBLIC_*` variables.
 
-## Suggested structure
+## Target structure
 
 ```text
 frontend/

@@ -4,28 +4,52 @@
 
 Python FastAPI, PostgreSQL, SQLAlchemy 2, Alembic, Pydantic and WebSockets. FastAPI is the authority for identity, permissions, auction state, bid validation, timers and settlement.
 
-## Suggested bootstrap
+## Setup (implemented in Phase 1)
 
-1. Install a supported Python version selected during Phase 0 and create a virtual environment.
-2. Create a pinned dependency file and lock strategy. Do not install unreviewed packages.
-3. Add local PostgreSQL configuration through environment variables. Never commit credentials.
-4. Create a FastAPI app factory with `/health` and `/ready` endpoints.
-5. Add SQLAlchemy 2 session management and Alembic configuration.
-6. Add structured logging, request IDs and settings validation.
-7. Add tests and CI before implementing auction features.
+Requirements: Python 3.13, uv 0.14 or newer and the PostgreSQL 16 container from the root `docker-compose.yml`.
 
-Example local commands (adapt to the approved Python/package manager):
-```bash
-python -m venv .venv
-# Windows PowerShell: .venv\\Scripts\\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
-python -m pip install fastapi uvicorn sqlalchemy alembic psycopg[binary] pydantic-settings
-uvicorn app.main:app --reload
+```powershell
+# From the project root: start PostgreSQL on 127.0.0.1:5434
+Copy-Item .env.example .env          # set POSTGRES_PASSWORD
+docker compose up -d --wait
+
+cd backend
+Copy-Item .env.example .env          # set DATABASE_URL, TEST_DATABASE_URL and JWT_SECRET
+uv sync                              # creates .venv from the locked uv.lock
+uv run alembic upgrade head          # applies forward migrations
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Do not treat this example as a locked production dependency set. Pin and audit exact versions before use.
+The compose init script creates `auction_gamer_test` the first time the data volume is created. Tests refuse to run if `TEST_DATABASE_URL` is missing or equals `DATABASE_URL`.
 
-## Suggested structure
+### Commands
+
+| Task | Command |
+|---|---|
+| Lint | `uv run ruff check .` |
+| Format check | `uv run ruff format --check .` |
+| Tests (needs PostgreSQL) | `uv run pytest` |
+| Model and migration drift | `uv run alembic check` |
+| New migration | `uv run alembic revision --autogenerate -m "describe change"` then review it by hand |
+
+### Endpoints
+
+| Method and path | Auth | Purpose |
+|---|---|---|
+| `GET /api/v1/health` | none | Liveness |
+| `GET /api/v1/health/ready` | none | Readiness including a database round trip |
+| `POST /api/v1/auth/register` | origin + CSRF header | Create account and start a session |
+| `POST /api/v1/auth/login` | origin + CSRF header | Start a session |
+| `POST /api/v1/auth/refresh` | refresh cookie + origin + CSRF header | Rotate the refresh token and issue an access token |
+| `POST /api/v1/auth/logout` | refresh cookie + origin + CSRF header | End the current session |
+| `POST /api/v1/auth/logout-all` | bearer | End every session for the user |
+| `GET /api/v1/auth/sessions` | bearer | List active sessions |
+| `DELETE /api/v1/auth/sessions/{id}` | bearer + ownership | End one of your sessions |
+| `GET /api/v1/users/me` | bearer | Current user profile |
+
+Errors always use `{"error": {"code", "message", "request_id"}}`. Interactive docs are at `/docs` outside production.
+
+## Target structure
 
 ```text
 backend/
@@ -58,6 +82,8 @@ backend/
   alembic.ini
   .env.example
 ```
+
+Modules implemented so far: `core`, `api/v1`, `auth`, `users` and `db`. The rest arrive in later phases.
 
 ## Engineering rules
 
