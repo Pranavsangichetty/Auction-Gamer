@@ -1,5 +1,17 @@
 """Import every model module so Base.metadata is complete for Alembic and tests."""
 
+from app.auctions.models import (
+    Auction,
+    AuctionBid,
+    AuctionBidRejection,
+    AuctionEvent,
+    AuctionFranchiseBalance,
+    AuctionLot,
+    AuctionParticipant,
+    AuctionResult,
+    AuctionRuleset,
+    AuctionSquadEntry,
+)
 from app.auth.models import AuthSession
 from app.catalog.models import (
     Franchise,
@@ -25,6 +37,16 @@ from app.provenance.models import (
 from app.users.models import User
 
 __all__ = [
+    "Auction",
+    "AuctionBid",
+    "AuctionBidRejection",
+    "AuctionEvent",
+    "AuctionFranchiseBalance",
+    "AuctionLot",
+    "AuctionParticipant",
+    "AuctionResult",
+    "AuctionRuleset",
+    "AuctionSquadEntry",
     "AuthSession",
     "Base",
     "DataSource",

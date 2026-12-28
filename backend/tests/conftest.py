@@ -26,6 +26,8 @@ os.environ.update(
         # Cheaper Argon2 parameters keep the suite fast; production defaults are tested separately.
         "ARGON2_TIME_COST": "1",
         "ARGON2_MEMORY_COST_KIB": "8192",
+        # Tests drive the auction clock explicitly through the service.
+        "AUCTION_CLOCK_ENABLED": "false",
     }
 )
 get_settings.cache_clear()
@@ -64,7 +66,18 @@ def migrated_database():
 @pytest.fixture(autouse=True)
 def clean_state():
     with get_engine().begin() as conn:
-        conn.execute(text("TRUNCATE auth_sessions, users RESTART IDENTITY CASCADE"))
+        # Accepted bids are immutable by trigger; only test cleanup may bypass it.
+        conn.execute(text("ALTER TABLE auction_bids DISABLE TRIGGER auction_bids_no_truncate"))
+        conn.execute(text("UPDATE auctions SET current_lot_id = NULL"))
+        conn.execute(
+            text(
+                "TRUNCATE auction_events, auction_results, auction_bid_rejections, auction_bids, "
+                "auction_squad_entries, auction_franchise_balances, auction_lots, "
+                "auction_participants, "
+                "auctions, auth_sessions, users RESTART IDENTITY CASCADE"
+            )
+        )
+        conn.execute(text("ALTER TABLE auction_bids ENABLE TRIGGER auction_bids_no_truncate"))
     auth_rate_limiter.clear()
     yield
 

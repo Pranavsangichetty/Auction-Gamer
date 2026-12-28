@@ -71,9 +71,48 @@ Source keys:
 
 ## Domain lifecycle
 
-`DRAFT → READY → LIVE → COMPLETED` with `CANCELLED` as a terminal administrative state.
+Implemented in Phase 3 (`backend/app/auctions/lifecycle.py`). Auction states: `CREATED → CONFIGURING → READY → RUNNING`, then per lot `PLAYER_PRESENTED → BIDDING_OPEN → SOLD | UNSOLD`, back to `PLAYER_PRESENTED` for the next lot or `COMPLETED`. `PAUSED` is reachable from any live state and returns to the state it paused from. `CANCELLED` is terminal from any non-terminal state.
 
-Lot lifecycle: `QUEUED → OPEN → SOLD | UNSOLD`. A lot may be reopened only through a logged administrative correction before final auction completion. No client can directly set lifecycle state.
+Lot states: `QUEUED → PRESENTED → BIDDING → SOLD | UNSOLD`, plus `WITHDRAWN` for a player removed before any bid. No client can set lifecycle state directly; only host commands and the server clock move it.
+
+## Engine ruleset (Phase 3)
+
+The engine ruleset `IPL_2026_MINI_HISTORICAL` version 1 (`backend/app/auctions/rules.py`) holds every rule with its value, source URL, status and effective season (2026). Officially confirmed rules cannot be overridden. Unconfirmed rules have no value.
+
+| Engine key | Register | Value | Status | Engine-essential |
+|---|---|---|---|---|
+| `franchise_count` | R-02 | 10 | OFFICIAL | yes |
+| `squad_max` | R-03 | 25 | OFFICIAL | yes |
+| `squad_min` | R-04 | none | UNCONFIRMED | no |
+| `overseas_squad_max` | R-05 | 8 | OFFICIAL_DERIVED | yes |
+| `overseas_xi_max` | R-06 | none | UNCONFIRMED | no (match rule, not a bidding rule) |
+| `total_purse` | R-07 | ₹125 crore | OFFICIAL | yes |
+| `starting_purse_source` | R-08 | each franchise's verified remaining purse | OFFICIAL | yes |
+| `no_overspend` | R-10 | true | OFFICIAL_DERIVED | yes |
+| `purse_reserve_per_open_slot` | R-11 | none | UNCONFIRMED | no |
+| `player_pool` | R-12 | official 2026 auction list (369) | OFFICIAL | yes |
+| `reserve_price_brackets_lakh` | R-13 | 30 to 200 lakh | OFFICIAL | yes |
+| `rtm_enabled` | R-19 | false | SECONDARY | no |
+| `replacements_enabled` | R-20 | false | UNCONFIRMED | no (out of auction scope) |
+| `bid_increment_ladder` | R-21 | none | UNCONFIRMED | yes |
+| `jump_bids_allowed` | R-21 | none | UNCONFIRMED | yes |
+| `lot_order` | R-22 | auction list serial order | SECONDARY | no |
+| `unsold_rerun_allowed` | R-23 | none | UNCONFIRMED | yes |
+| `lot_open_seconds` | R-24 | none | UNCONFIRMED | yes |
+| `bid_reset_seconds` | R-24 | none | UNCONFIRMED | yes |
+
+An auction locks only when every engine-essential rule has a value. Because five essential rules are unconfirmed, an auction can currently run only in `SIMULATION` mode with explicitly supplied values. `HISTORICAL` mode is rejected with `RULES_UNVERIFIED` until every essential rule is officially confirmed.
+
+**Simulation preset `IPL_2026_SIM_ASSUMPTIONS_V1` (not official and not yet owner-approved):**
+- squad minimum 18
+- playing XI overseas maximum 4
+- ₹30 lakh reserved per unfilled minimum-squad slot
+- increments of ₹5 lakh below ₹1 crore, ₹10 lakh from ₹1 crore, ₹20 lakh from ₹2 crore and ₹25 lakh from ₹5 crore
+- no jump bids
+- unsold players may return in a later round
+- lot clock of 30 seconds, resetting to 15 seconds after each bid
+
+Each selected value is stored with status `SIMULATION_ASSUMPTION` in the auction's frozen rules.
 
 ## Bid rules
 

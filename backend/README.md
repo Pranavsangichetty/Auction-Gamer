@@ -62,6 +62,37 @@ Player filters: `q`, `role` (`BATTER`, `BOWLER`, `ALL_ROUNDER`, `WICKETKEEPER`),
 
 Catalogue endpoints require sign-in because the data derives from BCCI material whose terms restrict redistribution. There is no HTTP import endpoint.
 
+### Auction engine endpoints (Phase 3)
+
+| Method and path | Who | Purpose |
+|---|---|---|
+| `GET /api/v1/auction-rulesets` | signed in | Rules with value, source, status and season; simulation presets |
+| `POST /api/v1/auctions` | signed in | Create (caller becomes host); optional host seat and assumption preset |
+| `GET /api/v1/auctions` | signed in | Auctions you host or sit in |
+| `PUT /api/v1/auctions/{id}/configuration` | host | Rule mode, preset and overrides (before lock) |
+| `POST /api/v1/auctions/{id}/join` | signed in + join code | Take a franchise seat |
+| `POST /api/v1/auctions/{id}/participants/host-seat` | host | Host takes a seat |
+| `POST /api/v1/auctions/{id}/participants/fill-ai` | host | Fill every free seat with an AI participant |
+| `DELETE /api/v1/auctions/{id}/participants/{seat}` | host or seat owner | Leave or remove before lock |
+| `GET /api/v1/auctions/{id}/readiness` | member | Readiness checks |
+| `POST /api/v1/auctions/{id}/lock` | host | Freeze seats and rules; build purses, squads and 369 lots |
+| `POST /api/v1/auctions/{id}/start` | host | Start |
+| `POST /api/v1/auctions/{id}/lots/present` | host | Present the next queued player |
+| `POST /api/v1/auctions/{id}/lots/{lot}/open` | host | Open bidding (starts the server clock) |
+| `POST /api/v1/auctions/{id}/lots/{lot}/bids` | seated human | Bid with `amount_paise`, `expected_lot_version` and `idempotency_key` |
+| `POST /api/v1/auctions/{id}/lots/{lot}/sell` and `/unsold` | host | Close the lot early (sale only to the highest bidder) |
+| `POST /api/v1/auctions/{id}/lots/{lot}/withdraw` | host | Withdraw a player without bids |
+| `POST /api/v1/auctions/{id}/pause` and `/resume` | host | Pause freezes the clock |
+| `POST /api/v1/auctions/{id}/rounds/next` | host | Re-present unsold players when the rules allow |
+| `POST /api/v1/auctions/{id}/complete` and `/cancel` | host | End the auction |
+| `GET /api/v1/auctions/{id}/state` | member | Authoritative snapshot |
+| `GET /api/v1/auctions/{id}/bids`, `/results` and `/events?after=` | member | Bid history, results and event log |
+| `GET /api/v1/auctions/{id}/bid-rejections` | host | Rejected-bid audit log |
+| `POST /api/v1/auctions/{id}/ws-ticket` | member | 60-second WebSocket ticket |
+| `WS /api/v1/auctions/{id}/ws?ticket=` | member | Snapshot then live events; send `{"type":"resync","after":n}` to recover |
+
+The server clock runs inside the API process (`AUCTION_CLOCK_ENABLED`, default true) and closes expired lots even with no client connected.
+
 ### Data import (Phase 2)
 
 ```powershell

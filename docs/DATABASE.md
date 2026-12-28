@@ -18,6 +18,9 @@ Use PostgreSQL with SQLAlchemy 2 typed declarative mappings and Alembic.
 |---|---|---|
 | `0001_initial_auth` | 1 | `users`, `auth_sessions` |
 | `0002_catalog_history` | 2 | `data_sources`, `dataset_versions`, `import_runs`, `published_figures`, `source_conflicts`, `seasons`, `franchises`, `franchise_seasons`, `players`, `player_source_keys`, `player_identity_flags`, `historical_auction_events`, `player_auction_records`, `franchise_season_rosters`, `player_releases`, `player_season_stats`; adds `users.role` |
+| `0003_auction_engine` | 3 | `auction_rulesets`, `auctions`, `auction_participants`, `auction_franchise_balances`, `auction_squad_entries`, `auction_lots`, `auction_bids` (immutable by trigger), `auction_bid_rejections`, `auction_results`, `auction_events` |
+
+Phase 3 notes: the live auction tables reuse `franchises`, `players`, `seasons`, `franchise_seasons` and `player_auction_records` by foreign key. The design name `franchise_purses` is implemented as `auction_franchise_balances`, `squad_players` as `auction_squad_entries`, and `auction_history` plus `outbox_events` are merged into `auction_events` (the ordered log that WebSockets deliver). Idempotency keys live on `auction_bids` and `auction_bid_rejections` rather than in a separate table.
 
 Phase 2 differences from the design above, all deliberate:
 - `player_auction_records` also stores registration fields (`list_sr_no`, `set_code`, `capped_status`, `previous_team_code`, reserve price) so one row covers eligibility, participation and outcome for a player in one auction. `outcome_basis` records whether an outcome came from an official sold record or was inferred.

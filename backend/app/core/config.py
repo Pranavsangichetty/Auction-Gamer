@@ -48,6 +48,10 @@ class Settings(BaseSettings):
     login_rate_limit_window_seconds: int = Field(default=300, ge=10)
     auth_ip_rate_limit_attempts: int = Field(default=30, ge=1)
 
+    # Server-side lot clock. Disabled in tests, which drive the clock explicitly.
+    auction_clock_enabled: bool = True
+    auction_clock_interval_seconds: float = Field(default=0.25, ge=0.05, le=5)
+
     @field_validator("cors_allowed_origins", "trusted_origins", "allowed_hosts", mode="before")
     @classmethod
     def _split_csv(cls, value: object) -> object:
