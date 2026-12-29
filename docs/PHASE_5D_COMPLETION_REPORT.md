@@ -120,4 +120,9 @@ After your approval: a read-only frontend view of batches and benchmark reports.
 
 ## 10. Git
 
-Filled in after the push.
+- **Phase 5D commit:** `b44996f552680f851f29b7faa90e13ff8a65feaf` (`feat: add combined benchmark reports over balanced simulation batches`), 9 files, on top of `e90c4a6`.
+- **Before committing:** every staged file was in scope. The only Alembic change is the newly added `0009` file; no applied migration was modified. A secret scan of the staged diff found nothing, and no `.env`, PDF, HTML, dump, frontend or Supabase file was staged. Changed files were normalised to LF, and the no-Oxford-comma check prompted three rewordings in this report.
+- **Manifest:** regenerated. Existing entries change only for files modified in this phase.
+- **Push:** `git merge-base --is-ancestor origin/main HEAD` confirmed a fast-forward. A plain `git push origin main` (no force) reported `e90c4a6..b44996f  main -> main`.
+- **Hashes:** local `main`, `origin/main` and `git ls-remote origin refs/heads/main` all returned `b44996f552680f851f29b7faa90e13ff8a65feaf`.
+- **Follow-up commit:** this section was filled in by `docs: record Phase 5D commit and push verification`, which changes only this report and the manifest.
