@@ -66,13 +66,51 @@ class Franchise(Base):
     updated_at: Mapped[datetime] = _ts()
 
 
+SEASON_STATUSES = ("DRAFT", "CONFIGURED", "VERIFIED", "ARCHIVED")
+SEASON_DATA_STATUSES = (
+    "VERIFIED",
+    "PARTIALLY_VERIFIED",
+    "CONFIGURABLE",
+    "NOT_IMPORTED",
+    "NOT_YET_AVAILABLE",
+)
+AUCTION_FORMATS = ("MEGA", "MINI", "UNKNOWN")
+FORMAT_VERIFICATION = ("VERIFIED_OFFICIAL", "VERIFIED_SECONDARY", "INFERRED", "UNVERIFIED")
+
+
+def _in(column: str, values: tuple[str, ...]) -> str:
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
+
+
 class Season(Base):
+    """Season registry. A row existing does not make a season playable; see app.seasons."""
+
     __tablename__ = "seasons"
-    __table_args__ = (CheckConstraint("year BETWEEN 2008 AND 2100", name="year_range"),)
+    __table_args__ = (
+        CheckConstraint("year BETWEEN 2008 AND 2100", name="year_range"),
+        CheckConstraint(_in("status", SEASON_STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_status", SEASON_DATA_STATUSES), name="data_status_valid"),
+        CheckConstraint(_in("auction_format", AUCTION_FORMATS), name="auction_format_valid"),
+        CheckConstraint(
+            _in("format_verification", FORMAT_VERIFICATION), name="format_verification_valid"
+        ),
+    )
 
     year: Mapped[int] = mapped_column(SmallInteger, primary_key=True, autoincrement=False)
     competition: Mapped[str] = mapped_column(String(16), nullable=False, server_default="IPL")
     name: Mapped[str] = mapped_column(String(100), nullable=False)
+    status: Mapped[str] = mapped_column(String(12), nullable=False, server_default="DRAFT")
+    auction_format: Mapped[str] = mapped_column(String(8), nullable=False, server_default="UNKNOWN")
+    format_verification: Mapped[str] = mapped_column(
+        String(20), nullable=False, server_default="UNVERIFIED"
+    )
+    format_source_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    data_status: Mapped[str] = mapped_column(
+        String(20), nullable=False, server_default="NOT_IMPORTED"
+    )
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = _ts()
+    updated_at: Mapped[datetime] = _ts()
 
 
 class FranchiseSeason(Base):
@@ -82,6 +120,10 @@ class FranchiseSeason(Base):
     __table_args__ = (
         UniqueConstraint(
             "franchise_id", "season_year", name="uq_franchise_seasons_franchise_season"
+        ),
+        # Composite FK target: an auction balance row must name a record of its own season.
+        UniqueConstraint(
+            "id", "franchise_id", "season_year", name="uq_franchise_seasons_id_franchise_season"
         ),
         CheckConstraint(VERIFICATION_CHECK, name="verification_status_valid"),
         CheckConstraint("retained_player_count >= 0", name="retained_count_nonneg"),
@@ -226,6 +268,7 @@ class HistoricalAuctionEvent(Base):
         UniqueConstraint(
             "season_year", "auction_type", "held_on", name="uq_historical_auction_events_season"
         ),
+        UniqueConstraint("id", "season_year", name="uq_historical_auction_events_id_season"),
         CheckConstraint("auction_type IN ('MINI', 'MEGA')", name="auction_type_valid"),
     )
 
@@ -248,6 +291,10 @@ class PlayerAuctionRecord(Base):
     __table_args__ = (
         UniqueConstraint("event_id", "player_id", name="uq_player_auction_records_event_player"),
         UniqueConstraint("event_id", "list_sr_no", name="uq_player_auction_records_event_sr"),
+        # Composite FK target: an auction lot must use a record of its own event and player.
+        UniqueConstraint(
+            "id", "event_id", "player_id", name="uq_player_auction_records_id_event_player"
+        ),
         CheckConstraint(VERIFICATION_CHECK, name="verification_status_valid"),
         CheckConstraint("reserve_price_paise > 0", name="reserve_positive"),
         CheckConstraint(

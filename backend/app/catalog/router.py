@@ -50,6 +50,7 @@ from app.catalog.schemas import (
 )
 from app.core.errors import AppError
 from app.provenance.models import DataSource, ImportRun, PublishedFigure, SourceConflict
+from app.seasons.router import registry_entry
 
 router = APIRouter(tags=["catalog"])
 
@@ -271,7 +272,7 @@ def franchise_detail(
     if not (2 <= len(code) <= 5 and code.isalpha()):
         raise _not_found("Franchise")
     franchise = _franchise_or_404(db, code)
-    seasons = sorted(db.scalars(select(Season.year)).all(), reverse=True)
+    seasons = _seasons_with_data(db)
     year = season or (seasons[0] if seasons else None)
     roster, releases = [], []
     if year is not None:
@@ -341,11 +342,9 @@ def list_seasons(_: CurrentPrincipal, db: DbSession):
         )
         out.append(
             SeasonOut(
-                year=s.year,
-                competition=s.competition,
-                name=s.name,
                 franchise_count=count,
                 has_auction=bool(has_auction),
+                **registry_entry(db, s),
             )
         )
     return out
@@ -413,11 +412,26 @@ def _player_page(
     return Page(items=[_summary(r) for r in rows], total=total, page=page, page_size=page_size)
 
 
+def _seasons_with_data(db: Session) -> list[int]:
+    """Seasons with imported franchise records, newest first.
+
+    The registry also holds seasons with no data (2027, for example), so the newest registry
+    row is not a safe default for catalogue pages.
+    """
+    return list(
+        db.scalars(
+            select(FranchiseSeason.season_year)
+            .distinct()
+            .order_by(FranchiseSeason.season_year.desc())
+        )
+    )
+
+
 def _latest_season(db: Session) -> int:
-    year = db.scalar(select(func.max(Season.year)))
-    if year is None:
+    seasons = _seasons_with_data(db)
+    if not seasons:
         raise _not_found("Season")
-    return year
+    return seasons[0]
 
 
 @router.get("/players", response_model=Page[PlayerSummary])

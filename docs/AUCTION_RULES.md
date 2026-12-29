@@ -114,6 +114,27 @@ An auction locks only when every engine-essential rule has a value. Because five
 
 Each selected value is stored with status `SIMULATION_ASSUMPTION` in the auction's frozen rules.
 
+## Season rulesets (Phase 3.1)
+
+Every season has its own ruleset. Values are never copied between seasons: a rule has a value only when a source for that season gives one. The 2026 ruleset above is unchanged (same SHA-256), so existing auctions keep the exact rules they were created with.
+
+| Season | Ruleset | Sourced values | Everything else |
+|---|---|---|---|
+| 2022 | `IPL_2022_MEGA` v1 | 10 franchises ([official overview](https://www.iplt20.com/auction/2022)) | UNCONFIRMED, no value |
+| 2023 | `IPL_2023_MINI` v1 | 10 franchises ([official overview](https://www.iplt20.com/auction/2023)) | UNCONFIRMED, no value |
+| 2024 | `IPL_2024_MINI` v1 | 10 franchises; ₹100 crore salary cap ([official overview](https://www.iplt20.com/auction/2024)) | UNCONFIRMED, no value |
+| 2025 | `IPL_2025_MEGA` v1 | 10 franchises; ₹120 crore salary cap ([official overview](https://www.iplt20.com/auction/2025)) | UNCONFIRMED, no value |
+| 2026 | `IPL_2026_MINI_HISTORICAL` v1 | see the table above | see the table above |
+| 2027 | `IPL_2027_CONFIGURABLE` v1 | none | UNCONFIRMED, no value |
+
+The salary cap is recorded as `total_purse`. Whether it equals the auction purse after retentions is a separate rule (`starting_purse_source`) that stays unconfirmed for those seasons.
+
+**Versioning.** A new rule value means a new ruleset version. An auction stores the ruleset row id and a frozen copy of its effective rules, so a later version never changes an existing auction. New auctions use the newest version for their season unless `ruleset_version` is given. A ruleset from another season is rejected with `RULESET_SEASON_MISMATCH`, and the database rejects it as well.
+
+**Historical mode** needs, for the chosen season: every essential rule officially confirmed, a format marked `VERIFIED_OFFICIAL`, data status `VERIFIED` or `PARTIALLY_VERIFIED`, an imported auction list and franchise records with purses. No season meets this yet.
+
+**Simulation mode** needs the season's real auction list and franchise records. Unconfirmed rules may be filled with labelled assumptions; presets are bound to the seasons they were written for. Only 2026 qualifies today. Every outcome the engine produces, in either mode, is labelled `result_type: SIMULATED`, because it comes from this game and not from the real auction.
+
 ## Bid rules
 
 - All bids are INR values represented as 64-bit integer paise (₹1 lakh = 10,000,000 paise; ₹1 crore = 1,000,000,000 paise).

@@ -10,6 +10,25 @@ export interface Page<T> {
   page_size: number;
 }
 
+/** Mirrors backend/app/seasons/router.py registry entries. */
+export type SeasonAvailability = "HISTORICALLY_VERIFIED" | "SIMULATION_ONLY" | "PARTIALLY_CONFIGURED" | "NOT_YET_CONFIGURED";
+
+export interface SeasonEntry {
+  year: number;
+  name: string;
+  status: string;
+  auction_format: "MEGA" | "MINI" | "UNKNOWN";
+  format_verification: "VERIFIED_OFFICIAL" | "VERIFIED_SECONDARY" | "INFERRED" | "UNVERIFIED";
+  format_source_url: string | null;
+  data_status: string;
+  notes: string | null;
+  franchise_count: number;
+  has_auction: boolean;
+  historical_eligible: boolean;
+  simulation_eligible: boolean;
+  availability: SeasonAvailability;
+}
+
 export interface SourceRef {
   code: string;
   title: string;

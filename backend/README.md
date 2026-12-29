@@ -48,7 +48,10 @@ The compose init script creates `auction_gamer_test` the first time the data vol
 | `GET /api/v1/users/me` | bearer | Current user profile |
 | `GET /api/v1/franchises` | bearer | Franchise directory (`?active=`) |
 | `GET /api/v1/franchises/{code}` | bearer | Franchise identity, season records, squad and releases (`?season=`) |
-| `GET /api/v1/seasons` | bearer | Seasons with imported data |
+| `GET /api/v1/seasons` | bearer | Season registry 2022 to 2027 with format, verification, data status, mode eligibility and availability |
+| `GET /api/v1/seasons/{year}` | bearer | One season with full historical and simulation eligibility (blockers, assumptions required, presets) |
+| `GET /api/v1/seasons/{year}/rules` | bearer | Every ruleset version for the season with SHA-256 and verification; season-bound presets |
+| `GET /api/v1/seasons/{year}/eligibility` | bearer | Historical and simulation eligibility with blocker codes |
 | `GET /api/v1/seasons/{year}/franchises` | bearer | Per-franchise purse and squad position |
 | `GET /api/v1/players` | bearer | Paginated player search and filters (see below) |
 | `GET /api/v1/seasons/{year}/players` | bearer | Same as `/players` scoped to a season |
@@ -67,7 +70,7 @@ Catalogue endpoints require sign-in because the data derives from BCCI material 
 | Method and path | Who | Purpose |
 |---|---|---|
 | `GET /api/v1/auction-rulesets` | signed in | Rules with value, source, status and season; simulation presets |
-| `POST /api/v1/auctions` | signed in | Create (caller becomes host); optional host seat and assumption preset |
+| `POST /api/v1/auctions` | signed in | Create (caller becomes host). Optional `season_year` (default 2026 for Phase 3 clients), `auction_mode` or `rule_mode`, `ruleset_code`, `ruleset_version`, host seat and assumption preset |
 | `GET /api/v1/auctions` | signed in | Auctions you host or sit in |
 | `PUT /api/v1/auctions/{id}/configuration` | host | Rule mode, preset and overrides (before lock) |
 | `POST /api/v1/auctions/{id}/join` | signed in + join code | Take a franchise seat |
@@ -101,6 +104,7 @@ uv run python -m app.data_import.cli extract          # cached sources -> data/i
 uv run python -m app.data_import.cli validate         # checks only
 uv run python -m app.data_import.cli import --dry-run # full import, then roll back
 uv run python -m app.data_import.cli import           # transactional and idempotent
+uv run python -m app.data_import.cli import --season 2026  # season-specific profile (only 2026 exists)
 uv run python -m app.data_import.cli grant-admin --email you@example.com
 ```
 

@@ -8,6 +8,7 @@ import { clsx } from "@/components/ui/clsx";
 import { useAuth } from "@/features/auth/AuthProvider";
 
 const NAV = [
+  { href: "/seasons", label: "Seasons" },
   { href: "/franchises", label: "Franchises" },
   { href: "/players", label: "Players" },
   { href: "/auction/2026", label: "Auction 2026" },

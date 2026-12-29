@@ -112,6 +112,20 @@ Only after commit may the event publisher broadcast `bid.accepted`. Duplicate id
 
 Persist `started_at`, `deadline_at`, `resolved_at` and state transitions. Use a worker/scheduler to resolve expired lots. A timer tick displayed by clients is derived from server deadline. On restart, workers resume from persisted state. Define a single-writer/lease mechanism for each active auction to prevent duplicate resolution.
 
+## Production architecture review (Phase 3.1)
+
+These are known limitations. None of them is fixed in Phase 3.1.
+
+**1. The auction clock runs inside every API process.** `clock_loop` starts in the FastAPI lifespan when `AUCTION_CLOCK_ENABLED` is true, so N API processes run N clocks that poll every 250 ms.
+- *What is already safe:* `resolve_expired` calls `hammer`, which locks the auction row with `SELECT ... FOR UPDATE` and re-checks the lot state. A second clock that reaches the same lot gets an `AppError` and rolls back, so a lot cannot be sold twice and money cannot be double-counted.
+- *What is not safe:* each process decides "expired" with its own wall clock, so skew between hosts moves the effective deadline. Polling load grows with the process count. `EventHub` is in memory, so a lot closed by process A notifies only WebSocket clients connected to A; clients on process B see the change only on their next snapshot fetch.
+- *Local development:* safe. It runs one Uvicorn process, and the tests disable the clock and drive it explicitly.
+- *Production recommendation:* set `AUCTION_CLOCK_ENABLED=false` on API processes and run one dedicated clock worker per deployment, holding a PostgreSQL advisory lock or lease so a standby can take over. Use database time (`now()`) for deadline comparisons. Fan out events through PostgreSQL `LISTEN/NOTIFY` (or Redis pub/sub) driven by the `auction_events` log, so every API process can push to its own sockets.
+
+**2. WebSocket tickets are not single-use.** A ticket is an HS256 JWT with audience `auction-gamer-ws`, a 60 second lifetime and a random `jti`, but the `jti` is never recorded. A leaked ticket can open more sockets until it expires; each socket still only receives events for an auction the ticket's user may see. *Requirement:* record each `jti` on first use (a table keyed by `jti` with its expiry, or Redis `SET NX` with a TTL) and reject any reuse, then purge expired rows.
+
+**3. Accelerated-round nomination is not modelled.** `start_next_round` re-presents every unsold player of the current round in list order. The real accelerated round, in which franchises nominate players from the unsold pool, is described only by a franchise explainer and no official rule source has been reviewed, so rule R-23 stays `UNCONFIRMED`. *Requirement:* once official rules are sourced, add a nomination window with per-franchise nomination limits and a nomination event before the round's lots are created.
+
 ## API conventions
 
 - Pydantic request schemas with strict bounds and enums.

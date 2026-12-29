@@ -19,6 +19,23 @@ Use PostgreSQL with SQLAlchemy 2 typed declarative mappings and Alembic.
 | `0001_initial_auth` | 1 | `users`, `auth_sessions` |
 | `0002_catalog_history` | 2 | `data_sources`, `dataset_versions`, `import_runs`, `published_figures`, `source_conflicts`, `seasons`, `franchises`, `franchise_seasons`, `players`, `player_source_keys`, `player_identity_flags`, `historical_auction_events`, `player_auction_records`, `franchise_season_rosters`, `player_releases`, `player_season_stats`; adds `users.role` |
 | `0003_auction_engine` | 3 | `auction_rulesets`, `auctions`, `auction_participants`, `auction_franchise_balances`, `auction_squad_entries`, `auction_lots`, `auction_bids` (immutable by trigger), `auction_bid_rejections`, `auction_results`, `auction_events` |
+| `0004_multi_season` | 3.1 | No new tables. Adds registry columns to `seasons` and seeds 2022 to 2027; adds `verification_status` and `historical_eligible` to `auction_rulesets`; adds `season_year` to `auction_participants` and `auction_franchise_balances` and `historical_event_id` to `auction_lots` (all backfilled); adds the composite keys listed below |
+
+Phase 3.1 season isolation. The conceptual season entities map onto existing tables:
+
+| Concept | Table |
+|---|---|
+| Season | `seasons` (year is the key; status, format, format verification, data status, notes) |
+| Season ruleset | `auction_rulesets` plus the code registry in `app/auctions/rules.py` |
+| Season franchise | `franchise_seasons` (a row means the franchise took part in that season) |
+| Season player | `player_auction_records` of the season's `historical_auction_events` row |
+| Season auction data | `auctions` and its child tables, now tied to one season by composite keys |
+
+Composite foreign keys make cross-season rows impossible at the database level:
+- `auctions (ruleset_id, season_year)` and `(historical_event_id, season_year)` must match the ruleset and the event.
+- `auction_participants` and `auction_franchise_balances` carry the auction's `season_year` and must name a `franchise_seasons` row of that season.
+- `auction_lots (player_auction_record_id, historical_event_id, player_id)` must be a record of the auction's own event and player.
+- Bids, results and squad entries must agree with their lot `(id, auction_id, player_id)` and with a seated participant `(auction_id, franchise_id)`. A result's winning bid must belong to the same lot.
 
 Phase 3 notes: the live auction tables reuse `franchises`, `players`, `seasons`, `franchise_seasons` and `player_auction_records` by foreign key. The design name `franchise_purses` is implemented as `auction_franchise_balances`, `squad_players` as `auction_squad_entries`, and `auction_history` plus `outbox_events` are merged into `auction_events` (the ordered log that WebSockets deliver). Idempotency keys live on `auction_bids` and `auction_bid_rejections` rather than in a separate table.
 

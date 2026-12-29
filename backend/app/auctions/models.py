@@ -3,6 +3,11 @@
 Reuses franchises, players, seasons and player_auction_records from Phase 2 by foreign key;
 nothing is duplicated. All money is BIGINT paise. Accepted bids are append-only (a database
 trigger blocks UPDATE and DELETE).
+
+Season isolation is enforced by composite foreign keys, not by application code alone: an
+auction's ruleset and historical event carry its season, every participant and balance names a
+franchise_seasons record of that season, every lot uses a player_auction_records row of the
+auction's own event and bids, results and squad entries must agree with their lot and seat.
 """
 
 import uuid
@@ -14,6 +19,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     SmallInteger,
@@ -54,6 +60,12 @@ def _fk(target: str, nullable: bool = False, **kw):
     )
 
 
+def _cfk(cols: list[str], target: str, refcols: list[str], name: str) -> ForeignKeyConstraint:
+    return ForeignKeyConstraint(
+        cols, [f"{target}.{c}" for c in refcols], name=name, ondelete="RESTRICT"
+    )
+
+
 def _ts(nullable: bool = True):
     if nullable:
         return mapped_column(DateTime(timezone=True), nullable=True)
@@ -62,7 +74,14 @@ def _ts(nullable: bool = True):
 
 class AuctionRuleset(Base):
     __tablename__ = "auction_rulesets"
-    __table_args__ = (UniqueConstraint("code", "version", name="uq_auction_rulesets_code_version"),)
+    __table_args__ = (
+        UniqueConstraint("code", "version", name="uq_auction_rulesets_code_version"),
+        UniqueConstraint("id", "season_year", name="uq_auction_rulesets_id_season"),
+        CheckConstraint(
+            "verification_status IN ('VERIFIED', 'PARTIALLY_VERIFIED', 'UNVERIFIED')",
+            name="verification_status_valid",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     code: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -73,6 +92,12 @@ class AuctionRuleset(Base):
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     definition: Mapped[dict] = mapped_column(JSONB, nullable=False)
     sha256: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    verification_status: Mapped[str] = mapped_column(
+        String(20), nullable=False, server_default="UNVERIFIED"
+    )
+    historical_eligible: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
     created_at: Mapped[datetime] = _ts(nullable=False)
 
 
@@ -92,6 +117,21 @@ class Auction(Base):
         ),
         Index("ix_auctions_status_created", "status", "created_at"),
         Index("ix_auctions_host", "host_user_id"),
+        Index("ix_auctions_season", "season_year"),
+        UniqueConstraint("id", "season_year", name="uq_auctions_id_season"),
+        UniqueConstraint("id", "historical_event_id", name="uq_auctions_id_event"),
+        _cfk(
+            ["ruleset_id", "season_year"],
+            "auction_rulesets",
+            ["id", "season_year"],
+            "fk_auctions_ruleset_same_season",
+        ),
+        _cfk(
+            ["historical_event_id", "season_year"],
+            "historical_auction_events",
+            ["id", "season_year"],
+            "fk_auctions_event_same_season",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -147,10 +187,26 @@ class AuctionParticipant(Base):
             unique=True,
             postgresql_where=text("user_id IS NOT NULL"),
         ),
+        UniqueConstraint(
+            "id", "auction_id", "franchise_id", name="uq_auction_participants_id_auction_franchise"
+        ),
+        _cfk(
+            ["auction_id", "season_year"],
+            "auctions",
+            ["id", "season_year"],
+            "fk_auction_participants_auction_season",
+        ),
+        _cfk(
+            ["franchise_id", "season_year"],
+            "franchise_seasons",
+            ["franchise_id", "season_year"],
+            "fk_auction_participants_franchise_season",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     auction_id: Mapped[uuid.UUID] = _fk("auctions.id")
+    season_year: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     seat_number: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     franchise_id: Mapped[uuid.UUID] = _fk("franchises.id")
     participant_type: Mapped[str] = mapped_column(String(8), nullable=False)
@@ -171,10 +227,29 @@ class AuctionFranchiseBalance(Base):
         ),
         CheckConstraint("squad_count >= 0 AND overseas_count >= 0", name="counts_nonneg"),
         CheckConstraint("overseas_count <= squad_count", name="overseas_within_squad"),
+        _cfk(
+            ["auction_id", "season_year"],
+            "auctions",
+            ["id", "season_year"],
+            "fk_auction_balances_auction_season",
+        ),
+        _cfk(
+            ["franchise_season_id", "franchise_id", "season_year"],
+            "franchise_seasons",
+            ["id", "franchise_id", "season_year"],
+            "fk_auction_balances_franchise_season",
+        ),
+        _cfk(
+            ["auction_id", "franchise_id"],
+            "auction_participants",
+            ["auction_id", "franchise_id"],
+            "fk_auction_balances_participant",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     auction_id: Mapped[uuid.UUID] = _fk("auctions.id")
+    season_year: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     franchise_id: Mapped[uuid.UUID] = _fk("franchises.id")
     franchise_season_id: Mapped[uuid.UUID] = _fk("franchise_seasons.id")
     total_purse_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
@@ -198,6 +273,18 @@ class AuctionSquadEntry(Base):
         ),
         CheckConstraint("price_paise IS NULL OR price_paise >= 0", name="price_nonneg"),
         Index("ix_auction_squad_franchise", "auction_id", "franchise_id"),
+        _cfk(
+            ["auction_id", "franchise_id"],
+            "auction_participants",
+            ["auction_id", "franchise_id"],
+            "fk_auction_squad_participant",
+        ),
+        _cfk(
+            ["lot_id", "auction_id", "player_id"],
+            "auction_lots",
+            ["id", "auction_id", "player_id"],
+            "fk_auction_squad_lot_consistent",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -233,10 +320,30 @@ class AuctionLot(Base):
         Index(
             "ix_auction_lots_deadline", "deadline_at", postgresql_where=text("status = 'BIDDING'")
         ),
+        UniqueConstraint("id", "auction_id", "player_id", name="uq_auction_lots_id_auction_player"),
+        _cfk(
+            ["auction_id", "historical_event_id"],
+            "auctions",
+            ["id", "historical_event_id"],
+            "fk_auction_lots_auction_event",
+        ),
+        _cfk(
+            ["player_auction_record_id", "historical_event_id", "player_id"],
+            "player_auction_records",
+            ["id", "event_id", "player_id"],
+            "fk_auction_lots_record_same_event",
+        ),
+        _cfk(
+            ["leading_participant_id", "auction_id", "leading_franchise_id"],
+            "auction_participants",
+            ["id", "auction_id", "franchise_id"],
+            "fk_auction_lots_leader_seated",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     auction_id: Mapped[uuid.UUID] = _fk("auctions.id")
+    historical_event_id: Mapped[uuid.UUID] = _fk("historical_auction_events.id")
     lot_number: Mapped[int] = mapped_column(Integer, nullable=False)
     round: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="1")
     player_id: Mapped[uuid.UUID] = _fk("players.id")
@@ -267,6 +374,19 @@ class AuctionBid(Base):
         CheckConstraint("sequence >= 1", name="sequence_positive"),
         CheckConstraint("participant_type IN ('HUMAN', 'AI')", name="participant_type_valid"),
         Index("ix_auction_bids_auction_lot_created", "auction_id", "lot_id", "created_at"),
+        UniqueConstraint("id", "lot_id", name="uq_auction_bids_id_lot"),
+        _cfk(
+            ["lot_id", "auction_id", "player_id"],
+            "auction_lots",
+            ["id", "auction_id", "player_id"],
+            "fk_auction_bids_lot_consistent",
+        ),
+        _cfk(
+            ["participant_id", "auction_id", "franchise_id"],
+            "auction_participants",
+            ["id", "auction_id", "franchise_id"],
+            "fk_auction_bids_participant_consistent",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -328,6 +448,24 @@ class AuctionResult(Base):
         ),
         CheckConstraint("price_paise IS NULL OR price_paise > 0", name="price_positive"),
         Index("ix_auction_results_auction", "auction_id", "outcome"),
+        _cfk(
+            ["lot_id", "auction_id", "player_id"],
+            "auction_lots",
+            ["id", "auction_id", "player_id"],
+            "fk_auction_results_lot_consistent",
+        ),
+        _cfk(
+            ["auction_id", "franchise_id"],
+            "auction_participants",
+            ["auction_id", "franchise_id"],
+            "fk_auction_results_buyer_seated",
+        ),
+        _cfk(
+            ["winning_bid_id", "lot_id"],
+            "auction_bids",
+            ["id", "lot_id"],
+            "fk_auction_results_bid_same_lot",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

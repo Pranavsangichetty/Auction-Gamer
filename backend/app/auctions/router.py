@@ -10,7 +10,7 @@ import uuid
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Path, Query, status
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import func, select
 
 from app.auctions import service
@@ -39,12 +39,31 @@ FranchiseCode = Annotated[str, Field(pattern="^[A-Za-z]{2,5}$")]
 
 
 class CreateAuction(BaseModel):
+    """season_year is optional for Phase 3 clients; omitting it keeps the IPL 2026 meaning.
+
+    auction_mode is the Phase 3.1 name for rule_mode. Either may be sent; they must agree.
+    """
+
     model_config = ConfigDict(extra="forbid")
     name: str = Field(min_length=3, max_length=80)
-    rule_mode: RuleMode = "SIMULATION"
+    season_year: int | None = Field(default=None, ge=2008, le=2100)
+    rule_mode: RuleMode | None = None
+    auction_mode: RuleMode | None = None
+    ruleset_code: str | None = Field(default=None, max_length=64, pattern=r"^[A-Z0-9_]+$")
+    ruleset_version: int | None = Field(default=None, ge=1, le=10_000)
     assumption_preset: str | None = Field(default=None, max_length=64)
     rule_overrides: dict[str, Any] = Field(default_factory=dict, max_length=20)
     host_franchise_code: FranchiseCode | None = None
+
+    @model_validator(mode="after")
+    def _one_mode(self) -> "CreateAuction":
+        if self.rule_mode and self.auction_mode and self.rule_mode != self.auction_mode:
+            raise ValueError("rule_mode and auction_mode disagree")
+        return self
+
+    @property
+    def mode(self) -> str:
+        return self.auction_mode or self.rule_mode or "SIMULATION"
 
 
 class ConfigureAuction(BaseModel):
@@ -118,11 +137,14 @@ def create_auction(body: CreateAuction, principal: CurrentPrincipal, db: DbSessi
         db,
         principal.user,
         body.name,
-        body.rule_mode,
+        body.mode,
         body.assumption_preset,
         body.rule_overrides,
         body.host_franchise_code,
         utc_now(),
+        season_year=body.season_year,
+        ruleset_code=body.ruleset_code,
+        ruleset_version=body.ruleset_version,
     )
     _commit(db, auction.id)
     return _state(db, auction.id, principal)
@@ -404,7 +426,7 @@ def bid_rejections(auction_id: uuid.UUID, principal: CurrentPrincipal, db: DbSes
 
 @router.get("/auctions/{auction_id}/results")
 def results(auction_id: uuid.UUID, principal: CurrentPrincipal, db: DbSession):
-    _member_auction(db, auction_id, principal)
+    auction = _member_auction(db, auction_id, principal)
     rows = db.execute(
         select(AuctionResult, Player.full_name, Franchise.code)
         .join(Player, Player.id == AuctionResult.player_id)
@@ -429,6 +451,10 @@ def results(auction_id: uuid.UUID, principal: CurrentPrincipal, db: DbSession):
         select(AuctionFranchiseBalance).where(AuctionFranchiseBalance.auction_id == auction_id)
     )
     return {
+        # Every outcome below comes from this game, not from the real IPL auction.
+        "season_year": auction.season_year,
+        "result_type": "SIMULATED",
+        "rule_mode": auction.rule_mode,
         "results": [
             {
                 "player_id": str(r.player_id),

@@ -5,6 +5,7 @@ uv run python -m app.data_import.cli extract          # cached sources -> data/i
 uv run python -m app.data_import.cli validate         # check CSVs, no database writes
 uv run python -m app.data_import.cli import --dry-run # full import, then roll back
 uv run python -m app.data_import.cli import           # transactional, idempotent import
+uv run python -m app.data_import.cli import --season 2026  # explicit season (default 2026)
 uv run python -m app.data_import.cli grant-admin --email someone@example.com
 """
 
@@ -27,10 +28,11 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("validate")
     imp = sub.add_parser("import")
     imp.add_argument("--dry-run", action="store_true")
+    imp.add_argument("--season", type=int, default=2026)
     admin = sub.add_parser("grant-admin")
     admin.add_argument("--email", required=True)
     for p in (fetch, imp):
-        p.add_argument("--data-dir", type=Path, default=DEFAULT_DATA)
+        p.add_argument("--data-dir", type=Path, default=None)
     args = parser.parse_args(argv)
 
     if args.command == "fetch":
@@ -65,11 +67,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if report.ok else 1
 
     if args.command == "import":
-        from app.data_import.importers.ipl_2026 import run_import
+        from app.data_import.seasons import profile_for
         from app.db.session import get_session_factory
 
+        try:
+            profile = profile_for(args.season)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        run_import = profile.run_import()
         with get_session_factory()() as db:
-            report = run_import(db, args.data_dir, dry_run=args.dry_run)
+            report = run_import(db, args.data_dir or profile.data_dir, dry_run=args.dry_run)
         print(json.dumps(report.as_dict(), indent=2, default=str))
         return 0 if report.ok else 1
 

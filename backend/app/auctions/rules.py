@@ -345,9 +345,153 @@ SIMULATION_ASSUMPTIONS_V1: dict[str, Any] = {
     "bid_reset_seconds": 15,
 }
 SIMULATION_PRESETS = {"IPL_2026_SIM_ASSUMPTIONS_V1": SIMULATION_ASSUMPTIONS_V1}
+# A preset is only offered for the seasons it was written for.
+PRESET_SEASONS = {"IPL_2026_SIM_ASSUMPTIONS_V1": frozenset({2026})}
 
-RULESETS = {(r.code, r.version): r for r in (IPL_2026_MINI_HISTORICAL_V1,)}
+
+def _season_ruleset(
+    year: int, fmt: str, title: str, known: dict[str, tuple[Any, str, str]], note: str
+) -> Ruleset:
+    """A ruleset for a season whose rules have not been reviewed in full.
+
+    Every rule from the 2026 template is present so seasons are comparable, but values are
+    never copied across seasons: each is None and UNCONFIRMED unless `known` gives a value with
+    its own source for this season. Nothing here makes a season historically playable.
+    """
+    rules = []
+    for r in IPL_2026_MINI_HISTORICAL_V1.rules:
+        if r.key in known:
+            value, status, source = known[r.key]
+            rules.append(
+                Rule(
+                    r.rule_id,
+                    r.key,
+                    r.description,
+                    value,
+                    r.unit,
+                    status,
+                    source,
+                    year,
+                    r.essential,
+                    r.register_ref,
+                )
+            )
+        else:
+            rules.append(
+                Rule(
+                    r.rule_id,
+                    r.key,
+                    r.description,
+                    None,
+                    r.unit,
+                    UNCONFIRMED,
+                    None,
+                    year,
+                    r.essential,
+                    r.register_ref,
+                    note,
+                )
+            )
+    return Ruleset(
+        code=f"IPL_{year}_{fmt}", version=1, season=year, title=title, rules=tuple(rules)
+    )
+
+
+def _overview(year: int) -> str:
+    return f"https://www.iplt20.com/auction/{year}"
+
+
+NOT_REVIEWED = "Not yet reviewed against an official source for this season."
+SEASON_RULESETS_V1 = (
+    _season_ruleset(
+        2022,
+        "MEGA",
+        "IPL 2022 mega auction (rules not yet reviewed)",
+        {"franchise_count": (10, OFFICIAL, _overview(2022))},
+        NOT_REVIEWED,
+    ),
+    _season_ruleset(
+        2023,
+        "MINI",
+        "IPL 2023 player auction (rules not yet reviewed)",
+        {"franchise_count": (10, OFFICIAL, _overview(2023))},
+        NOT_REVIEWED,
+    ),
+    _season_ruleset(
+        2024,
+        "MINI",
+        "IPL 2024 player auction (rules not yet reviewed)",
+        {
+            "franchise_count": (10, OFFICIAL, _overview(2024)),
+            "total_purse": (100 * CRORE, OFFICIAL, _overview(2024)),
+        },
+        NOT_REVIEWED,
+    ),
+    _season_ruleset(
+        2025,
+        "MEGA",
+        "IPL 2025 mega auction (rules not yet reviewed)",
+        {
+            "franchise_count": (10, OFFICIAL, _overview(2025)),
+            "total_purse": (120 * CRORE, OFFICIAL, _overview(2025)),
+        },
+        NOT_REVIEWED,
+    ),
+    _season_ruleset(
+        2027,
+        "CONFIGURABLE",
+        "IPL 2027 (future or configurable; no official rules recorded)",
+        {},
+        "No official 2027 rule has been reviewed or recorded.",
+    ),
+)
+
+RULESETS = {(r.code, r.version): r for r in (IPL_2026_MINI_HISTORICAL_V1, *SEASON_RULESETS_V1)}
+# Kept for backward compatibility: requests without a season use IPL 2026.
+DEFAULT_SEASON = 2026
 DEFAULT_RULESET = IPL_2026_MINI_HISTORICAL_V1
+
+
+def rulesets_for_season(year: int) -> list[Ruleset]:
+    return sorted((r for r in RULESETS.values() if r.season == year), key=lambda r: r.version)
+
+
+def resolve_ruleset(year: int, code: str | None, version: int | None) -> Ruleset:
+    """The requested ruleset, or the newest one for the season. Never crosses seasons."""
+    if code is None:
+        candidates = rulesets_for_season(year)
+        if version is not None:
+            candidates = [r for r in candidates if r.version == version]
+        if not candidates:
+            raise AppError("RULESET_NOT_FOUND", f"No ruleset is defined for IPL {year}", 422)
+        return candidates[-1]
+    matches = [r for r in RULESETS.values() if r.code == code]
+    if not matches:
+        raise AppError("RULESET_NOT_FOUND", f"Unknown ruleset '{code}'", 422)
+    if matches[0].season != year:
+        raise AppError(
+            "RULESET_SEASON_MISMATCH",
+            f"Ruleset '{code}' belongs to IPL {matches[0].season}, not IPL {year}",
+            422,
+        )
+    if version is None:
+        return max(matches, key=lambda r: r.version)
+    ruleset = RULESETS.get((code, version))
+    if ruleset is None:
+        raise AppError("RULESET_NOT_FOUND", f"Ruleset '{code}' has no version {version}", 422)
+    return ruleset
+
+
+def ruleset_verification(ruleset: Ruleset) -> str:
+    essential = [r for r in ruleset.rules if r.essential]
+    verified = [r for r in essential if r.officially_confirmed and r.value is not None]
+    if len(verified) == len(essential):
+        return "VERIFIED"
+    return "PARTIALLY_VERIFIED" if verified else "UNVERIFIED"
+
+
+def historically_eligible(ruleset: Ruleset) -> bool:
+    return ruleset_verification(ruleset) == "VERIFIED"
 
 
 @dataclass

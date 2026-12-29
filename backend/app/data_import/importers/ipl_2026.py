@@ -35,6 +35,7 @@ from app.catalog.models import (
 from app.data_import.normalizers.money import crore_to_paise, lakh_to_paise
 from app.data_import.normalizers.names import is_possible_same_person, normalize_name
 from app.data_import.reports.report import ImportReport
+from app.data_import.seasons import PROFILES
 from app.data_import.validators.dataset import Dataset, load_dataset
 from app.provenance.models import (
     DatasetVersion,
@@ -46,11 +47,12 @@ from app.provenance.models import (
 
 logger = logging.getLogger(__name__)
 
-DATASET_CODE = "ipl-2026-official"
-SEASON = 2026
-RETENTION_DATE = date(2025, 11, 15)
-AUCTION_DATE = date(2025, 12, 16)
-EVENT_CODE = "IPL_2026_MINI"
+PROFILE = PROFILES[2026]
+DATASET_CODE = PROFILE.dataset_code
+SEASON = PROFILE.season
+RETENTION_DATE = PROFILE.retention_date
+AUCTION_DATE = PROFILE.auction_date
+EVENT_CODE = PROFILE.event_code
 
 
 def _b(value: str) -> bool | None:
@@ -613,6 +615,8 @@ def run_import(db: Session, data_dir: Path, dry_run: bool = False) -> ImportRepo
 def _log_run(db: Session, report: ImportReport, started: datetime, commit: bool = True) -> None:
     summary = report.as_dict()
     summary.pop("validation", None)
+    summary["season_year"] = SEASON
+    summary["importer_version"] = PROFILE.importer_version
     db.add(
         ImportRun(
             dataset_code=report.dataset_code,

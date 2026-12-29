@@ -90,6 +90,8 @@ def build_snapshot(db: Session, auction: Auction, viewer: User, now: datetime) -
             "rule_mode": auction.rule_mode,
             "assumption_preset": auction.assumption_preset,
             "historically_accurate": auction.rule_mode == "HISTORICAL",
+            # Historical mode means historical rules; outcomes are always produced by this game.
+            "result_type": "SIMULATED",
             "round": auction.current_round,
             "version": auction.version,
             "event_sequence": auction.event_sequence,

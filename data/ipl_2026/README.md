@@ -15,6 +15,8 @@ uv run python -m app.data_import.cli import --dry-run # full import inside a tra
 uv run python -m app.data_import.cli import           # transactional, idempotent import
 ```
 
+The import uses the IPL 2026 profile in `backend/app/data_import/seasons.py` (`--season 2026` is the default). Other seasons need their own folder, extractor, validator and profile; none exists yet, so `--season 2022` is refused rather than importing anything.
+
 ## Data files
 
 | File | Rows | Content | Source |

@@ -29,13 +29,17 @@ from app.auctions.models import (
     AuctionSquadEntry,
 )
 from app.auctions.rules import (
-    DEFAULT_RULESET,
+    DEFAULT_SEASON,
+    PRESET_SEASONS,
     RULESETS,
     SIMULATION_PRESETS,
     EffectiveRules,
     Ruleset,
     build_effective_rules,
+    historically_eligible,
     next_bid_amount,
+    resolve_ruleset,
+    ruleset_verification,
 )
 from app.catalog.models import (
     Franchise,
@@ -44,8 +48,10 @@ from app.catalog.models import (
     HistoricalAuctionEvent,
     Player,
     PlayerAuctionRecord,
+    Season,
 )
 from app.core.errors import AppError
+from app.seasons import eligibility
 from app.users.models import User
 
 SEATS = 10
@@ -132,6 +138,8 @@ def ensure_ruleset_row(db: Session, ruleset: Ruleset) -> AuctionRuleset:
             title=ruleset.title,
             definition=ruleset.as_json(),
             sha256=sha,
+            verification_status=ruleset_verification(ruleset),
+            historical_eligible=historically_eligible(ruleset),
         )
         db.add(row)
         db.flush()
@@ -152,6 +160,12 @@ def _effective(
     if preset is not None:
         if preset not in SIMULATION_PRESETS:
             raise AppError("UNKNOWN_PRESET", f"Unknown assumption preset '{preset}'", 422)
+        if ruleset.season not in PRESET_SEASONS[preset]:
+            raise AppError(
+                "PRESET_SEASON_MISMATCH",
+                f"Preset '{preset}' was not written for IPL {ruleset.season}",
+                422,
+            )
         merged.update(SIMULATION_PRESETS[preset])
     merged.update(overrides)
     if rule_mode == "HISTORICAL" and merged:
@@ -167,6 +181,19 @@ def _effective(
                 422,
             )
     return rules
+
+
+def _require_historical_data(db: Session, year: int) -> None:
+    """Historical mode also needs source-backed season data, never just verified rules."""
+    season = db.get(Season, year)
+    blockers = eligibility.historical_data_blockers(season, eligibility.season_data(db, year))
+    if blockers:
+        raise AppError(
+            "HISTORICAL_DATA_UNVERIFIED",
+            "Historical mode needs source-backed season data: "
+            + "; ".join(b.detail for b in blockers),
+            422,
+        )
 
 
 def _seat_payload(db: Session, p: AuctionParticipant) -> dict:
@@ -192,18 +219,35 @@ def create_auction(
     overrides: dict,
     host_franchise_code: str | None,
     now: datetime,
+    season_year: int | None = None,
+    ruleset_code: str | None = None,
+    ruleset_version: int | None = None,
 ) -> Auction:
-    ruleset = DEFAULT_RULESET
+    """Create an auction bound to exactly one season, ruleset version and historical event.
+
+    A request without a season keeps its Phase 3 meaning: IPL 2026.
+    """
+    year = DEFAULT_SEASON if season_year is None else season_year
+    if db.get(Season, year) is None:
+        raise AppError("SEASON_NOT_FOUND", f"IPL {year} is not in the season registry", 404)
+    ruleset = resolve_ruleset(year, ruleset_code, ruleset_version)
     rules = _effective(ruleset, rule_mode, preset, overrides)
+    if rule_mode == "HISTORICAL":
+        _require_historical_data(db, year)
     event = db.scalar(
-        select(HistoricalAuctionEvent).where(HistoricalAuctionEvent.season_year == ruleset.season)
+        select(HistoricalAuctionEvent).where(HistoricalAuctionEvent.season_year == year)
     )
     if event is None:
-        raise AppError("SEASON_DATA_MISSING", "The 2026 auction data has not been imported", 409)
+        raise AppError(
+            "SEASON_DATA_UNAVAILABLE",
+            f"IPL {year} has no imported auction list, so it has no player pool. "
+            "No players are invented to fill it.",
+            409,
+        )
     row = ensure_ruleset_row(db, ruleset)
     auction = Auction(
         name=name,
-        season_year=ruleset.season,
+        season_year=year,
         historical_event_id=event.id,
         ruleset_id=row.id,
         rule_mode=rule_mode,
@@ -218,7 +262,18 @@ def create_auction(
     )
     db.add(auction)
     db.flush()
-    emit(db, auction, "auction.created", {"name": name, "rule_mode": rule_mode}, now)
+    emit(
+        db,
+        auction,
+        "auction.created",
+        {
+            "name": name,
+            "rule_mode": rule_mode,
+            "season_year": year,
+            "ruleset": {"code": ruleset.code, "version": ruleset.version},
+        },
+        now,
+    )
     if host_franchise_code:
         _seat(db, auction, host, _franchise_by_code(db, host_franchise_code), now)
     return auction
@@ -238,6 +293,8 @@ def configure(
     if auction.status not in lifecycle.PRE_LOCK:
         raise AppError("AUCTION_LOCKED", "Rules are frozen once the auction is locked", 409)
     rules = _effective(ruleset_for(auction, db), rule_mode, preset, overrides)
+    if rule_mode == "HISTORICAL":
+        _require_historical_data(db, auction.season_year)
     auction.rule_mode, auction.assumption_preset = rule_mode, preset
     auction.effective_rules = rules.as_json()
     if auction.status == "CREATED":
@@ -252,6 +309,17 @@ def configure(
     return auction
 
 
+def _in_season(db: Session, franchise_id: uuid.UUID, year: int) -> bool:
+    return (
+        db.scalar(
+            select(FranchiseSeason.id).where(
+                FranchiseSeason.franchise_id == franchise_id, FranchiseSeason.season_year == year
+            )
+        )
+        is not None
+    )
+
+
 def _seat(
     db: Session, auction: Auction, user: User | None, franchise: Franchise, now: datetime
 ) -> AuctionParticipant:
@@ -264,9 +332,16 @@ def _seat(
         raise AppError("FRANCHISE_TAKEN", f"{franchise.code} already has a participant", 409)
     if user is not None and any(p.user_id == user.id for p in taken):
         raise AppError("ALREADY_SEATED", "You already hold a seat in this auction", 409)
+    if not _in_season(db, franchise.id, auction.season_year):
+        raise AppError(
+            "FRANCHISE_NOT_IN_SEASON",
+            f"{franchise.code} has no IPL {auction.season_year} season record",
+            422,
+        )
     seat = min(set(range(1, SEATS + 1)) - {p.seat_number for p in taken})
     participant = AuctionParticipant(
         auction_id=auction.id,
+        season_year=auction.season_year,
         seat_number=seat,
         franchise_id=franchise.id,
         participant_type="HUMAN" if user else "AI",
@@ -323,8 +398,12 @@ def fill_with_ai(
         )
     )
     added = []
+    # Only franchises that took part in this auction's season can be seated.
     for franchise in db.scalars(
-        select(Franchise).where(Franchise.is_active.is_(True)).order_by(Franchise.code)
+        select(Franchise)
+        .join(FranchiseSeason, FranchiseSeason.franchise_id == Franchise.id)
+        .where(Franchise.is_active.is_(True), FranchiseSeason.season_year == auction.season_year)
+        .order_by(Franchise.code)
     ):
         if franchise.id not in taken:
             added.append(_seat(db, auction, None, franchise, now))
@@ -467,6 +546,7 @@ def lock(db: Session, auction_id: uuid.UUID, actor: User, now: datetime) -> Auct
         db.add(
             AuctionFranchiseBalance(
                 auction_id=auction.id,
+                season_year=auction.season_year,
                 franchise_id=p.franchise_id,
                 franchise_season_id=fs.id,
                 total_purse_paise=fs.total_purse_paise or 0,
@@ -504,6 +584,7 @@ def lock(db: Session, auction_id: uuid.UUID, actor: User, now: datetime) -> Auct
         db.add(
             AuctionLot(
                 auction_id=auction.id,
+                historical_event_id=auction.historical_event_id,
                 lot_number=number,
                 round=1,
                 player_id=rec.player_id,
@@ -1056,6 +1137,7 @@ def start_next_round(db: Session, auction_id: uuid.UUID, actor: User, now: datet
         db.add(
             AuctionLot(
                 auction_id=auction.id,
+                historical_event_id=old.historical_event_id,
                 lot_number=next_number + offset,
                 round=auction.current_round,
                 player_id=old.player_id,

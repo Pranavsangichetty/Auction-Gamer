@@ -65,6 +65,16 @@ class SeasonOut(BaseModel):
     name: str
     franchise_count: int
     has_auction: bool
+    # Phase 3.1 registry fields. Added without removing anything, so Phase 2 clients still work.
+    status: str
+    auction_format: str
+    format_verification: str
+    format_source_url: str | None
+    data_status: str
+    notes: str | None
+    historical_eligible: bool
+    simulation_eligible: bool
+    availability: str
 
 
 class PlayerSummary(BaseModel):
