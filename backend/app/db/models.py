@@ -36,6 +36,7 @@ from app.provenance.models import (
     PublishedFigure,
     SourceConflict,
 )
+from app.simulation.models import SimulationRun
 from app.users.models import User
 
 __all__ = [
@@ -68,6 +69,7 @@ __all__ = [
     "PlayerSourceKey",
     "PublishedFigure",
     "Season",
+    "SimulationRun",
     "SourceConflict",
     "User",
 ]
