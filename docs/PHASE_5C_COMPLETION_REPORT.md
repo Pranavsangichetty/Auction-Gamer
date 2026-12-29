@@ -150,4 +150,9 @@ After your approval:
 
 ## 10. Git
 
-Filled in after the push.
+- **Phase 5C commit:** `1347e17e5bb670dc45151b1a24933c696e2d8c7b` (`feat: add balanced personality rotation and benchmark statistics`), 6 files, on top of `2958a7a`.
+- **Before committing:** every staged file was in scope. No migration file was staged or modified. A secret scan of the staged diff found nothing, and no `.env`, PDF, HTML or dump file was staged. Changed files were normalised to LF, and the no-Oxford-comma check prompted one rewording in this report.
+- **Manifest:** regenerated. Existing entries change only for files modified in this phase.
+- **Push:** `git merge-base --is-ancestor origin/main HEAD` confirmed a fast-forward. A plain `git push origin main` (no force) reported `2958a7a..1347e17  main -> main`.
+- **Hashes:** local `main`, `origin/main` and `git ls-remote origin refs/heads/main` all returned `1347e17e5bb670dc45151b1a24933c696e2d8c7b`.
+- **Follow-up commit:** this section was filled in by `docs: record Phase 5C commit and push verification`, which changes only this report and the manifest.
