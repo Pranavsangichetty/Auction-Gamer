@@ -217,11 +217,19 @@ Mid-run, Docker Desktop stopped and one test run failed to connect. It was resta
 
 ## 13. Git commit hash
 
-Recorded in section 14 after the commit was made.
+- Phase 3.1 commit: `9efe0a43e9bc53e0bfd64c8b7dbca03336f3d1cf` (`feat: add multi-season IPL auction architecture`), 28 files. It sits on top of `2d817e3` (Phase 3), which remains in history.
+- This report's sections 13 and 14 were filled in by the follow-up commit `docs: record Phase 3.1 commit and push verification`, which changes only this file and the manifest.
+- Before committing:
+  - every changed file was checked against the intended scope;
+  - the secret scan of the staged diff found nothing;
+  - no `.env`, dump, database, PDF or source-cache file was staged.
 
 ## 14. GitHub push verification
 
-Recorded below after the push.
+- **Divergence check:** `git fetch` and `git merge-base --is-ancestor origin/main HEAD` confirmed a fast-forward. Then a plain `git push origin main` (no force) reported `0578cdf..9efe0a4  main -> main` with exit 0.
+- **Hashes:** local `main`, `origin/main` and `git ls-remote origin refs/heads/main` all returned `9efe0a43e9bc53e0bfd64c8b7dbca03336f3d1cf`. `git branch -r --contains 2d817e3` lists `origin/main`.
+- **Fresh clone:** a clone from GitHub at `9efe0a4` matched all 173 manifest entries, with no mismatches and no untracked omissions.
+- **Follow-up commit:** pushed the same way and checked again; the result is in the final chat summary.
 
 ## 15. Next recommended phase
 
