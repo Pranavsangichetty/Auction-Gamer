@@ -112,19 +112,23 @@ Only after commit may the event publisher broadcast `bid.accepted`. Duplicate id
 
 Persist `started_at`, `deadline_at`, `resolved_at` and state transitions. Use a worker/scheduler to resolve expired lots. A timer tick displayed by clients is derived from server deadline. On restart, workers resume from persisted state. Define a single-writer/lease mechanism for each active auction to prevent duplicate resolution.
 
-## Production architecture review (Phase 3.1)
+## Production architecture review (updated in Phase 3.2)
 
-These are known limitations. None of them is fixed in Phase 3.1.
+Phase 3.1 recorded three limitations. Phase 3.2 fixed the first two; the third remains.
 
-**1. The auction clock runs inside every API process.** `clock_loop` starts in the FastAPI lifespan when `AUCTION_CLOCK_ENABLED` is true, so N API processes run N clocks that poll every 250 ms.
-- *What is already safe:* `resolve_expired` calls `hammer`, which locks the auction row with `SELECT ... FOR UPDATE` and re-checks the lot state. A second clock that reaches the same lot gets an `AppError` and rolls back, so a lot cannot be sold twice and money cannot be double-counted.
-- *What is not safe:* each process decides "expired" with its own wall clock, so skew between hosts moves the effective deadline. Polling load grows with the process count. `EventHub` is in memory, so a lot closed by process A notifies only WebSocket clients connected to A; clients on process B see the change only on their next snapshot fetch.
-- *Local development:* safe. It runs one Uvicorn process, and the tests disable the clock and drive it explicitly.
-- *Production recommendation:* set `AUCTION_CLOCK_ENABLED=false` on API processes and run one dedicated clock worker per deployment, holding a PostgreSQL advisory lock or lease so a standby can take over. Use database time (`now()`) for deadline comparisons. Fan out events through PostgreSQL `LISTEN/NOTIFY` (or Redis pub/sub) driven by the `auction_events` log, so every API process can push to its own sockets.
+**1. Auction clock: fixed in Phase 3.2 (one residual risk remains).**
+- *Exactly one clock:* every clock, whether in-process or the dedicated worker (`python -m app.auctions.worker`), must hold the PostgreSQL session advisory lock `CLOCK_LOCK_KEY` before it closes a lot. Any number of processes can run a clock; one acts and the rest wait as standbys. If the holder's process or connection dies, PostgreSQL releases the lock and a standby takes over on its next attempt.
+- *Database time:* the holder judges expiry against `clock_timestamp()` from the database, not the host clock.
+- *Still safe as before:* `hammer` locks the auction row and re-checks the lot, so even a stray second writer cannot sell a lot twice.
+- *Residual:* lot deadlines are still *set* by the API process that opens bidding or accepts a bid, using its host clock. Skew between an API host and the database therefore still shifts a deadline by that skew. Keep hosts on NTP; moving deadline arithmetic into SQL is the next step.
+- *Recommended production layout:* API processes run with `AUCTION_CLOCK_ENABLED=false`, and one or more workers run the clock. Local development may keep the in-process clock; with the lease this is safe for any number of processes.
+- *Verified by:* `test_clock_lease_is_exclusive_and_fails_over` and `test_two_processes_share_events_and_one_clock` (two real Uvicorn processes with both clocks enabled; a lot closes exactly once).
 
-**2. WebSocket tickets are not single-use.** A ticket is an HS256 JWT with audience `auction-gamer-ws`, a 60 second lifetime and a random `jti`, but the `jti` is never recorded. A leaked ticket can open more sockets until it expires; each socket still only receives events for an auction the ticket's user may see. *Requirement:* record each `jti` on first use (a table keyed by `jti` with its expiry, or Redis `SET NX` with a TTL) and reject any reuse, then purge expired rows.
+**2. WebSocket tickets: fixed in Phase 3.2.** The first connection records the ticket's `jti` in `ws_ticket_uses` (primary key, migration `0005`), and any reuse is rejected with close code 4401, in every process. Real Uvicorn reports the refusal as an HTTP 403 handshake response because the socket closes before it is accepted. A ticket rejected for another reason (wrong auction, revoked session) is not consumed. Expired rows are purged on each new connection.
 
-**3. Accelerated-round nomination is not modelled.** `start_next_round` re-presents every unsold player of the current round in list order. The real accelerated round, in which franchises nominate players from the unsold pool, is described only by a franchise explainer and no official rule source has been reviewed, so rule R-23 stays `UNCONFIRMED`. *Requirement:* once official rules are sourced, add a nomination window with per-franchise nomination limits and a nomination event before the round's lots are created.
+**Cross-process fan-out: added in Phase 3.2.** An `AFTER INSERT` trigger on `auction_events` calls `pg_notify('auction_events', auction_id)`. PostgreSQL delivers the notification only when the writing transaction commits, so a rolled-back write never notifies anyone. Every API process runs one `LISTEN` thread that wakes its local sockets. The fallback poll (`AUCTION_WS_POLL_SECONDS`, default 1 s) still guarantees delivery while the listener reconnects. The two-process test sets that poll to 30 s and still sees cross-process delivery in under 5 s.
+
+**3. Accelerated-round nomination: still not modelled.** `start_next_round` re-presents every unsold player of the current round in list order. No official source reviewed in Phase 3.2 describes accelerated rounds, so rule R-23 stays `UNCONFIRMED`. *Requirement:* once official rules are sourced, add a nomination window with per-franchise limits and a nomination event before the round's lots are created.
 
 ## API conventions
 

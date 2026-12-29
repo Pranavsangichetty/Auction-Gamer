@@ -48,9 +48,16 @@ class Settings(BaseSettings):
     login_rate_limit_window_seconds: int = Field(default=300, ge=10)
     auth_ip_rate_limit_attempts: int = Field(default=30, ge=1)
 
-    # Server-side lot clock. Disabled in tests, which drive the clock explicitly.
+    # Server-side lot clock. Disabled in tests, which drive the clock explicitly. Any number of
+    # processes may enable it: a PostgreSQL advisory lock lets exactly one of them run at a time.
+    # In production prefer AUCTION_CLOCK_ENABLED=false on API processes plus the dedicated worker
+    # (python -m app.auctions.worker).
     auction_clock_enabled: bool = True
     auction_clock_interval_seconds: float = Field(default=0.25, ge=0.05, le=5)
+    # LISTEN for auction events committed by any process and wake local WebSocket connections.
+    auction_realtime_listen: bool = True
+    # Fallback poll for WebSocket delivery if a notification is missed.
+    auction_ws_poll_seconds: float = Field(default=1.0, ge=0.1, le=60)
 
     @field_validator("cors_allowed_origins", "trusted_origins", "allowed_hosts", mode="before")
     @classmethod

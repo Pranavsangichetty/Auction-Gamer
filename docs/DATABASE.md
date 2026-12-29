@@ -20,6 +20,9 @@ Use PostgreSQL with SQLAlchemy 2 typed declarative mappings and Alembic.
 | `0002_catalog_history` | 2 | `data_sources`, `dataset_versions`, `import_runs`, `published_figures`, `source_conflicts`, `seasons`, `franchises`, `franchise_seasons`, `players`, `player_source_keys`, `player_identity_flags`, `historical_auction_events`, `player_auction_records`, `franchise_season_rosters`, `player_releases`, `player_season_stats`; adds `users.role` |
 | `0003_auction_engine` | 3 | `auction_rulesets`, `auctions`, `auction_participants`, `auction_franchise_balances`, `auction_squad_entries`, `auction_lots`, `auction_bids` (immutable by trigger), `auction_bid_rejections`, `auction_results`, `auction_events` |
 | `0004_multi_season` | 3.1 | No new tables. Adds registry columns to `seasons` and seeds 2022 to 2027; adds `verification_status` and `historical_eligible` to `auction_rulesets`; adds `season_year` to `auction_participants` and `auction_franchise_balances` and `historical_event_id` to `auction_lots` (all backfilled); adds the composite keys listed below |
+| `0005_realtime_hardening` | 3.2 | `ws_ticket_uses` (one row per consumed WebSocket ticket `jti`); trigger `auction_events_notify` on `auction_events` that calls `pg_notify('auction_events', auction_id)` on insert |
+
+Phase 3.2 data: IPL 2025 is imported from official sources into the same tables as 2026 (`historical_auction_events` code `IPL_2025_MEGA`, 577 `player_auction_records`, 10 `franchise_seasons`, 182 auction roster rows). No retained-player roster rows exist for 2025 because the reviewed official sources do not name them; the open conflict `2025:all retained_player_names` records the gap.
 
 Phase 3.1 season isolation. The conceptual season entities map onto existing tables:
 

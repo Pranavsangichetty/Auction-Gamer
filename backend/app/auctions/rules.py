@@ -9,7 +9,7 @@ Such an auction is labelled SIMULATION and can never be marked historically accu
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 
 from app.core.errors import AppError
@@ -446,7 +446,49 @@ SEASON_RULESETS_V1 = (
     ),
 )
 
-RULESETS = {(r.code, r.version): r for r in (IPL_2026_MINI_HISTORICAL_V1, *SEASON_RULESETS_V1)}
+SRC_2025_LIST = "https://www.iplt20.com/news/article/tata-ipl-2025-player-auction-list-announced"
+SRC_2025_LIST_PDF = (
+    "https://www.iplt20.com/cms/files/jot2qw8s50z1/6E2lO7kLr5D84oVOWK5ObY/"
+    "528abc7f4c308e5454e22988a2081107/IPL_2025_Auction_List_Nov_19.pdf"
+)
+
+# Phase 3.2: version 2 adds values sourced while importing 2025. Version 1 is unchanged, so
+# anything created with it keeps exactly the rules it had. RTM is recorded because the
+# regulations state it; the engine does not model RTM.
+IPL_2025_MEGA_V2 = replace(
+    _season_ruleset(
+        2025,
+        "MEGA",
+        "IPL 2025 mega auction (partly sourced, Phase 3.2)",
+        {
+            "franchise_count": (10, OFFICIAL, _overview(2025)),
+            "total_purse": (120 * CRORE, OFFICIAL, SRC_REGULATIONS),
+            "starting_purse_source": (
+                "franchise_seasons.remaining_purse_paise",
+                OFFICIAL_DERIVED,
+                _overview(2025),
+            ),
+            "player_pool": (
+                "player_auction_records(event=IPL_2025_MEGA)",
+                OFFICIAL,
+                SRC_2025_LIST_PDF,
+            ),
+            "reserve_price_brackets_lakh": (
+                [30, 40, 50, 75, 100, 125, 150, 200],
+                OFFICIAL,
+                SRC_2025_LIST,
+            ),
+            "rtm_enabled": (True, OFFICIAL, SRC_REGULATIONS),
+        },
+        NOT_REVIEWED,
+    ),
+    version=2,
+)
+
+RULESETS = {
+    (r.code, r.version): r
+    for r in (IPL_2026_MINI_HISTORICAL_V1, *SEASON_RULESETS_V1, IPL_2025_MEGA_V2)
+}
 # Kept for backward compatibility: requests without a season use IPL 2026.
 DEFAULT_SEASON = 2026
 DEFAULT_RULESET = IPL_2026_MINI_HISTORICAL_V1

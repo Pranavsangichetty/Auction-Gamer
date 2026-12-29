@@ -735,8 +735,32 @@ def auction_overview(year: int, _: CurrentPrincipal, db: DbSession):
         .where(SourceConflict.season_year == year, SourceConflict.entity_type != "player")
         .order_by(SourceConflict.status, SourceConflict.entity_type, SourceConflict.entity_key)
     )
+    # Only the sources this season's own facts cite; other seasons' documents are not listed.
+    used = (
+        select(PlayerAuctionRecord.registration_source_id.label("sid"))
+        .where(PlayerAuctionRecord.event_id == event.id)
+        .union(
+            select(PlayerAuctionRecord.outcome_source_id).where(
+                PlayerAuctionRecord.event_id == event.id
+            ),
+            select(PublishedFigure.source_id).where(PublishedFigure.season_year == year),
+            select(FranchiseSeason.source_id).where(FranchiseSeason.season_year == year),
+            select(FranchiseSeason.post_auction_source_id).where(
+                FranchiseSeason.season_year == year
+            ),
+            select(FranchiseSeasonRoster.source_id).where(
+                FranchiseSeasonRoster.season_year == year
+            ),
+            select(PlayerRelease.source_id).where(PlayerRelease.season_year == year),
+            select(HistoricalAuctionEvent.source_id).where(HistoricalAuctionEvent.id == event.id),
+            select(Franchise.source_id),
+        )
+        .subquery()
+    )
     sources = db.scalars(
-        select(DataSource).order_by(DataSource.published_on.nulls_last(), DataSource.code)
+        select(DataSource)
+        .where(DataSource.id.in_(select(used.c.sid)))
+        .order_by(DataSource.published_on.nulls_last(), DataSource.code)
     )
     return AuctionOverviewOut(
         season_year=year,
@@ -826,14 +850,21 @@ def auction_results(
 
 
 @router.get("/admin/data-quality")
-def data_quality(_: Annotated[Principal, Depends(require_admin)], db: DbSession):
+def data_quality(
+    _: Annotated[Principal, Depends(require_admin)],
+    db: DbSession,
+    season: SeasonYear | None = None,
+):
+    """All seasons by default; ?season= narrows conflicts to one season."""
     a, b = aliased(Player), aliased(Player)
+    conflict_stmt = select(SourceConflict).order_by(
+        SourceConflict.season_year.desc(), SourceConflict.status, SourceConflict.entity_key
+    )
+    if season is not None:
+        conflict_stmt = conflict_stmt.where(SourceConflict.season_year == season)
     return {
         "conflicts": [
-            ConflictOut.model_validate(c).model_dump()
-            for c in db.scalars(
-                select(SourceConflict).order_by(SourceConflict.status, SourceConflict.entity_key)
-            )
+            ConflictOut.model_validate(c).model_dump() for c in db.scalars(conflict_stmt)
         ],
         "identity_flags": [
             {

@@ -11,6 +11,7 @@ from app.catalog.models import (
     Franchise,
     FranchiseSeason,
     FranchiseSeasonRoster,
+    HistoricalAuctionEvent,
     Player,
     PlayerAuctionRecord,
     PlayerIdentityFlag,
@@ -81,12 +82,15 @@ def test_all_ten_franchises(db, imported_dataset):
         for f in franchises
     )
     assert all(f.logo_asset_ref is None for f in franchises)  # no unlicensed logos
-    seasons = Counter(fs.franchise_id for fs in db.scalars(select(FranchiseSeason)))
+    seasons = Counter(
+        fs.franchise_id
+        for fs in db.scalars(select(FranchiseSeason).where(FranchiseSeason.season_year == 2026))
+    )
     assert set(seasons.values()) == {1} and len(seasons) == 10
 
 
 def test_retention_counts_and_purse_reconcile(db, imported_dataset):
-    rows = db.scalars(select(FranchiseSeason)).all()
+    rows = db.scalars(select(FranchiseSeason).where(FranchiseSeason.season_year == 2026)).all()
     assert sum(r.retained_player_count for r in rows) == 173
     assert sum(r.retained_overseas_count for r in rows) == 49
     assert sum(r.remaining_purse_paise for r in rows) == 237_550_000_000
@@ -98,21 +102,28 @@ def test_retention_counts_and_purse_reconcile(db, imported_dataset):
         assert r.available_overseas_slots == 8 - r.retained_overseas_count
     retained = db.scalar(
         select(func.count()).where(
-            FranchiseSeasonRoster.acquisition_type.in_(("RETAINED", "TRADE"))
+            FranchiseSeasonRoster.season_year == 2026,
+            FranchiseSeasonRoster.acquisition_type.in_(("RETAINED", "TRADE")),
         )
     )
     assert retained == 173
 
 
 def test_post_auction_purse_reconciles_for_every_franchise(db, imported_dataset):
-    for fs in db.scalars(select(FranchiseSeason)):
+    for fs in db.scalars(select(FranchiseSeason).where(FranchiseSeason.season_year == 2026)):
         spent = db.scalar(
-            select(func.coalesce(func.sum(PlayerAuctionRecord.final_price_paise), 0)).where(
-                PlayerAuctionRecord.buyer_franchise_id == fs.franchise_id
+            select(func.coalesce(func.sum(PlayerAuctionRecord.final_price_paise), 0))
+            .join(HistoricalAuctionEvent, HistoricalAuctionEvent.id == PlayerAuctionRecord.event_id)
+            .where(
+                PlayerAuctionRecord.buyer_franchise_id == fs.franchise_id,
+                HistoricalAuctionEvent.season_year == 2026,
             )
         )
         squad = db.scalar(
-            select(func.count()).where(FranchiseSeasonRoster.franchise_id == fs.franchise_id)
+            select(func.count()).where(
+                FranchiseSeasonRoster.franchise_id == fs.franchise_id,
+                FranchiseSeasonRoster.season_year == 2026,
+            )
         )
         assert fs.remaining_purse_paise - spent == fs.post_auction_purse_paise
         assert squad == fs.post_auction_squad_size == 25
@@ -135,7 +146,9 @@ def test_traded_player_links_release_and_new_franchise(db, imported_dataset):
     # Official records: Sam Curran released by CSK and retained by RR as a trade (T).
     player = db.scalar(select(Player).where(Player.normalized_name == "sam curran"))
     roster = db.scalars(
-        select(FranchiseSeasonRoster).where(FranchiseSeasonRoster.player_id == player.id)
+        select(FranchiseSeasonRoster).where(
+            FranchiseSeasonRoster.player_id == player.id, FranchiseSeasonRoster.season_year == 2026
+        )
     ).all()
     release = db.scalars(select(PlayerRelease).where(PlayerRelease.player_id == player.id)).all()
     codes = {f.id: f.code for f in db.scalars(select(Franchise))}
@@ -143,8 +156,16 @@ def test_traded_player_links_release_and_new_franchise(db, imported_dataset):
     assert [codes[r.franchise_id] for r in release] == ["CSK"]
 
 
+def _records_2026():
+    return (
+        select(PlayerAuctionRecord)
+        .join(HistoricalAuctionEvent, HistoricalAuctionEvent.id == PlayerAuctionRecord.event_id)
+        .where(HistoricalAuctionEvent.season_year == 2026)
+    )
+
+
 def test_auction_history_and_overseas_classification(db, imported_dataset):
-    records = db.scalars(select(PlayerAuctionRecord)).all()
+    records = db.scalars(_records_2026()).all()
     assert len(records) == 369
     outcomes = Counter(r.outcome for r in records)
     assert outcomes == {"SOLD": 77, "UNSOLD": 292}
@@ -153,7 +174,12 @@ def test_auction_history_and_overseas_classification(db, imported_dataset):
         select(func.count())
         .select_from(PlayerAuctionRecord)
         .join(Player)
-        .where(PlayerAuctionRecord.outcome == "SOLD", Player.is_overseas.is_(True))
+        .join(HistoricalAuctionEvent, HistoricalAuctionEvent.id == PlayerAuctionRecord.event_id)
+        .where(
+            PlayerAuctionRecord.outcome == "SOLD",
+            Player.is_overseas.is_(True),
+            HistoricalAuctionEvent.season_year == 2026,
+        )
     )
     assert sold_overseas == 29
     registered = db.scalars(select(Player).join(PlayerAuctionRecord)).all()
@@ -178,7 +204,7 @@ def test_missing_values_are_null_not_zero(db, imported_dataset):
 
 
 def test_conflicts_are_recorded_not_silently_resolved(db, imported_dataset):
-    conflicts = db.scalars(select(SourceConflict)).all()
+    conflicts = db.scalars(select(SourceConflict).where(SourceConflict.season_year == 2026)).all()
     assert len(conflicts) == 38
     by_key = {(c.entity_key, c.field): c for c in conflicts}
     overseas = by_key[("2026:main", "overseas_players_sold")]
@@ -198,7 +224,14 @@ def test_conflicts_are_recorded_not_silently_resolved(db, imported_dataset):
 
 def test_player_identity_is_not_name_alone(db, imported_dataset):
     # Every source row maps to exactly one player through a stable source key.
-    assert db.scalar(select(func.count()).select_from(PlayerSourceKey)) == 369 + 173 + 71
+    assert (
+        db.scalar(
+            select(func.count())
+            .select_from(PlayerSourceKey)
+            .where(PlayerSourceKey.source_code.not_like("ipl2025%"))
+        )
+        == 369 + 173 + 71
+    )
     methods = Counter(db.scalars(select(PlayerSourceKey.match_method)))
     assert set(methods) <= {"created", "ipl_profile_uuid", "name_dob", "name_exact_unique"}
     # Released players who re-entered the auction were linked, not duplicated.

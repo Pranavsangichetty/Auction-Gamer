@@ -45,6 +45,7 @@ from app.main import create_app  # noqa: E402
 ORIGIN_HEADERS = {"Origin": "http://localhost:3000", "X-AG-CSRF": "1"}
 STRONG_PASSWORD = "Gavel-Strike-Paddle-42"
 DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "ipl_2026"
+DATA_DIR_2025 = Path(__file__).resolve().parents[2] / "data" / "ipl_2025"
 
 
 def _alembic_config() -> Config:
@@ -84,13 +85,20 @@ def clean_state():
 
 @pytest.fixture(scope="session")
 def imported_dataset(migrated_database):
-    """Import the committed official dataset once per test session."""
+    """Import the committed official datasets once per test session: 2026, then 2025.
+
+    Two real seasons make every test run against a multi-season database, so a query that
+    forgets its season shows up as a failure instead of passing by accident.
+    """
+    from app.data_import.importers.ipl_2025 import run_import as run_import_2025
     from app.data_import.importers.ipl_2026 import run_import
 
     session = get_session_factory()()
     try:
         report = run_import(session, DATA_DIR)
         assert report.status == "succeeded", report.errors
+        report_2025 = run_import_2025(session, DATA_DIR_2025)
+        assert report_2025.status == "succeeded", report_2025.errors
     finally:
         session.close()
     return report

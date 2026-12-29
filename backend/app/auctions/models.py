@@ -481,7 +481,12 @@ class AuctionResult(Base):
 
 
 class AuctionEvent(Base):
-    """Ordered event log per auction: the source for WebSocket delivery and replay."""
+    """Ordered event log per auction: the source for WebSocket delivery and replay.
+
+    An AFTER INSERT trigger (migration 0005) sends pg_notify('auction_events', auction_id).
+    PostgreSQL delivers it only when the writing transaction commits, so every API process
+    learns about every committed event, whichever process or worker wrote it.
+    """
 
     __tablename__ = "auction_events"
     __table_args__ = (
@@ -495,3 +500,26 @@ class AuctionEvent(Base):
     event_type: Mapped[str] = mapped_column(String(40), nullable=False)
     payload: Mapped[dict] = mapped_column(JSONB, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class WsTicketUse(Base):
+    """Each WebSocket ticket id (jti) may open exactly one connection.
+
+    The primary key makes a second use fail atomically, in any process. Rows are purged once
+    the ticket has expired, because an expired ticket is rejected by its signature check anyway.
+    """
+
+    __tablename__ = "ws_ticket_uses"
+    __table_args__ = (Index("ix_ws_ticket_uses_expires_at", "expires_at"),)
+
+    jti: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    auction_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("auctions.id", ondelete="CASCADE"), nullable=False
+    )
+    used_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

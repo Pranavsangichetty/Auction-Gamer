@@ -6,6 +6,7 @@ uv run python -m app.data_import.cli validate         # check CSVs, no database 
 uv run python -m app.data_import.cli import --dry-run # full import, then roll back
 uv run python -m app.data_import.cli import           # transactional, idempotent import
 uv run python -m app.data_import.cli import --season 2026  # explicit season (default 2026)
+uv run python -m app.data_import.cli fetch --season 2025    # every command takes --season
 uv run python -m app.data_import.cli grant-admin --email someone@example.com
 """
 
@@ -24,29 +25,41 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     fetch = sub.add_parser("fetch")
     fetch.add_argument("--force", action="store_true")
-    sub.add_parser("extract")
-    sub.add_parser("validate")
+    extract_p = sub.add_parser("extract")
+    validate_p = sub.add_parser("validate")
     imp = sub.add_parser("import")
     imp.add_argument("--dry-run", action="store_true")
-    imp.add_argument("--season", type=int, default=2026)
+    for p in (fetch, extract_p, validate_p, imp):
+        p.add_argument("--season", type=int, default=2026)
     admin = sub.add_parser("grant-admin")
     admin.add_argument("--email", required=True)
     for p in (fetch, imp):
         p.add_argument("--data-dir", type=Path, default=None)
     args = parser.parse_args(argv)
+    season = getattr(args, "season", 2026)
+    if args.command in ("fetch", "extract", "validate") and season not in (2025, 2026):
+        print(f"No pipeline for IPL {season}", file=sys.stderr)
+        return 2
+    data_dir = PROJECT_ROOT / "data" / f"ipl_{season}"
 
     if args.command == "fetch":
-        from app.data_import.sources.registry import fetch_all
+        from app.data_import.sources.registry import IPL_2025_SOURCES, IPL_2026_SOURCES, fetch_all
 
-        fetched = fetch_all(DEFAULT_CACHE, force=args.force)
+        sources = IPL_2025_SOURCES if season == 2025 else IPL_2026_SOURCES
+        fetched = fetch_all(DEFAULT_CACHE, force=args.force, sources=sources)
         print(json.dumps({k: v.isoformat() for k, v in fetched.items()}, indent=2))
         return 0
 
     if args.command == "extract":
-        from app.data_import.extract import extract, write_csvs
+        from app.data_import.extract import write_csvs
+
+        if season == 2025:
+            from app.data_import.extract_2025 import extract
+        else:
+            from app.data_import.extract import extract
 
         result = extract(DEFAULT_CACHE)
-        counts = write_csvs(result, DEFAULT_DATA)
+        counts = write_csvs(result, data_dir)
         print(
             json.dumps(
                 {
@@ -60,9 +73,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "validate":
-        from app.data_import.validators.dataset import load_and_validate
+        if season == 2025:
+            from app.data_import.validators.dataset_2025 import load_dataset
 
-        report = load_and_validate(DEFAULT_DATA)
+            report = load_dataset(data_dir).report
+        else:
+            from app.data_import.validators.dataset import load_and_validate
+
+            report = load_and_validate(data_dir)
         print(json.dumps(report.as_dict(), indent=2, default=str))
         return 0 if report.ok else 1
 

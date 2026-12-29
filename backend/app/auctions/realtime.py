@@ -1,23 +1,38 @@
 """Real-time delivery: WebSocket tickets, the event hub and the server-side lot clock.
 
 The database event log is the source of truth. A connection always sends a snapshot first,
-then every event with a higher sequence. The hub only wakes connections early; a one-second
-poll guarantees delivery even for events written by another process or after a missed wake-up.
+then every event with a higher sequence.
+
+Cross-process delivery: every insert into auction_events fires pg_notify (migration 0005),
+which PostgreSQL delivers on commit to every listening process. Each API process runs one
+listener thread that wakes its local connections. A fallback poll still guarantees delivery
+if a notification is missed (for example while the listener reconnects).
+
+Clock: any number of processes may run clock_loop, but each tick first needs the cluster-wide
+advisory lock CLOCK_LOCK_KEY, so exactly one clock closes lots at a time and a standby takes
+over if the holder dies. Expiry is judged against database time, not the host clock.
+
+Tickets are single-use: the first connection records the jti in ws_ticket_uses and any reuse
+is rejected, in every process.
 """
 
 import asyncio
 import json
 import logging
+import threading
 import uuid
 from datetime import UTC, datetime, timedelta
 
 import jwt
+import psycopg
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.engine import make_url
 
 from app.auctions import service
-from app.auctions.models import Auction, AuctionEvent
+from app.auctions.models import Auction, AuctionEvent, WsTicketUse
 from app.auctions.snapshot import build_snapshot
 from app.auth.service import is_family_active
 from app.core.clock import utc_now
@@ -32,8 +47,10 @@ TICKET_AUDIENCE = "auction-gamer-ws"
 TICKET_TTL_SECONDS = 60
 MAX_CLIENT_MESSAGE_BYTES = 2048
 MAX_REPLAY_EVENTS = 500
-POLL_SECONDS = 1.0
 REVALIDATE_SECONDS = 30.0
+NOTIFY_CHANNEL = "auction_events"
+# Arbitrary fixed 64-bit key for pg_try_advisory_lock; shared by every process and the worker.
+CLOCK_LOCK_KEY = 0x4147_434C_4F43_4B31  # "AGCLOCK1"
 
 
 class EventHub:
@@ -91,11 +108,31 @@ def _decode_ticket(ticket: str) -> dict:
         algorithms=[s.jwt_algorithm],
         audience=TICKET_AUDIENCE,
         issuer=s.jwt_issuer,
-        options={"require": ["exp", "sub", "sid", "auc", "typ"]},
+        options={"require": ["exp", "sub", "sid", "auc", "typ", "jti"]},
     )
     if claims.get("typ") != "ws":
         raise jwt.InvalidTokenError("wrong ticket type")
     return claims
+
+
+def consume_ticket(claims: dict) -> None:
+    """Record the ticket's jti. A second use, from any process, fails here."""
+    with get_session_factory()() as db:
+        db.execute(delete(WsTicketUse).where(WsTicketUse.expires_at < func.now()))
+        inserted = db.scalar(
+            insert(WsTicketUse)
+            .values(
+                jti=str(claims["jti"])[:64],
+                user_id=uuid.UUID(claims["sub"]),
+                auction_id=uuid.UUID(claims["auc"]),
+                expires_at=datetime.fromtimestamp(int(claims["exp"]), UTC),
+            )
+            .on_conflict_do_nothing(index_elements=["jti"])
+            .returning(WsTicketUse.jti)
+        )
+        db.commit()
+    if inserted is None:
+        raise AppError("TICKET_REUSED", "This ticket has already been used", 401)
 
 
 def _authorise(claims: dict, auction_id: uuid.UUID) -> uuid.UUID:
@@ -153,10 +190,12 @@ async def auction_socket(websocket: WebSocket, auction_id: uuid.UUID, ticket: st
     try:
         claims = _decode_ticket(ticket)
         user_id = await run_in_threadpool(_authorise, claims, auction_id)
+        await run_in_threadpool(consume_ticket, claims)
     except (jwt.InvalidTokenError, AppError, ValueError, KeyError):
         await websocket.close(code=4401)
         return
 
+    poll_seconds = get_settings().auction_ws_poll_seconds
     await websocket.accept()
     wake = hub.subscribe(auction_id)
     try:
@@ -187,7 +226,7 @@ async def auction_socket(websocket: WebSocket, auction_id: uuid.UUID, ticket: st
         last_check = asyncio.get_running_loop().time()
         while not receiver.done():
             try:
-                await asyncio.wait_for(wake.wait(), timeout=POLL_SECONDS)
+                await asyncio.wait_for(wake.wait(), timeout=poll_seconds)
             except TimeoutError:
                 pass
             wake.clear()
@@ -218,20 +257,117 @@ async def auction_socket(websocket: WebSocket, auction_id: uuid.UUID, ticket: st
         hub.unsubscribe(auction_id, wake)
 
 
-async def clock_loop(stop: asyncio.Event, interval: float = 0.25) -> None:
-    """Close expired lots on the server, independent of any connected browser."""
+def _libpq_url() -> str:
+    """The SQLAlchemy URL rewritten for a raw psycopg connection."""
+    url = make_url(get_settings().database_url.get_secret_value())
+    return url.set(drivername="postgresql").render_as_string(hide_password=False)
 
-    def tick() -> list[uuid.UUID]:
-        with get_session_factory()() as db:
-            return service.resolve_expired(db, utc_now())
 
-    while not stop.is_set():
-        try:
-            for auction_id in await run_in_threadpool(tick):
-                hub.notify(auction_id)
-        except Exception:
-            logger.exception("auction clock tick failed")
-        try:
-            await asyncio.wait_for(stop.wait(), timeout=interval)
-        except TimeoutError:
-            pass
+class ClockLease:
+    """Session-level advisory lock held on a dedicated connection.
+
+    PostgreSQL releases it automatically if the connection or process dies, so a standby clock
+    acquires it on its next attempt. Only the holder may resolve expired lots.
+    """
+
+    def __init__(self, key: int = CLOCK_LOCK_KEY) -> None:
+        self.key = key
+        self._conn: psycopg.Connection | None = None
+
+    @property
+    def held(self) -> bool:
+        return self._conn is not None and not self._conn.closed
+
+    def try_acquire(self) -> bool:
+        if self.held:
+            try:
+                self._conn.execute("SELECT 1")  # type: ignore[union-attr]
+                return True
+            except psycopg.Error:
+                self.release()
+        conn = psycopg.connect(_libpq_url(), autocommit=True)
+        got = conn.execute("SELECT pg_try_advisory_lock(%s)", (self.key,)).fetchone()[0]
+        if got:
+            self._conn = conn
+            return True
+        conn.close()
+        return False
+
+    def release(self) -> None:
+        if self._conn is not None:
+            try:
+                if not self._conn.closed:
+                    self._conn.execute("SELECT pg_advisory_unlock(%s)", (self.key,))
+                    self._conn.close()
+            except psycopg.Error:
+                pass
+            self._conn = None
+
+
+def clock_tick() -> list[uuid.UUID]:
+    """One pass of the clock, judged against database time."""
+    with get_session_factory()() as db:
+        now = db.scalar(select(func.clock_timestamp()))
+        db.rollback()
+        return service.resolve_expired(db, now)
+
+
+async def clock_loop(
+    stop: asyncio.Event, interval: float = 0.25, lease: ClockLease | None = None
+) -> None:
+    """Close expired lots on the server, independent of any connected browser.
+
+    Waits as a standby until it holds the cluster-wide clock lease.
+    """
+    lease = lease or ClockLease()
+    try:
+        while not stop.is_set():
+            try:
+                if await run_in_threadpool(lease.try_acquire):
+                    for auction_id in await run_in_threadpool(clock_tick):
+                        hub.notify(auction_id)
+            except Exception:
+                logger.exception("auction clock tick failed")
+                await run_in_threadpool(lease.release)
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=interval)
+            except TimeoutError:
+                pass
+    finally:
+        await run_in_threadpool(lease.release)
+
+
+class EventListener:
+    """LISTEN on the auction_events channel in a background thread and wake local sockets."""
+
+    def __init__(self) -> None:
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self.connected = threading.Event()
+
+    def start(self) -> None:
+        self._thread = threading.Thread(target=self._run, name="auction-listener", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=5)
+
+    def _run(self) -> None:
+        while not self._stop.is_set():
+            try:
+                with psycopg.connect(_libpq_url(), autocommit=True) as conn:
+                    conn.execute(f"LISTEN {NOTIFY_CHANNEL}")
+                    self.connected.set()
+                    while not self._stop.is_set():
+                        for note in conn.notifies(timeout=1.0, stop_after=100):
+                            try:
+                                hub.notify(uuid.UUID(note.payload))
+                            except ValueError:
+                                continue
+            except psycopg.Error:
+                self.connected.clear()
+                logger.warning("auction listener disconnected; retrying", exc_info=True)
+                self._stop.wait(2.0)
+        self.connected.clear()

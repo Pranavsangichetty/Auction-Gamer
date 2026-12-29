@@ -135,6 +135,26 @@ The salary cap is recorded as `total_purse`. Whether it equals the auction purse
 
 **Simulation mode** needs the season's real auction list and franchise records. Unconfirmed rules may be filled with labelled assumptions; presets are bound to the seasons they were written for. Only 2026 qualifies today. Every outcome the engine produces, in either mode, is labelled `result_type: SIMULATED`, because it comes from this game and not from the real auction.
 
+## Phase 3.2 rule review
+
+**IPL 2025, ruleset `IPL_2025_MEGA` version 2.** Added while importing the official 2025 data; version 1 is unchanged.
+
+| Engine key | Value | Status | Source |
+|---|---|---|---|
+| `franchise_count` | 10 | OFFICIAL | official 2025 auction overview |
+| `total_purse` | ₹120 crore | OFFICIAL | Player Regulations 2025-27 ("auction purse ... INR 120 Crore for IPL 2025") |
+| `starting_purse_source` | each franchise's purse minus its retention spend | OFFICIAL_DERIVED | official team totals on the 2025 auction overview |
+| `player_pool` | official 2025 auction list (577 rows) | OFFICIAL | auction list PDF dated 19.11.24 |
+| `reserve_price_brackets_lakh` | 30, 40, 50, 75, 100, 125, 150 and 200 | OFFICIAL | 2025 auction list announcement |
+| `rtm_enabled` | true (not modelled by the engine) | OFFICIAL | Player Regulations 2025-27 (six retentions or RTMs) |
+| `squad_max`, `overseas_squad_max`, `no_overspend` | none | UNCONFIRMED | not stated in any reviewed 2025 source |
+
+Simulation cannot fill those last three because they are not configurable, and the sources also do not name the retained players. `GET /api/v1/seasons/2025/eligibility` therefore reports `RETAINED_PLAYERS_UNNAMED` and `RULES_MISSING_NOT_CONFIGURABLE`, and `POST /api/v1/auctions` for 2025 returns `SEASON_DATA_INCOMPLETE`.
+
+**IPL 2026, the five unconfirmed essential rules.** Every cached official source for 2026 was searched for bid increments, jump bids, lot timers, timer resets and unsold re-entry: the retention article, the auction list announcement, the auction overview, the sold and unsold pages and the 2025-27 regulations. None of them states any of these rules. Three likely official article addresses returned HTTP 404. A parallel search of secondary sources was started but did not finish, so no secondary finding is claimed.
+
+The rules therefore stay `UNCONFIRMED`, they stay configurable as labelled `SIMULATION_ASSUMPTION` values, and historical mode stays locked. The real IPL auction is run by an auctioneer, and none of the reviewed sources describes a fixed lot clock; the engine's lot timer exists only because an online game needs one.
+
 ## Bid rules
 
 - All bids are INR values represented as 64-bit integer paise (₹1 lakh = 10,000,000 paise; ₹1 crore = 1,000,000,000 paise).

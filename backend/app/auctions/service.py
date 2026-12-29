@@ -244,6 +244,17 @@ def create_auction(
             "No players are invented to fill it.",
             409,
         )
+    season_row = db.get(Season, year)
+    data = eligibility.season_data(db, year)
+    gaps = eligibility.data_blockers(season_row, data) + eligibility.unfillable_rule_blockers(
+        ruleset
+    )
+    if gaps:
+        raise AppError(
+            "SEASON_DATA_INCOMPLETE",
+            f"IPL {year} cannot run an auction yet: " + "; ".join(b.detail for b in gaps),
+            409,
+        )
     row = ensure_ruleset_row(db, ruleset)
     auction = Auction(
         name=name,

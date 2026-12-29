@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api.v1.router import api_router
-from app.auctions.realtime import clock_loop, hub
+from app.auctions.realtime import EventListener, clock_loop, hub
 from app.auth.dependencies import CSRF_HEADER
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
@@ -24,6 +24,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         hub.bind(asyncio.get_running_loop())
+        listener = EventListener() if settings.auction_realtime_listen else None
+        if listener is not None:
+            listener.start()
         stop = asyncio.Event()
         clock = (
             asyncio.create_task(clock_loop(stop, settings.auction_clock_interval_seconds))
@@ -36,6 +39,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             stop.set()
             if clock is not None:
                 await clock
+            if listener is not None:
+                await asyncio.to_thread(listener.stop)
 
     app = FastAPI(
         title=settings.app_name,

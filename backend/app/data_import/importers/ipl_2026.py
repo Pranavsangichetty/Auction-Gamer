@@ -612,11 +612,18 @@ def run_import(db: Session, data_dir: Path, dry_run: bool = False) -> ImportRepo
     return report
 
 
-def _log_run(db: Session, report: ImportReport, started: datetime, commit: bool = True) -> None:
+def _log_run(
+    db: Session,
+    report: ImportReport,
+    started: datetime,
+    commit: bool = True,
+    season: int = SEASON,
+    importer_version: str = PROFILE.importer_version,
+) -> None:
     summary = report.as_dict()
     summary.pop("validation", None)
-    summary["season_year"] = SEASON
-    summary["importer_version"] = PROFILE.importer_version
+    summary["season_year"] = season
+    summary["importer_version"] = importer_version
     db.add(
         ImportRun(
             dataset_code=report.dataset_code,

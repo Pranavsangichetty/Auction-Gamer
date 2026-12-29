@@ -1,4 +1,4 @@
-"""Registry of the official sources used for the IPL 2026 dataset.
+"""Registry of the official sources used for the IPL datasets (2026 and 2025).
 
 Raw documents are cached locally under data/_source_cache/ (git-ignored) and are never
 committed or redistributed: the BCCI terms of use prohibit reproducing site content.
@@ -118,6 +118,65 @@ IPL_2026_SOURCES: tuple[SourceDoc, ...] = (
 
 SOURCES_BY_CODE = {s.code: s for s in IPL_2026_SOURCES}
 
+# IPL 2025 mega auction. No official 2025 retention announcement was found on iplt20.com, so
+# per-franchise retention figures come from the official auction overview's embedded team
+# totals and the names of retained players are not available from these sources.
+IPL_2025_SOURCES: tuple[SourceDoc, ...] = (
+    SourceDoc(
+        "ipl2025_auction_list_article",
+        "TATA IPL 2025 Player Auction List Announced",
+        "IPL (BCCI)",
+        "https://www.iplt20.com/news/article/tata-ipl-2025-player-auction-list-announced",
+        "official",
+        "text/html",
+        "auction_list_article_2025.html",
+        date(2024, 11, 15),
+    ),
+    SourceDoc(
+        "ipl2025_auction_list_pdf",
+        "TATA IPL 2025 Auction List (19.11.24)",
+        "IPL (BCCI)",
+        "https://www.iplt20.com/cms/files/jot2qw8s50z1/6E2lO7kLr5D84oVOWK5ObY/"
+        "528abc7f4c308e5454e22988a2081107/IPL_2025_Auction_List_Nov_19.pdf",
+        "official",
+        "application/pdf",
+        "auction_list_2025.pdf",
+        date(2024, 11, 19),
+    ),
+    SourceDoc(
+        "ipl2025_auction_overview_page",
+        "TATA IPL Auction 2025 - Overview",
+        "IPL (BCCI)",
+        "https://www.iplt20.com/auction/2025",
+        "official",
+        "text/html",
+        "auction_overview_2025.html",
+        None,
+    ),
+    SourceDoc(
+        "ipl2025_player_regulations",
+        "IPL Governing Council announces TATA IPL Player Regulations 2025-27",
+        "IPL (BCCI)",
+        "https://www.iplt20.com/news/article/"
+        "ipl-governing-council-announces-tata-ipl-player-regulations-2025-27",
+        "official",
+        "text/html",
+        "player_regulations_2025_27.html",
+        date(2024, 9, 28),
+    ),
+    SourceDoc(
+        "ipl_teams_page",
+        "IPL Teams",
+        "IPL (BCCI)",
+        "https://www.iplt20.com/teams",
+        "official",
+        "text/html",
+        "teams.html",
+        None,
+    ),
+)
+SOURCES_2025_BY_CODE = {s.code: s for s in IPL_2025_SOURCES}
+
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
@@ -127,11 +186,13 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def fetch_all(cache_dir: Path, force: bool = False) -> dict[str, datetime]:
+def fetch_all(
+    cache_dir: Path, force: bool = False, sources: tuple[SourceDoc, ...] = IPL_2026_SOURCES
+) -> dict[str, datetime]:
     """Download every source into the cache. Returns retrieval timestamps by code."""
     cache_dir.mkdir(parents=True, exist_ok=True)
     retrieved: dict[str, datetime] = {}
-    for src in IPL_2026_SOURCES:
+    for src in sources:
         target = cache_dir / src.cache_name
         if target.exists() and not force:
             retrieved[src.code] = datetime.fromtimestamp(target.stat().st_mtime, UTC)

@@ -1,0 +1,20 @@
+season,scope,metric,value,unit,source_code,source_text
+2025,auction_list,capped_indians,48,count,ipl2025_auction_list_article,Capped Indians: 48
+2025,auction_list,capped_overseas,193,count,ipl2025_auction_list_article,Capped Overseas: 193
+2025,auction_list,associate,3,count,ipl2025_auction_list_article,Associate: 3
+2025,auction_list,uncapped_indian,318,count,ipl2025_auction_list_article,Uncapped Indian: 318
+2025,auction_list,uncapped_overseas,12,count,ipl2025_auction_list_article,Uncapped overseas: 12
+2025,auction_list,total_players,574,count,ipl2025_auction_list_article,Total: 574
+2025,auction_list,reserve_200_lakh,81,count,ipl2025_auction_list_article,200: 81
+2025,auction_list,reserve_150_lakh,27,count,ipl2025_auction_list_article,150: 27
+2025,auction_list,reserve_125_lakh,18,count,ipl2025_auction_list_article,125: 18
+2025,auction_list,reserve_100_lakh,23,count,ipl2025_auction_list_article,100: 23
+2025,auction_list,reserve_75_lakh,92,count,ipl2025_auction_list_article,75: 92
+2025,auction_list,reserve_50_lakh,8,count,ipl2025_auction_list_article,50: 8
+2025,auction_list,reserve_40_lakh,5,count,ipl2025_auction_list_article,40: 5
+2025,auction_list,reserve_30_lakh,320,count,ipl2025_auction_list_article,30: 320
+2025,auction_list,total_players,574,count,ipl2025_auction_list_article,Total: 574
+2025,auction_event,total_spend,639150000000,paise,ipl2025_auction_overview_page,spend a record ₹639.15 crore to sign 182 players (including 62 overseas
+2025,auction_event,players_sold,182,count,ipl2025_auction_overview_page,spend a record ₹639.15 crore to sign 182 players (including 62 overseas
+2025,auction_event,overseas_players_sold,62,count,ipl2025_auction_overview_page,spend a record ₹639.15 crore to sign 182 players (including 62 overseas
+2025,regulations,auction_purse,120000000000,paise,ipl2025_player_regulations,auction purse for the franchises has been set at INR 120 Crore

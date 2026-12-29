@@ -13,12 +13,14 @@ from sqlalchemy.orm import Session
 
 from app.auctions.rules import (
     PRESET_SEASONS,
+    SIMULATION_ASSUMPTIONS_V1,
     VERIFIED_STATUSES,
     Ruleset,
     rulesets_for_season,
 )
 from app.catalog.models import (
     FranchiseSeason,
+    FranchiseSeasonRoster,
     HistoricalAuctionEvent,
     PlayerAuctionRecord,
     Season,
@@ -39,6 +41,8 @@ class SeasonData:
     auction_list_count: int
     franchise_season_count: int
     franchises_without_purse: int
+    retained_expected: int = 0
+    retained_named: int = 0
 
 
 @dataclass
@@ -70,6 +74,8 @@ class Eligibility:
                 "auction_list_count": self.data.auction_list_count,
                 "franchise_season_count": self.data.franchise_season_count,
                 "franchises_without_purse": self.data.franchises_without_purse,
+                "retained_expected": self.data.retained_expected,
+                "retained_named": self.data.retained_named,
             },
             "historical": mode(self.historical),
             "simulation": mode(self.simulation)
@@ -91,11 +97,23 @@ def season_data(db: Session, year: int) -> SeasonData:
             db.scalar(select(func.count()).where(PlayerAuctionRecord.event_id == event.id)) or 0
         )
     seasons = db.scalars(select(FranchiseSeason).where(FranchiseSeason.season_year == year)).all()
+    named = (
+        db.scalar(
+            select(func.count()).where(
+                FranchiseSeasonRoster.season_year == year,
+                FranchiseSeasonRoster.acquisition_type.in_(("RETAINED", "TRADE")),
+                FranchiseSeasonRoster.effective_to.is_(None),
+            )
+        )
+        or 0
+    )
     return SeasonData(
         event_code=event.code if event else None,
         auction_list_count=listed,
         franchise_season_count=len(seasons),
         franchises_without_purse=sum(1 for s in seasons if s.remaining_purse_paise is None),
+        retained_expected=sum(s.retained_player_count for s in seasons),
+        retained_named=named,
     )
 
 
@@ -116,6 +134,14 @@ def data_blockers(season: Season, data: SeasonData) -> list[Blocker]:
             Blocker(
                 "PURSE_MISSING",
                 f"{data.franchises_without_purse} franchise records have no verified purse",
+            )
+        )
+    if data.retained_named != data.retained_expected:
+        out.append(
+            Blocker(
+                "RETAINED_PLAYERS_UNNAMED",
+                f"{data.retained_expected} retained players are counted but only "
+                f"{data.retained_named} are named, so carry-over squads cannot be built",
             )
         )
     return out
@@ -148,6 +174,28 @@ def rule_blockers(ruleset: Ruleset) -> list[Blocker]:
     return out
 
 
+def configurable_keys() -> set[str]:
+    """Rules a host may fill with a labelled simulation assumption."""
+    return set(SIMULATION_ASSUMPTIONS_V1)
+
+
+def unfillable_rule_blockers(ruleset: Ruleset) -> list[Blocker]:
+    """Essential rules with no value that simulation is not allowed to assume."""
+    keys = [
+        r.key
+        for r in ruleset.rules
+        if r.essential and r.value is None and r.key not in configurable_keys()
+    ]
+    if not keys:
+        return []
+    return [
+        Blocker(
+            "RULES_MISSING_NOT_CONFIGURABLE",
+            "No sourced value and not configurable in simulation: " + ", ".join(keys),
+        )
+    ]
+
+
 def evaluate(db: Session, season: Season, ruleset: Ruleset | None = None) -> Eligibility:
     if ruleset is None:
         candidates = rulesets_for_season(season.year)
@@ -162,6 +210,7 @@ def evaluate(db: Session, season: Season, ruleset: Ruleset | None = None) -> Eli
         result.simulation.append(none)
         return result
     result.historical += rule_blockers(ruleset)
+    result.simulation += unfillable_rule_blockers(ruleset)
     result.assumptions_required = [
         r.key
         for r in ruleset.rules

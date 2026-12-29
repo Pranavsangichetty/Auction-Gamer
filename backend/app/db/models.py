@@ -11,6 +11,7 @@ from app.auctions.models import (
     AuctionResult,
     AuctionRuleset,
     AuctionSquadEntry,
+    WsTicketUse,
 )
 from app.auth.models import AuthSession
 from app.catalog.models import (
@@ -47,6 +48,7 @@ __all__ = [
     "AuctionResult",
     "AuctionRuleset",
     "AuctionSquadEntry",
+    "WsTicketUse",
     "AuthSession",
     "Base",
     "DataSource",

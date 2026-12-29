@@ -152,6 +152,7 @@ class ReleaseHistoryOut(BaseModel):
 class ConflictOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    season_year: int
     entity_type: str
     entity_key: str
     field: str

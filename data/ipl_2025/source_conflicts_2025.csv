@@ -1,0 +1,59 @@
+season,entity_type,entity_key,field,observed,chosen_value,status,resolution_note
+2025,player,2025:list:3,primary_role,auction_list_pdf=BATTER || overview_page=WICKETKEEPER,BATTER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:21,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:10,primary_role,auction_list_pdf=WICKETKEEPER || overview_page=BATTER,WICKETKEEPER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:31,primary_role,auction_list_pdf=WICKETKEEPER || overview_page=BATTER,WICKETKEEPER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:26,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:109,primary_role,auction_list_pdf=BOWLER || overview_page=ALL_ROUNDER,BOWLER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:8,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:24,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BOWLER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:54,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,auction_record,2025:list:54,capped_status,auction_list_pdf=UNCAPPED || overview_page=CAPPED,UNCAPPED,resolved,Auction list status kept; portal value recorded.
+2025,player,2025:list:42,primary_role,auction_list_pdf=BOWLER || overview_page=ALL_ROUNDER,BOWLER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:166,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:33,primary_role,auction_list_pdf=BOWLER || overview_page=ALL_ROUNDER,BOWLER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:57,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:95,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,auction_record,2025:list:95,capped_status,auction_list_pdf=CAPPED || overview_page=UNCAPPED,CAPPED,resolved,Auction list status kept; portal value recorded.
+2025,player,2025:list:25,is_overseas,auction_list_pdf_country=New Zealand || overview_nationality=New Zealand || overview_isOverseas=False,true,resolved,Overseas status follows nationality; portal flag recorded for review.
+2025,player,2025:list:59,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:269,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:126,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BOWLER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,auction_record,2025:list:126,capped_status,auction_list_pdf=UNCAPPED || overview_page=CAPPED,UNCAPPED,resolved,Auction list status kept; portal value recorded.
+2025,player,2025:list:164,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:306,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:162,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=WICKETKEEPER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:168,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BOWLER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:55,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,auction_record,2025:list:183,capped_status,auction_list_pdf=CAPPED || overview_page=UNCAPPED,CAPPED,resolved,Auction list status kept; portal value recorded.
+2025,player,2025:list:183,is_overseas,auction_list_pdf_country=Sri Lanka || overview_nationality=Sri Lanka || overview_isOverseas=False,true,resolved,Overseas status follows nationality; portal flag recorded for review.
+2025,auction_record,2025:list:74,capped_status,auction_list_pdf=UNCAPPED || overview_page=CAPPED,UNCAPPED,resolved,Auction list status kept; portal value recorded.
+2025,player,2025:list:53,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BOWLER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:56,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:67,primary_role,auction_list_pdf=WICKETKEEPER || overview_page=BATTER,WICKETKEEPER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:100,primary_role,auction_list_pdf=WICKETKEEPER || overview_page=BATTER,WICKETKEEPER,resolved,Auction list role kept; portal role recorded.
+2025,auction_record,2025:list:182,capped_status,auction_list_pdf=CAPPED || overview_page=UNCAPPED,CAPPED,resolved,Auction list status kept; portal value recorded.
+2025,player,2025:list:311,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:64,primary_role,auction_list_pdf=WICKETKEEPER || overview_page=BATTER,WICKETKEEPER,resolved,Auction list role kept; portal role recorded.
+2025,auction_record,2025:list:48,capped_status,auction_list_pdf=UNCAPPED || overview_page=CAPPED,UNCAPPED,resolved,Auction list status kept; portal value recorded.
+2025,player,2025:list:131,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:274,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BOWLER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:565,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,auction_record,2025:list:220,duplicate_name_match,"auction_list_pdf=#220 BOWLER, #341 WICKETKEEPER || overview_page=Akash Singh Bowler",220,resolved,Exact name matches several registrations; matched on the official role.
+2025,player,2025:list:205,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,auction_record,2025:list:470,capped_status,auction_list_pdf=UNCAPPED || overview_page=CAPPED,UNCAPPED,resolved,Auction list status kept; portal value recorded.
+2025,auction_record,2025:list:83,capped_status,auction_list_pdf=UNCAPPED || overview_page=CAPPED,UNCAPPED,resolved,Auction list status kept; portal value recorded.
+2025,player,2025:list:60,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:271,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BOWLER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,auction_record,2025:list:350,capped_status,auction_list_pdf=UNCAPPED || overview_page=CAPPED,UNCAPPED,resolved,Auction list status kept; portal value recorded.
+2025,player,2025:list:425,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:78,primary_role,auction_list_pdf=BOWLER || overview_page=ALL_ROUNDER,BOWLER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:334,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,auction_record,2025:list:334,capped_status,auction_list_pdf=UNCAPPED || overview_page=CAPPED,UNCAPPED,resolved,Auction list status kept; portal value recorded.
+2025,player,2025:list:557,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BOWLER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,player,2025:list:572,primary_role,auction_list_pdf=ALL_ROUNDER || overview_page=BATTER,ALL_ROUNDER,resolved,Auction list role kept; portal role recorded.
+2025,auction_list,2025:main,total_players,announcement_15_11_24=574 || auction_list_pdf_19_11_24=577,577,resolved,"The list PDF is dated four days after the announcement and is the registration document, so its rows are used; the announcement count is recorded."
+2025,auction_list,2025:main,reserve_200_lakh,announcement_15_11_24=81 || auction_list_pdf_19_11_24=82,82,resolved,"The list PDF is dated four days after the announcement and is the registration document, so its rows are used; the announcement count is recorded."
+2025,auction_list,2025:main,reserve_30_lakh,announcement_15_11_24=320 || auction_list_pdf_19_11_24=322,322,resolved,"The list PDF is dated four days after the announcement and is the registration document, so its rows are used; the announcement count is recorded."
+2025,auction_list,2025:main,associate,announcement_15_11_24=3 || auction_list_pdf_19_11_24=4,4,resolved,"The list PDF is dated four days after the announcement and is the registration document, so its rows are used; the announcement count is recorded."
+2025,franchise_season,2025:all,retained_player_names,reviewed_official_sources=not published,,open,"No official 2025 retention announcement was found. Retained counts and spend come from official team totals; names stay unknown, so 2025 cannot build carry-over squads."

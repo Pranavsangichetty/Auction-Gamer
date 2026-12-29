@@ -13,6 +13,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
+from alembic.script import ScriptDirectory
 from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 
@@ -131,6 +132,8 @@ def fixture_seasons(db):
     shared = db.scalar(
         select(Player)
         .join(PlayerAuctionRecord, PlayerAuctionRecord.player_id == Player.id)
+        .join(HistoricalAuctionEvent, HistoricalAuctionEvent.id == PlayerAuctionRecord.event_id)
+        .where(HistoricalAuctionEvent.season_year == 2026)
         .order_by(PlayerAuctionRecord.reserve_price_paise.desc(), Player.full_name)
         .limit(1)
     )
@@ -243,8 +246,16 @@ def seat_all_and_lock(db, auction_id: uuid.UUID, host: User) -> None:
 # Migration -------------------------------------------------------------------------------------
 
 
-def test_migration_0004_is_head(db):
-    assert db.scalar(text("SELECT version_num FROM alembic_version")) == "0004_multi_season"
+def _head() -> str:
+    return ScriptDirectory.from_config(_alembic_config()).get_current_head()
+
+
+def test_migration_0004_applied(db):
+    applied = db.scalar(text("SELECT version_num FROM alembic_version"))
+    assert applied == _head()
+    script = ScriptDirectory.from_config(_alembic_config())
+    chain = [r.revision for r in script.walk_revisions("base", applied)]
+    assert "0004_multi_season" in chain
 
 
 def test_applied_migrations_untouched():
@@ -268,6 +279,7 @@ def test_registry_seeded_for_2022_to_2027(db):
     assert rows[2023].format_verification == rows[2024].format_verification == "INFERRED"
     assert rows[2022].format_verification == rows[2025].format_verification == "VERIFIED_OFFICIAL"
     assert rows[2026].data_status == "PARTIALLY_VERIFIED"
+    assert rows[2025].data_status == "PARTIALLY_VERIFIED"  # imported in Phase 3.2
     assert rows[2027].data_status == "CONFIGURABLE"
 
 
@@ -336,7 +348,7 @@ def test_downgrade_and_upgrade_preserve_existing_auction(client, db):
     command.upgrade(cfg, "head")
     get_engine().dispose()
     assert db.execute(probe, {"a": aid}).one() == before
-    assert db.scalar(text("SELECT version_num FROM alembic_version")) == "0004_multi_season"
+    assert db.scalar(text("SELECT version_num FROM alembic_version")) == _head()
     assert db.scalar(select(func.count()).select_from(Season)) == 6
 
 
@@ -621,6 +633,7 @@ def test_2027_is_configurable_but_not_playable(client, db):
     assert {b["code"] for b in e["simulation"]["blockers"]} == {
         "NO_PLAYER_POOL",
         "NO_FRANCHISE_RECORDS",
+        "RULES_MISSING_NOT_CONFIGURABLE",
     }
 
 
@@ -659,7 +672,10 @@ def test_season_listing(client):
     assert by_year[2026]["availability"] == "SIMULATION_ONLY"
     assert by_year[2026]["simulation_eligible"] and not by_year[2026]["historical_eligible"]
     assert by_year[2026]["franchise_count"] == 10 and by_year[2026]["has_auction"]
-    for year in (2022, 2023, 2024, 2025, 2027):
+    # 2025 has official data but cannot run: retained names and three rules are missing.
+    assert by_year[2025]["availability"] == "PARTIALLY_CONFIGURED"
+    assert not by_year[2025]["simulation_eligible"] and by_year[2025]["franchise_count"] == 10
+    for year in (2022, 2023, 2024, 2027):
         assert by_year[year]["availability"] == "NOT_YET_CONFIGURED"
         assert by_year[year]["franchise_count"] == 0
 
@@ -679,7 +695,8 @@ def test_season_detail_rules_and_eligibility(client):
     )
     assert rules_2026["versions"][0]["verification_status"] == "PARTIALLY_VERIFIED"
     rules_2025 = client.get("/api/v1/seasons/2025/rules", headers=bearer(token)).json()
-    purse = next(r for r in rules_2025["versions"][0]["rules"] if r["key"] == "total_purse")
+    assert [v["version"] for v in rules_2025["versions"]] == [1, 2]
+    purse = next(r for r in rules_2025["versions"][-1]["rules"] if r["key"] == "total_purse")
     assert purse["value"] == 120 * CRORE and purse["status"] == "OFFICIAL"
     assert rules_2025["simulation_presets"] == {}
     assert client.get("/api/v1/seasons/2019", headers=bearer(token)).status_code == 404

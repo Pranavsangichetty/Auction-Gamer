@@ -91,10 +91,16 @@ Catalogue endpoints require sign-in because the data derives from BCCI material 
 | `GET /api/v1/auctions/{id}/state` | member | Authoritative snapshot |
 | `GET /api/v1/auctions/{id}/bids`, `/results` and `/events?after=` | member | Bid history, results and event log |
 | `GET /api/v1/auctions/{id}/bid-rejections` | host | Rejected-bid audit log |
-| `POST /api/v1/auctions/{id}/ws-ticket` | member | 60-second WebSocket ticket |
-| `WS /api/v1/auctions/{id}/ws?ticket=` | member | Snapshot then live events; send `{"type":"resync","after":n}` to recover |
+| `POST /api/v1/auctions/{id}/ws-ticket` | member | 60-second, single-use WebSocket ticket |
+| `WS /api/v1/auctions/{id}/ws?ticket=` | member | Snapshot then live events; send `{"type":"resync","after":n}` to recover. A ticket opens one connection only |
 
-The server clock runs inside the API process (`AUCTION_CLOCK_ENABLED`, default true) and closes expired lots even with no client connected.
+The server clock closes expired lots even with no client connected. Any number of processes may enable it (`AUCTION_CLOCK_ENABLED`, default true): a PostgreSQL advisory lock lets exactly one act at a time, judging expiry by database time. For production, set `AUCTION_CLOCK_ENABLED=false` on API processes and run the dedicated worker:
+
+```powershell
+uv run python -m app.auctions.worker
+```
+
+Every committed auction event triggers `pg_notify`, and each API process listens (`AUCTION_REALTIME_LISTEN`, default true), so sockets on any process update immediately. `AUCTION_WS_POLL_SECONDS` (default 1) is the fallback poll.
 
 ### Data import (Phase 2)
 
@@ -104,11 +110,11 @@ uv run python -m app.data_import.cli extract          # cached sources -> data/i
 uv run python -m app.data_import.cli validate         # checks only
 uv run python -m app.data_import.cli import --dry-run # full import, then roll back
 uv run python -m app.data_import.cli import           # transactional and idempotent
-uv run python -m app.data_import.cli import --season 2026  # season-specific profile (only 2026 exists)
+uv run python -m app.data_import.cli import --season 2025  # IPL 2025 (Phase 3.2); every command takes --season
 uv run python -m app.data_import.cli grant-admin --email you@example.com
 ```
 
-The committed CSVs are enough to import; `fetch` and `extract` are only needed to rebuild them from the official documents.
+The committed CSVs for 2026 and 2025 are enough to import; `fetch` and `extract` are only needed to rebuild them from the official documents.
 
 Errors always use `{"error": {"code", "message", "request_id"}}`. Interactive docs are at `/docs` outside production.
 

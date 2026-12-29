@@ -45,9 +45,14 @@ def test_admin_endpoint_requires_admin_role(client, token, admin_token):
     r = client.get("/api/v1/admin/data-quality", headers=bearer(admin_token))
     assert r.status_code == 200
     body = r.json()
-    assert len(body["conflicts"]) == 38
+    assert len(body["conflicts"]) == 38 + 58  # every season by default (2026 and 2025)
     assert len(body["identity_flags"]) >= 1
     assert body["import_runs"]
+    only_2026 = client.get(
+        "/api/v1/admin/data-quality?season=2026", headers=bearer(admin_token)
+    ).json()
+    assert len(only_2026["conflicts"]) == 38
+    assert {c["season_year"] for c in only_2026["conflicts"]} == {2026}
 
 
 def test_role_cannot_be_set_through_registration(client):
@@ -204,7 +209,11 @@ def test_player_profile_and_statistics(client, token):
     assert p["date_of_birth"] == "1999-11-18"
     assert p["auction_records"][0]["outcome"] == "SOLD"
     assert p["auction_records"][0]["buyer_franchise_code"] == "KKR"
-    assert [x["field"] for x in p["conflicts"]] == ["is_overseas"]
+    # The same portal flag error is recorded once per season it appears in.
+    assert {(x["season_year"], x["field"]) for x in p["conflicts"]} == {
+        (2026, "is_overseas"),
+        (2025, "is_overseas"),
+    }
     assert p["ipl_profile_url"].startswith("https://www.iplt20.com/players/")
     assert p["profile_image_url"] is None
     s = client.get(f"/api/v1/players/{pid}/statistics", headers=bearer(token)).json()

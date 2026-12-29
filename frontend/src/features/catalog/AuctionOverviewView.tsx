@@ -22,21 +22,22 @@ import { ROLE_LABEL, formatInr, formatInrShort } from "@/lib/format";
 
 const dateFmt = new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "UTC" });
 
+// Each season publishes its figures under its own metric names; every match that exists is shown.
 const COMPARISONS: { label: string; computed: string; published: [string, string][] }[] = [
-  { label: "Players registered", computed: "registered_players", published: [["auction_list", "shortlisted_players"]] },
-  { label: "Players sold", computed: "players_sold", published: [["auction_result", "players_sold"]] },
-  { label: "Overseas sold", computed: "overseas_sold", published: [["auction_result", "overseas_sold_text"], ["auction_result", "overseas_sold_tile"]] },
+  { label: "Players registered", computed: "registered_players", published: [["auction_list", "shortlisted_players"], ["auction_list", "total_players"]] },
+  { label: "Players sold", computed: "players_sold", published: [["auction_result", "players_sold"], ["auction_event", "players_sold"]] },
+  { label: "Overseas sold", computed: "overseas_sold", published: [["auction_result", "overseas_sold_text"], ["auction_result", "overseas_sold_tile"], ["auction_event", "overseas_players_sold"]] },
   { label: "Uncapped sold", computed: "uncapped_sold", published: [["auction_result", "uncapped_sold_tile"]] },
 ];
 
-function ResultsTable() {
+function ResultsTable({ year }: { year: number }) {
   const [page, setPage] = useState(1);
   const [outcome, setOutcome] = useState("SOLD");
   const [franchise, setFranchise] = useState("");
   const query = new URLSearchParams({ page: String(page), page_size: "20" });
   if (outcome) query.set("outcome", outcome);
   if (franchise) query.set("franchise", franchise);
-  const { data, error, loading, reload } = useApi<Page<AuctionResult>>(`/seasons/2026/auction/results?${query}`);
+  const { data, error, loading, reload } = useApi<Page<AuctionResult>>(`/seasons/${year}/auction/results?${query}`);
 
   return (
     <Panel>
@@ -90,24 +91,25 @@ function ResultsTable() {
   );
 }
 
-export function AuctionOverviewView() {
-  const { data: o, error, loading, reload } = useApi<AuctionOverview>("/seasons/2026/auction/overview");
+export function AuctionOverviewView({ year }: { year: number }) {
+  const { data: o, error, loading, reload } = useApi<AuctionOverview>(`/seasons/${year}/auction/overview`);
   if (loading) return <Loading label="Loading auction data" />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
   if (!o) return null;
 
   const published = new Map(o.published.map((f) => [`${f.scope}:${f.metric}`, f]));
+  const publishedSpend = published.get("auction_result:total_spend") ?? published.get("auction_event:total_spend");
   const openConflicts = o.conflicts.filter((c) => c.status === "open").length;
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow={`IPL ${o.season_year} · ${o.auction_type === "MINI" ? "Mini-auction" : "Mega auction"}`} title={<>Auction <span className="gold-text">2026</span> in numbers</>}>
+      <PageHeader eyebrow={`IPL ${o.season_year} · ${o.auction_type === "MINI" ? "Mini-auction" : "Mega auction"}`} title={<>Auction <span className="gold-text">{o.season_year}</span> in numbers</>}>
         Held on {dateFmt.format(new Date(o.held_on))} at {o.venue ?? "a venue not recorded"}. Figures are computed from
         player-level official records and shown next to the totals the IPL published.
       </PageHeader>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatTile label="Total spend" value={formatInr(o.computed.total_spend_paise)} hint={`Published: ${formatInr(published.get("auction_result:total_spend")?.value)}`} />
+        <StatTile label="Total spend" value={formatInr(o.computed.total_spend_paise)} hint={`Published: ${formatInr(publishedSpend?.value)}`} />
         <StatTile label="Players sold" value={o.computed.players_sold} hint={`${o.computed.players_unsold} unsold`} />
         <StatTile label="Overseas sold" value={o.computed.overseas_sold} />
         <StatTile label="Auction list" value={o.computed.registered_players} hint={`${o.computed.registered_indian} Indian, ${o.computed.registered_overseas} overseas`} />
@@ -182,7 +184,7 @@ export function AuctionOverviewView() {
         </div>
       </Panel>
 
-      <ResultsTable />
+      <ResultsTable year={o.season_year} />
 
       <Panel>
         <h2 className="font-display text-2xl uppercase tracking-wider">
