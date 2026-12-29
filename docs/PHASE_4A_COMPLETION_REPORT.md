@@ -117,4 +117,9 @@ Phase 4B, after your approval:
 
 ## 8. Git
 
-Filled in after the push.
+- **Phase 4A commit:** `f79a6b33d7eaa29bfbbe0d3e8fc3acc218544eef` (`feat: add deterministic CFAI core decision engine`), 6 files, on top of `8fd1c9b`.
+- **Before committing:** the staged diff contained only the five new files and the manifest. No file under `backend/alembic` was touched, and a secret scan of the diff found nothing. New files were normalised to LF.
+- **Manifest:** regenerated. It adds the five new entries, and every existing hash is unchanged.
+- **Push:** `git merge-base --is-ancestor origin/main HEAD` confirmed a fast-forward. A plain `git push origin main` (no force) reported `8fd1c9b..f79a6b3  main -> main`.
+- **Hashes:** local `main`, `origin/main` and `git ls-remote origin refs/heads/main` all returned `f79a6b33d7eaa29bfbbe0d3e8fc3acc218544eef`.
+- **Follow-up commit:** this section was filled in by `docs: record Phase 4A commit and push verification`, which changes only this report and the manifest.
