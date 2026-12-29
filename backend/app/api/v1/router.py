@@ -7,6 +7,7 @@ from app.auctions import realtime as auction_realtime
 from app.auctions import router as auctions_router
 from app.auth import router as auth_router
 from app.catalog import router as catalog_router
+from app.cfai import router as cfai_router
 from app.seasons import router as seasons_router
 from app.users import router as users_router
 
@@ -17,4 +18,5 @@ api_router.include_router(users_router.router)
 api_router.include_router(catalog_router.router)
 api_router.include_router(seasons_router.router)
 api_router.include_router(auctions_router.router)
+api_router.include_router(cfai_router.router)
 api_router.include_router(auction_realtime.ws_router)

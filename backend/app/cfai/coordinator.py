@@ -51,14 +51,19 @@ def idempotency_key(lot: AuctionLot) -> str:
     return f"cfai:{lot.id.hex}:{lot.version}"
 
 
-def _rotation(seats: list[AuctionParticipant], leader_id) -> list[AuctionParticipant]:
-    """AI seats in seat order, starting after the leading seat. Deterministic."""
+def _rotation(
+    seats: list[AuctionParticipant], leader_id, lot_number: int = 0
+) -> list[AuctionParticipant]:
+    """AI seats in seat order, starting after the leading seat. Deterministic.
+
+    With no leader the start rotates with the lot number, so no seat always moves first.
+    """
     seats = sorted(seats, key=lambda p: p.seat_number)
-    leader = next((p for p in seats if p.id == leader_id), None)
-    if leader is None:
+    if not seats:
         return seats
-    i = seats.index(leader)
-    return seats[i + 1 :] + seats[: i + 1]
+    leader = next((p for p in seats if p.id == leader_id), None)
+    i = seats.index(leader) + 1 if leader is not None else lot_number % len(seats)
+    return seats[i:] + seats[:i]
 
 
 def _row(auction_id, lot_id, version, participant_id, profile, decision: Decision, now):
@@ -107,7 +112,7 @@ def run_for_auction(db: Session, auction_id: uuid.UUID, now: datetime) -> TickRe
         )
     ).all()
     count = 0
-    for seat in _rotation(list(seats), lot.leading_participant_id):
+    for seat in _rotation(list(seats), lot.leading_participant_id, lot.lot_number):
         if seat.id in decided:
             continue
         config = personality_for(seat.ai_profile_code, seat.seat_number)

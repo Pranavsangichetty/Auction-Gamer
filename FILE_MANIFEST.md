@@ -1,6 +1,6 @@
 # Project File Manifest
 
-SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 4B (2026-12-29). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
+SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 4C (2026-12-29). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
 - `.env.example` — `20257c528d73bce8f2d46c93415d99a1b1c82906dd36f7cecc8eb8111d38e8a6`
 - `.gitattributes` — `ff179429193c279ace0a4362ff43478a8412390160a4a29843c1a31a191a5c42`
 - `.gitignore` — `d787b5a36b88a41c5e13a40a98e595662b12e6c2630899a349c69034056c8762`
@@ -22,7 +22,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/api/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/api/v1/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/api/v1/health.py` — `c51b7ad765e90545ef406617d998437b55036b3a244bedcf3d04cb0045f7bdd4`
-- `backend/app/api/v1/router.py` — `9a286148d1f9af536a3f8dd163a7ed6093e15b1d63cf3c3610bdfed3f4124375`
+- `backend/app/api/v1/router.py` — `fb6477d9af53468c18b6929dc6c8a8c4c11454789088f55a0e3f42515a022c0b`
 - `backend/app/auctions/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/auctions/bidding.py` — `720bdabab316d659166c1d293a28731eb71a245d27c5406bf35450066f9d49b1`
 - `backend/app/auctions/lifecycle.py` — `decfbf1116845165b86bbc099849d051fc942c3bb649ce9aadcf1502c083903a`
@@ -47,10 +47,12 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/catalog/schemas.py` — `d405f305553d7d6bd76bb3e1174ac5c8f7e69d81346d7ef5c8fb7bf0a7ac7795`
 - `backend/app/cfai/__init__.py` — `dd329f4b1eb7a0c9ad0dc647d2c86181f136a79cd4c7a913cf62f9177d1ade09`
 - `backend/app/cfai/context.py` — `54c65dbf5b36caef37a887cbdbf022ec7a9693d7ef7784e6178ee5525519b273`
-- `backend/app/cfai/coordinator.py` — `da097b46e534962645a690d4182eb3f8a2233c525a0dcccba55074def8330df5`
+- `backend/app/cfai/coordinator.py` — `ecc188c4a61213fed05ab274e80fabdbfabee2335662f0a9d08b2cee8adfc459`
 - `backend/app/cfai/engine.py` — `9b944a9a93c61dd0495c3ab5cbb263f8e4f377cb7c7af52479b38b25f00a195f`
+- `backend/app/cfai/management.py` — `1798d3e172f24c0f6c67164be289af6f7fe9458077a6cb3fe2d12d9dcdd158c7`
 - `backend/app/cfai/models.py` — `49e5b621342074feb080688ad5e44e034f67cf210731c07b771f4496c630928d`
 - `backend/app/cfai/personalities.py` — `7bcea6ea5f428c79e0557dcdc50b9a6bde3e07cff1936f1dea0397c5d591b93f`
+- `backend/app/cfai/router.py` — `8660507304531fb2e7da47a2419bb86a9cef2835a4a0b85726b0353fc47ee4ab`
 - `backend/app/core/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/core/clock.py` — `17e4d93ea5e48c14745725efed9117a4190a2c65a2a07800db9569b07ac2748c`
 - `backend/app/core/config.py` — `09b74707b1b50829818a6adff6f6018c37c3d361afeba8cac9544483e85f3876`
@@ -103,6 +105,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/tests/test_catalog_data.py` — `13ec3b7669a49cf04656f09a08e253f4908366214589caf27d35f2d3c97c51fe`
 - `backend/tests/test_cfai_coordinator.py` — `3cf94139cbf47d03cf43045bcc9c1eb2d87c3ab0e7b2013f67c493a7a7a37608`
 - `backend/tests/test_cfai_engine.py` — `0c28ab3628cf923e0b1c40a356357040ddf95bae05012cc64c74596688c78512`
+- `backend/tests/test_cfai_management.py` — `4948c3ec404871449959177421c90222210a09d2b7fd0bc43dfb4188ede22824`
 - `backend/tests/test_config.py` — `409f98f0a86907be3dfcab4110ade97af31733746a7f66129c54c2232adbf69a`
 - `backend/tests/test_health.py` — `5595509afd9f0e1299087ad1f4c8df65e9422b7f5ecb00d467b5897135e1f23d`
 - `backend/tests/test_normalizers.py` — `632f45353aa2a51733808e50fdd0985fbe396a62490ced28bcb8c22b37cbb576`
@@ -155,6 +158,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `docs/PHASE_3_COMPLETION_REPORT.md` — `b4e49313fcd6d41d530025cb4492a1f28b9bdeb37cedc861614c49ccbb1b3873`
 - `docs/PHASE_4A_COMPLETION_REPORT.md` — `ae9685e41b08361d0490bbdfef45d0ec875e9b01845f19041811220221dc0dec`
 - `docs/PHASE_4B_COMPLETION_REPORT.md` — `a0e27464e449968c434041dcd754bbbfe11c1ca2e861c7f3540e9ce83c5ed125`
+- `docs/PHASE_4C_COMPLETION_REPORT.md` — `0d2ac93d703a3e121a648607cf7e3fff4d2af75bf210550148af81bcf55a9ab0`
 - `docs/PROJECT_VISION.md` — `e8c228940b922553dea833149e33240eda00cd36f88fb97a2ce378880d486ec3`
 - `docs/SECURITY.md` — `e8ff1c4f75c9cc9d95989e13e27b1b91596ca886a5b19d8c6aa23dc106e17cee`
 - `docs/TESTING.md` — `f5f8d2a59389977322056feb2e82914b7b4502b7e7f427f565cda0b8a99e6ca4`
