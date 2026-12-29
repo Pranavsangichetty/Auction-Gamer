@@ -1,7 +1,7 @@
 """Simulation Laboratory API. Runs are private to their owner; admins may read any run."""
 
 import uuid
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query, Response, status
 from pydantic import BaseModel, ConfigDict, Field
@@ -119,6 +119,9 @@ class StartBatch(BaseModel):
     rule_overrides: dict[str, Any] = Field(default_factory=dict, max_length=20)
     personalities: dict[Code, Personality] = Field(default_factory=dict, max_length=10)
     lot_limit: int | None = Field(default=None, ge=1, le=2000)
+    # SEEDED (Phase 5B default) or BALANCED_ROTATION (Phase 5C): every franchise plays every
+    # personality once per 6 runs. Balanced batches need a multiple of 6 seeds.
+    assignment_mode: Literal["SEEDED", "BALANCED_ROTATION"] = "SEEDED"
 
 
 def _batch_view(db, b: SimulationBatch, replayed: bool = False) -> dict:
@@ -162,6 +165,19 @@ def _batch_view(db, b: SimulationBatch, replayed: bool = False) -> dict:
 @router.post("/simulation-batches", status_code=status.HTTP_201_CREATED)
 def start_batch(body: StartBatch, response: Response, principal: CurrentPrincipal, db: DbSession):
     request = body.model_dump(exclude={"idempotency_key"})
+    if body.assignment_mode == batches.SEEDED:
+        # Omitted so Phase 5B requests keep their stored hash and idempotent replay.
+        request.pop("assignment_mode")
+    elif body.personalities:
+        raise AppError(
+            "ASSIGNMENT_CONFLICT", "Balanced rotation assigns every personality itself", 422
+        )
+    elif len(body.seeds) % batches.CYCLE:
+        raise AppError(
+            "BALANCED_ROTATION_NEEDS_FULL_CYCLES",
+            f"Balanced rotation needs a multiple of {batches.CYCLE} seeds",
+            422,
+        )
     owner = principal.user.id
     found = batches.existing(db, owner, body.idempotency_key, batches.request_hash(request))
     if found is not None:

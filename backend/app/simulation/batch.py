@@ -20,12 +20,27 @@ from sqlalchemy.orm import Session
 from app.cfai.personalities import PERSONALITY_ORDER
 from app.core.config import get_settings
 from app.core.errors import AppError
-from app.simulation import runner
+from app.simulation import runner, stats
 from app.simulation.models import SimulationBatch, SimulationRun
 
 logger = logging.getLogger(__name__)
 
 RUNNING, COMPLETED, PARTIAL, FAILED = "RUNNING", "COMPLETED", "PARTIAL", "FAILED"
+SEEDED, BALANCED = "SEEDED", "BALANCED_ROTATION"
+CYCLE = len(PERSONALITY_ORDER)  # a balanced rotation repeats every 6 runs
+
+
+def balanced_assignment(codes: list[str], index: int) -> dict[str, str]:
+    """Run `index` of a balanced batch: franchise i (sorted codes) plays (i + index) mod 6.
+
+    Over any CYCLE consecutive runs every franchise plays every personality exactly once, so
+    each personality is sampled once at every franchise per cycle.
+    """
+    return {code: PERSONALITY_ORDER[(i + index) % CYCLE] for i, code in enumerate(sorted(codes))}
+
+
+def mode_of(request: dict) -> str:
+    return request.get("assignment_mode", SEEDED)
 
 
 def request_hash(request: dict) -> str:
@@ -109,13 +124,22 @@ def execute(
 ) -> SimulationBatch:
     for index, seed in enumerate(request["seeds"]):
         try:
-            results = runner.run(inputs, seed, request["personalities"], request["lot_limit"])
+            personalities = (
+                balanced_assignment([f.code for f in inputs.franchises], index)
+                if mode_of(request) == BALANCED
+                else request["personalities"]
+            )
+            results = runner.run(inputs, seed, personalities, request["lot_limit"])
             db.add(
                 SimulationRun(
                     owner_user_id=batch.owner_user_id,
                     season_year=batch.season_year,
                     seed=seed,
-                    config={**batch.config, "request": {**request, "seed": seed}},
+                    # The assignment actually used is recorded, so any run can be replayed.
+                    config={
+                        **batch.config,
+                        "request": {**request, "seed": seed, "personalities": personalities},
+                    },
                     summary=runner.summary_of(inputs, results),
                     results=results,
                     result_sha256=runner.result_hash(results),
@@ -212,8 +236,10 @@ def aggregate(batch: SimulationBatch, runs: list[SimulationRun]) -> dict:
             }
         )
     unsold = [r.summary["players_unsold"] for r in runs]
+    mode = mode_of(batch.config["request"])
     return {
         "basis": "completed runs only; failed and pending runs are counted below, not averaged",
+        "assignment_mode": mode,
         "requested_runs": batch.requested_runs,
         "completed_runs": batch.completed_runs,
         "failed_runs": batch.failed_runs,
@@ -223,4 +249,126 @@ def aggregate(batch: SimulationBatch, runs: list[SimulationRun]) -> dict:
         "failed_seeds": [f["seed"] for f in batch.failures],
         "average_unsold_players_per_run": _avg(sum(unsold), len(unsold)),
         "personalities": personalities,
+        **reliability(runs, mode, batch.requested_runs),
     }
+
+
+# Reliability (Phase 5C) --------------------------------------------------------------------
+
+# Metric, whether it is money and whether a higher mean ranks first. Direction is a stated
+# convention for ordering only; it does not say one personality is better overall.
+METRICS = (
+    ("players_acquired", False, True),
+    ("total_spent_paise", True, True),
+    ("remaining_purse_paise", True, True),
+    ("roles_covered", False, True),
+    ("overseas_count", False, True),
+    ("players_passed_on", False, False),
+)
+RANKED = ("players_acquired", "roles_covered", "remaining_purse_paise")
+
+
+def _replicates(runs: list[SimulationRun], mode: str) -> list[list[SimulationRun]]:
+    """Independent units for intervals: a run (seeded) or a complete 6-run cycle (balanced).
+
+    Franchises within one auction compete, so they are never treated as independent.
+    """
+    if mode != BALANCED:
+        return [[r] for r in runs]
+    cycles: dict[int, list[SimulationRun]] = {}
+    for r in runs:
+        cycles.setdefault(r.batch_index // CYCLE, []).append(r)
+    # An incomplete cycle (a failed run inside it) is not balanced, so it is not a replicate.
+    return [c for c in cycles.values() if len(c) == CYCLE]
+
+
+def reliability(runs: list[SimulationRun], mode: str, requested: int) -> dict:
+    reps = _replicates(runs, mode)
+    assignment = {p: {} for p in PERSONALITY_ORDER}
+    by_franchise: dict[str, list[dict]] = {}
+    for run in runs:
+        for f in run.results["franchises"]:
+            cell = assignment[f["personality"]]
+            cell[f["franchise_code"]] = cell.get(f["franchise_code"], 0) + 1
+            by_franchise.setdefault(f["franchise_code"], []).append(f)
+    codes = sorted(by_franchise)
+    counts = [assignment[p].get(c, 0) for p in PERSONALITY_ORDER for c in codes]
+    balanced = bool(counts) and len(set(counts)) == 1
+
+    statistics = []
+    for code in PERSONALITY_ORDER:
+        samples = [f for r in runs for f in r.results["franchises"] if f["personality"] == code]
+        metrics = {}
+        for key, money, _ in METRICS:
+            rep_means = []
+            for rep in reps:
+                vals = [
+                    f[key] for r in rep for f in r.results["franchises"] if f["personality"] == code
+                ]
+                if vals:
+                    rep_means.append(sum(vals) / len(vals))
+            metrics[key] = {
+                "samples": stats.describe([f[key] for f in samples], money),
+                "replicate_means": stats.describe(rep_means, money),
+                "ci95_of_mean": stats.confidence_interval(rep_means, money),
+            }
+        statistics.append({"personality": code, "samples": len(samples), "metrics": metrics})
+
+    rankings = {}
+    for key in RANKED:
+        higher = next(h for k, _, h in METRICS if k == key)
+        scores = [(s["personality"], s["metrics"][key]["samples"]["mean"]) for s in statistics]
+        ranked = stats.competition_ranks(scores, higher)
+        cis = {s["personality"]: s["metrics"][key]["ci95_of_mean"] for s in statistics}
+        for row in ranked:
+            row["separated_from_next"] = _separation(row, ranked, cis)
+        rankings[key] = {"higher_is_better": higher, "order": ranked}
+
+    franchises = [
+        {
+            "franchise_code": c,
+            "samples": len(by_franchise[c]),
+            "personalities": {
+                p: assignment[p].get(c, 0) for p in PERSONALITY_ORDER if assignment[p].get(c)
+            },
+            "metrics": {
+                key: stats.describe([f[key] for f in by_franchise[c]], money)
+                for key, money, _ in METRICS
+            },
+        }
+        for c in codes
+    ]
+    return {
+        "design": {
+            "assignment_mode": mode,
+            "replicate_unit": "6-run rotation cycle" if mode == BALANCED else "run",
+            "replicates": len(reps),
+            "complete_cycles": len(reps) if mode == BALANCED else None,
+            "requested_cycles": requested // CYCLE if mode == BALANCED else None,
+            "assignment_balanced": balanced,
+            "ci_min_replicates": stats.MIN_CI_REPLICATES,
+            "notes": [
+                "Sample statistics treat each franchise in each completed run as one sample.",
+                "Franchises in one auction compete, so samples are not independent; intervals"
+                " use replicate means instead.",
+                "A 95% interval assumes roughly normal replicate means. It is not a"
+                " significance test and rankings do not claim significance.",
+            ],
+        },
+        "assignment_counts": assignment,
+        "statistics": statistics,
+        "rankings": rankings,
+        "franchise_results": franchises,
+    }
+
+
+def _separation(row: dict, ranked: list[dict], cis: dict) -> str:
+    """Whether this personality's interval clears the next-ranked one's. Descriptive only."""
+    i = ranked.index(row)
+    if row["rank"] is None or i + 1 >= len(ranked) or ranked[i + 1]["rank"] is None:
+        return "NOT_APPLICABLE"
+    a, b = cis[row["personality"]], cis[ranked[i + 1]["personality"]]
+    if a["low"] is None or b["low"] is None:
+        return "NOT_ASSESSED"
+    overlap = a["low"] <= b["high"] and b["low"] <= a["high"]
+    return "INTERVALS_OVERLAP" if overlap else "INTERVALS_SEPARATE"
