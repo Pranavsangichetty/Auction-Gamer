@@ -124,4 +124,9 @@ Phase 6B, after your approval: a minimal Solo auction room in the frontend (crea
 
 ## 10. Git
 
-Filled in after the push.
+- **Phase 6A commit:** `ed3f4087e449fbfa24e038e405f4566a6b8f4d20` (`feat: add Solo auction mode backend foundation`), 6 files, on top of `fa020b1`.
+- **Before committing:** every staged file was in scope. The `service.py` diff is only the Solo guard helper and its three calls. No migration, frontend or Supabase file was staged and no applied migration was modified. A secret scan of the staged diff found nothing. Changed files were normalised to LF, and the no-Oxford-comma check found nothing.
+- **Manifest:** regenerated. Existing entries change only for files modified in this phase.
+- **Push:** `git merge-base --is-ancestor origin/main HEAD` confirmed a fast-forward. A plain `git push origin main` (no force) reported `fa020b1..ed3f408  main -> main`.
+- **Hashes:** local `main`, `origin/main` and `git ls-remote origin refs/heads/main` all returned `ed3f4087e449fbfa24e038e405f4566a6b8f4d20`.
+- **Follow-up commit:** this section was filled in by `docs: record Phase 6A commit and push verification`, which changes only this report and the manifest.
