@@ -1,5 +1,5 @@
 /**
- * Solo Auction Mode end-to-end browser test (Phase 6C).
+ * Solo Auction Mode end-to-end browser test (Phase 6C with the Phase 7A 3D hall checks).
  *
  * Runs the real stack in a controlled environment:
  * - the API from backend/scripts/e2e_server.py on the isolated TEST database, migrated and
@@ -92,6 +92,24 @@ let currentPage = null;
 const feedKeys = (page) => page.$$eval("[data-feed-key]", (els) => els.map((e) => e.getAttribute("data-feed-key")));
 const statusBadge = (page, text) => page.getByRole("main").getByText(text, { exact: true }).first();
 
+/** Distinct colours in a screenshot of the 3D canvas: a blank or failed WebGL canvas has one or two. */
+async function renderedColours(page) {
+  const png = await page.locator("[data-hall-state=ready] canvas").screenshot();
+  return page.evaluate(async (b64) => {
+    const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+    const bmp = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const c = new OffscreenCanvas(bmp.width, bmp.height);
+    const ctx = c.getContext("2d");
+    ctx.drawImage(bmp, 0, 0);
+    const d = ctx.getImageData(0, 0, bmp.width, bmp.height).data;
+    const seen = new Set();
+    for (let i = 0; i < d.length; i += 4 * 37) seen.add((d[i] >> 3) * 1024 + (d[i + 1] >> 3) * 32 + (d[i + 2] >> 3));
+    return { colours: seen.size, width: bmp.width, height: bmp.height };
+  }, png.toString("base64"));
+}
+
+const THREE_CHUNK = /three|react-three|HallScene/i;
+
 async function main() {
   let api = startApi();
   await waitFor("the API on the test database", apiUp, 180_000);
@@ -106,6 +124,10 @@ async function main() {
   page.setDefaultTimeout(30_000);
   currentPage = page;
   page.on("dialog", (d) => d.accept()); // confirmations for withdraw and cancel
+  const scripts = [];
+  page.on("request", (r) => r.resourceType() === "script" && scripts.push(r.url()));
+  const consoleErrors = [];
+  page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
   const email = `e2e-${Date.now()}@example.com`;
   const password = "Gavel-Strike-Paddle-42";
 
@@ -232,6 +254,77 @@ async function main() {
         return bodies.some((b) => /max_justified|valuation|reason_codes/.test(b));
       });
       if (leaked) throw new Error("confidential CFAI fields found");
+    });
+
+    // Phase 7A: the optional 3D hall ------------------------------------------------------
+    await step("3D-1. no 3D code loads until the hall is opened", async () => {
+      const early = scripts.filter((u) => THREE_CHUNK.test(u));
+      if (early.length) throw new Error(`3D chunks loaded early: ${early.join(", ")}`);
+      await page.getByRole("button", { name: "Present next player" }).click();
+      await page.getByRole("button", { name: "Withdraw this player" }).waitFor();
+    });
+
+    await step("3D-2. the hall renders in the browser with the live player", async () => {
+      const errorsBefore = consoleErrors.length;
+      await page.getByRole("button", { name: "Open 3D hall" }).click();
+      await page.locator("[data-hall-state=ready] canvas").waitFor({ timeout: 60_000 });
+      if (!scripts.some((u) => THREE_CHUNK.test(u))) throw new Error("3D chunk was not lazy-loaded on demand");
+      const hall = page.getByRole("region", { name: "3D auction hall" });
+      const player = await hall.getAttribute("data-hall-player");
+      const lotName = await page.locator("h2.text-5xl").first().innerText();
+      if (!player || player.toUpperCase() !== lotName.toUpperCase()) throw new Error(`scene player "${player}" vs lot "${lotName}"`);
+      if ((await hall.getAttribute("data-hall-status")) !== "PLAYER_PRESENTED") throw new Error("scene status not passed");
+      const r = await renderedColours(page);
+      console.log(`     desktop canvas ${r.width}x${r.height}, ${r.colours} colour buckets`);
+      if (r.colours < 40) throw new Error(`canvas looks blank (${r.colours} colours)`);
+      const glErrors = consoleErrors.slice(errorsBefore).filter((e) => /webgl|three|THREE/i.test(e));
+      if (glErrors.length) throw new Error(`WebGL errors: ${glErrors.join(" | ")}`);
+    });
+
+    await step("3D-3. camera presets and a narrow phone viewport", async () => {
+      await page.getByRole("button", { name: "Stage", exact: true }).click();
+      await waitFor("the Stage preset", async () => (await page.getByRole("button", { name: "Stage", exact: true }).getAttribute("aria-pressed")) === "true", 5_000);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await waitFor("the canvas to resize", async () => (await page.locator("[data-hall-state=ready] canvas").boundingBox())?.width <= 390, 10_000);
+      const r = await renderedColours(page);
+      console.log(`     narrow canvas ${r.width}x${r.height}, ${r.colours} colour buckets`);
+      if (r.colours < 40) throw new Error(`narrow canvas looks blank (${r.colours} colours)`);
+      await page.setViewportSize({ width: 1280, height: 900 });
+    });
+
+    await step("3D-4. closing the hall leaves the 2D room working", async () => {
+      await page.getByRole("button", { name: "Back to 2D only" }).click();
+      if (await page.locator("canvas").count()) throw new Error("canvas still mounted after closing");
+      await page.getByRole("button", { name: "Withdraw this player" }).click();
+      await page.getByRole("button", { name: "Present next player" }).waitFor();
+      await page.getByRole("button", { name: "Open 3D hall" }).waitFor();
+    });
+
+    await step("3D-5. without WebGL the 2D room is shown instead", async () => {
+      // A separate sign-in: sharing the refresh cookie would trip refresh-token rotation.
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await ctx.addInitScript(() => {
+        const original = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (id, ...rest) {
+          return /webgl/i.test(id) ? null : original.call(this, id, ...rest);
+        };
+      });
+      const p2 = await ctx.newPage();
+      try {
+        await p2.goto(`${WEB}/login`);
+        await p2.getByLabel("Email").fill(email);
+        await p2.getByLabel("Password").fill(password);
+        await p2.getByRole("main").getByRole("button").first().click();
+        await p2.getByRole("link", { name: "Solo auction" }).waitFor();
+        await p2.goto(roomUrl);
+        await p2.getByRole("button", { name: "Open 3D hall" }).click();
+        await p2.getByText(/could not start WebGL/).waitFor();
+        if (await p2.locator("canvas").count()) throw new Error("canvas mounted without WebGL");
+        await p2.getByRole("button", { name: "Present next player" }).waitFor();
+        await p2.getByRole("heading", { name: "Bid history" }).waitFor();
+      } finally {
+        await ctx.close();
+      }
     });
 
     await step("12. complete the auction and view results", async () => {

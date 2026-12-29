@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 import { Badge, ErrorState, Loading, StatTile } from "@/components/data";
@@ -11,7 +11,10 @@ import type { AiSeats, AuctionResults, LotView, Seat, Snapshot } from "@/lib/api
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { useApi } from "@/lib/api/useApi";
 import { ROLE_LABEL, formatInr, formatInrShort } from "@/lib/format";
+import { hallView } from "@/lib/hall";
 import { BLOCK_TEXT, bidBlock, explainRejection, hostControls } from "@/lib/solo";
+
+import { Hall3D, HallNotice } from "../hall/Hall3D";
 import type { FeedItem } from "@/lib/solo";
 
 import { FranchiseBadge, PERSONALITY_LABEL } from "./franchise";
@@ -87,6 +90,14 @@ function useAction(adopt: (s: Snapshot) => void) {
 export function SoloRoom({ auctionId }: { auctionId: string }) {
   const live = useAuctionLive(auctionId);
   const snap = live.snapshot;
+  // The 2D room is the default; the 3D hall is opt-in and closes itself on any failure.
+  const [hallOpen, setHallOpen] = useState(false);
+  const [hallNotice, setHallNotice] = useState<string | null>(null);
+  const closeHall = useCallback((reason?: string) => {
+    setHallOpen(false);
+    setHallNotice(reason ?? null);
+  }, []);
+  const view = useMemo(() => (snap ? hallView(snap) : null), [snap]);
 
   if (live.error && !snap) return <ErrorState error={live.error} />;
   if (!snap) return <FullScreenLoader label="Entering the auction room" />;
@@ -114,8 +125,23 @@ export function SoloRoom({ auctionId }: { auctionId: string }) {
             <Badge title="The host presents and opens each player; the server clock closes bidding">Manual advancement</Badge>
           </div>
         </div>
-        <ConnectionBadge state={live.connection} history={live.history} />
+        <div className="flex flex-wrap items-center gap-3">
+          {!hallOpen && st !== "COMPLETED" && st !== "CANCELLED" && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setHallNotice(null);
+                setHallOpen(true);
+              }}
+            >
+              Open 3D hall
+            </Button>
+          )}
+          <ConnectionBadge state={live.connection} history={live.history} />
+        </div>
       </header>
+      {hallNotice && <HallNotice message={hallNotice} />}
+      {hallOpen && view && st !== "COMPLETED" && st !== "CANCELLED" && <Hall3D view={view} onClose={closeHall} />}
       {live.connection === "reconnecting" && (
         <Alert tone="info">
           Connection lost. Showing the last known state; bidding resumes and history refreshes once reconnected.
