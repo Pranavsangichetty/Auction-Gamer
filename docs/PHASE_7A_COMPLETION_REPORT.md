@@ -120,4 +120,7 @@ No backend code changed in this phase.
 
 ## 11. Git
 
-Filled in after the push.
+- Feature commit: `fe5bd47ab2c508a6e01c2a0b0ffcf1526187d24d` (fast-forward `ed0e2ca..fe5bd47`, no force)
+- After the push, local `main`, `origin/main` and GitHub `refs/heads/main` all pointed to `fe5bd47`.
+- No backend or migration files changed and no Supabase files were added.
+- This section was recorded in a follow-up docs commit.
