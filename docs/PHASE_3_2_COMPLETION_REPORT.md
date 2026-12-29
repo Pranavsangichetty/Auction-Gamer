@@ -142,7 +142,12 @@ All commands were run on 29 December 2026 against PostgreSQL 16.
 
 ## 10. Git
 
-Recorded in the follow-up section below after the commit and push.
+- **Phase 3.2 commit:** `63c9ec3f4d75aa39213a7620c08e50895eef9995` (`feat: harden realtime clock and tickets, import IPL 2025 data`), 44 files, on top of `e89295d`.
+- **Before committing:** every changed file was in scope. The secret scan of the staged diff found nothing, and no PDF, HTML, `.env`, dump or source-cache file was staged.
+- **Push:** `git fetch` and `git merge-base --is-ancestor origin/main HEAD` confirmed a fast-forward. A plain `git push origin main` (no force) reported `e89295d..63c9ec3  main -> main` with exit 0.
+- **Hashes:** local `main`, `origin/main` and `git ls-remote origin refs/heads/main` all returned `63c9ec3f4d75aa39213a7620c08e50895eef9995`.
+- **Fresh clone:** a clone from GitHub at that commit matched all 190 manifest entries, with no mismatches.
+- **Follow-up commit:** this section was filled in by `docs: record Phase 3.2 commit and push verification`, which changes only this report and the manifest.
 
 ## 11. Next recommended phase
 
