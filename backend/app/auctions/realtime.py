@@ -305,11 +305,18 @@ class ClockLease:
 
 
 def clock_tick() -> list[uuid.UUID]:
-    """One pass of the clock, judged against database time."""
+    """One pass of the clock, judged against database time, then one CFAI pass for AI seats."""
     with get_session_factory()() as db:
         now = db.scalar(select(func.clock_timestamp()))
         db.rollback()
-        return service.resolve_expired(db, now)
+        changed = service.resolve_expired(db, now)
+        if get_settings().cfai_autobid_enabled:
+            from app.cfai.coordinator import run_tick  # imported late: cfai imports service
+
+            now = db.scalar(select(func.clock_timestamp()))
+            db.rollback()
+            changed += [r.auction_id for r in run_tick(db, now) if r.bid_outcome == "ACCEPTED"]
+        return changed
 
 
 async def clock_loop(

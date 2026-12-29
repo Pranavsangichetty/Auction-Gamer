@@ -1,13 +1,14 @@
 """Read-only bridge from auction database state to CFAI engine inputs. Never writes."""
 
 import uuid
+from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auctions.models import Auction, AuctionFranchiseBalance, AuctionLot, AuctionSquadEntry
 from app.auctions.rules import EffectiveRules
-from app.catalog.models import Player, PlayerAuctionRecord
+from app.catalog.models import HistoricalAuctionEvent, Player, PlayerAuctionRecord
 from app.cfai.engine import (
     DEFAULT_CONFIG,
     Decision,
@@ -18,6 +19,13 @@ from app.cfai.engine import (
     decide,
 )
 from app.core.errors import AppError
+
+
+def age_on(born: date | None, on: date | None) -> int | None:
+    """Whole years on a date, or None when either date is missing. Never estimated."""
+    if born is None or on is None:
+        return None
+    return on.year - born.year - ((on.month, on.day) < (born.month, born.day))
 
 
 def decide_for_franchise(
@@ -56,6 +64,7 @@ def decide_for_franchise(
     ).all()
     player = db.get(Player, lot.player_id)
     record = db.get(PlayerAuctionRecord, lot.player_auction_record_id)
+    event = db.get(HistoricalAuctionEvent, lot.historical_event_id)
     profile = PlayerProfile(
         player_id=str(lot.player_id),
         primary_role=player.primary_role if player else None,
@@ -63,6 +72,9 @@ def decide_for_franchise(
         # The lot's flag is what the bid validator enforces, so the AI uses the same one.
         is_overseas=lot.is_overseas,
         reserve_price_paise=lot.reserve_price_paise,
+        age_years=age_on(
+            player.date_of_birth if player else None, event.held_on if event else None
+        ),
     )
     franchise = FranchiseState(
         franchise_id=str(franchise_id),

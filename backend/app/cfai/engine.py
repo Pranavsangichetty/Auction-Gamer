@@ -7,7 +7,8 @@ LLM. Every decision carries stable reason codes so it can be explained and teste
 Auction rules come only from the auction's frozen EffectiveRules. Valuation factors are CFAI
 tuning (how an AI values players) rather than auction rules. They live in ValuationConfig. Player
 value is derived only from attributes the catalogue actually holds: reserve price, capped
-status, primary role and overseas status. No statistic is invented; if a required attribute
+status, primary role and overseas status, plus age where a date of birth is recorded. No
+statistic is invented; if a required attribute
 or rule is missing the decision is a safe PASS naming what is missing.
 """
 
@@ -55,6 +56,8 @@ WITHIN_MAX_JUSTIFIED_BID = "WITHIN_MAX_JUSTIFIED_BID"
 # Informational (either action)
 ROLE_GAP = "ROLE_GAP"
 ROLE_SURPLUS = "ROLE_SURPLUS"
+YOUTH_PREMIUM = "YOUTH_PREMIUM"
+AGE_UNKNOWN_NO_YOUTH_PREMIUM = "AGE_UNKNOWN_NO_YOUTH_PREMIUM"
 RESERVE_RULE_NOT_CONFIGURED = "RESERVE_RULE_NOT_CONFIGURED"
 RULES_INCLUDE_SIMULATION_ASSUMPTIONS = "RULES_INCLUDE_SIMULATION_ASSUMPTIONS"
 
@@ -85,6 +88,9 @@ class ValuationConfig:
     overseas_bp: int = BP
     # Never commit more than this share of spendable purse on one player.
     max_purse_share_bp: int = 3_000
+    # Optional youth premium. Applied only when the player's age is known; never guessed.
+    youth_max_age: int | None = None
+    youth_bp: int = BP
 
     def as_json(self) -> dict:
         return {
@@ -96,6 +102,8 @@ class ValuationConfig:
             "role_surplus_bp": self.role_surplus_bp,
             "overseas_bp": self.overseas_bp,
             "max_purse_share_bp": self.max_purse_share_bp,
+            "youth_max_age": self.youth_max_age,
+            "youth_bp": self.youth_bp,
         }
 
 
@@ -109,6 +117,8 @@ class PlayerProfile:
     capped_status: str | None
     is_overseas: bool | None
     reserve_price_paise: int | None
+    # Whole years on the auction date, from a recorded date of birth; None when unknown.
+    age_years: int | None = None
 
 
 @dataclass(frozen=True)
@@ -174,14 +184,23 @@ def player_valuation(
         (config.role_gap_bp, ROLE_GAP) if gap > 0 else (config.role_surplus_bp, ROLE_SURPLUS)
     )
     overseas_bp = config.overseas_bp if player.is_overseas else BP
+    codes = [code]
+    youth_bp = BP
+    if config.youth_max_age is not None:
+        if player.age_years is None:
+            codes.append(AGE_UNKNOWN_NO_YOUTH_PREMIUM)
+        elif player.age_years <= config.youth_max_age:
+            youth_bp = config.youth_bp
+            codes.append(YOUTH_PREMIUM)
     numerator = (
         player.reserve_price_paise
         * config.capped_bp[player.capped_status]
         * config.role_bp[player.primary_role]
         * need_bp
         * overseas_bp
+        * youth_bp
     )
-    return numerator // BP**4, (code,)
+    return numerator // BP**5, tuple(codes)
 
 
 # Decision ----------------------------------------------------------------------------------

@@ -58,6 +58,8 @@ class Settings(BaseSettings):
     auction_realtime_listen: bool = True
     # Fallback poll for WebSocket delivery if a notification is missed.
     auction_ws_poll_seconds: float = Field(default=1.0, ge=0.1, le=60)
+    # CFAI: AI seats bid automatically on the clock leaseholder after expired lots are closed.
+    cfai_autobid_enabled: bool = True
 
     @field_validator("cors_allowed_origins", "trusted_origins", "allowed_hosts", mode="before")
     @classmethod

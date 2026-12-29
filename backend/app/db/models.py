@@ -27,6 +27,7 @@ from app.catalog.models import (
     PlayerSourceKey,
     Season,
 )
+from app.cfai.models import CfaiDecision
 from app.db.base import Base
 from app.provenance.models import (
     DatasetVersion,
@@ -50,6 +51,7 @@ __all__ = [
     "AuctionSquadEntry",
     "WsTicketUse",
     "AuthSession",
+    "CfaiDecision",
     "Base",
     "DataSource",
     "DatasetVersion",

@@ -156,6 +156,8 @@ def _start_server(port: int, log) -> subprocess.Popen:
             "AUCTION_REALTIME_LISTEN": "true",
             # A long fallback poll proves delivery comes from LISTEN/NOTIFY, not polling.
             "AUCTION_WS_POLL_SECONDS": "30",
+            # This test drives every bid itself; CFAI bidding is covered in test_cfai_coordinator.
+            "CFAI_AUTOBID_ENABLED": "false",
             "ALLOWED_HOSTS": "127.0.0.1,localhost",
             "LOG_LEVEL": "INFO",
         }
