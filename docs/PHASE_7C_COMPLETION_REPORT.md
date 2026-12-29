@@ -166,4 +166,7 @@ No backend code changed in this phase.
 
 ## 10. Git
 
-Filled in after the push.
+- Feature commit: `1acf64cf631feaa8ed4e4c9f83c1d10c11a02c7f` (fast-forward `ca71486..1acf64c`, no force)
+- After the push, local `main`, `origin/main` and GitHub `refs/heads/main` all pointed to `1acf64c`.
+- The diff contains no binary or audio files, no backend or migration changes and no Supabase files. Screenshots stay local in the gitignored `frontend/e2e/artifacts/`.
+- This section was recorded in a follow-up docs commit.
