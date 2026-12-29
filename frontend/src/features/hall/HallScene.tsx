@@ -14,7 +14,9 @@ import { CAMERA_PRESETS, framedPosition, pixelRatioRange, seatLayout } from "@/l
 import type { CameraPreset, HallView } from "@/lib/hall";
 import type { AssetStatus } from "@/lib/hallAssets";
 
-import { Chair, ModelSlot, SeatedPerson, StandingPerson, lookFor } from "./characters";
+import { Chair, ModelSlot, lookFor } from "./characters";
+import { AnimatedAuctioneer, AnimatedRepresentative, EventLights, Motion, Ticker, useAreaEmphasis, useCrowdCheer, useMotion } from "./animated";
+import type { AnimationBus } from "./animationBus";
 
 // Franchise identity colours only; no logos or broadcast assets.
 const FRANCHISE_COLOUR: Record<string, string> = {
@@ -49,6 +51,8 @@ export interface HallSceneProps {
   onReady: (inventory: HallInventory) => void;
   onContextLost: () => void;
   onAssetStatus: (id: string, status: AssetStatus) => void;
+  bus: AnimationBus;
+  effects: boolean;
 }
 
 /** A canvas texture that is redrawn when its inputs change and disposed when replaced or unmounted. */
@@ -186,6 +190,74 @@ function PresentationScreen({ view }: { view: HallView }) {
         <planeGeometry args={[10.8, 6.08]} />
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>
+      <PresentWipe />
+      <ResultBanner view={view} />
+    </group>
+  );
+}
+
+/** A dark curtain that sweeps off the screen when a new player is presented. */
+function PresentWipe() {
+  const m = useMotion();
+  const mesh = useRef<THREE.Mesh>(null);
+  const mat = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame(() => {
+    const p = m.bus.latest(performance.now(), (c) => c.type === "present");
+    if (!mesh.current || !mat.current) return;
+    mesh.current.visible = !!p && !m.reducedMotion;
+    if (!p) return;
+    // The curtain slides right and fades, revealing the new player from left to right.
+    const t = p.t;
+    mesh.current.position.x = 10.8 * t;
+    mat.current.opacity = 1 - t;
+  });
+  return (
+    <mesh ref={mesh} position={[0, 0, 0.02]} visible={false}>
+      <planeGeometry args={[10.8, 6.08]} />
+      <meshBasicMaterial ref={mat} color="#050b18" transparent toneMapped={false} />
+    </mesh>
+  );
+}
+
+/** SOLD or UNSOLD banner across the screen. Shown only from confirmed status, popping in on the server event. */
+function ResultBanner({ view }: { view: HallView }) {
+  const m = useMotion();
+  const group = useRef<THREE.Group>(null);
+  const sold = view.status === "SOLD";
+  const unsold = view.status === "UNSOLD";
+  const winner = sold ? view.leadingFranchise : null;
+  const price = sold && view.currentBidPaise !== null ? formatInrShort(view.currentBidPaise) : "";
+  const texture = useCanvasTexture(
+    1536,
+    256,
+    (ctx) => {
+      ctx.fillStyle = sold ? (winner ? (FRANCHISE_COLOUR[winner] ?? "#15803d") : "#15803d") : "#475569";
+      ctx.fillRect(0, 0, 1536, 256);
+      ctx.fillStyle = GOLD;
+      ctx.fillRect(0, 0, 1536, 12);
+      ctx.fillRect(0, 244, 1536, 12);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.font = "900 132px system-ui, sans-serif";
+      ctx.fillText(sold ? `SOLD${winner ? ` TO ${winner}` : ""}${price ? ` · ${price}` : ""}` : "UNSOLD", 768, 172);
+    },
+    [sold, winner, price],
+  );
+  useFrame(() => {
+    const g = group.current;
+    if (!g) return;
+    g.visible = sold || unsold;
+    const cue = m.bus.latest(performance.now(), (c) => c.type === (sold ? "sold" : "unsold"));
+    // Pop in after the gavel strike lands; otherwise hold steady at full size.
+    const s = cue && !m.reducedMotion ? Math.min(1, Math.max(0, (cue.elapsed - (sold ? 550 : 150)) / 250)) : 1;
+    g.scale.set(1, Math.max(0.001, s), 1);
+  });
+  return (
+    <group ref={group} position={[0, -1.6, 0.05]} visible={false}>
+      <mesh>
+        <planeGeometry args={[10.8, 1.8]} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
+      </mesh>
     </group>
   );
 }
@@ -244,7 +316,7 @@ function Stage({ onAssetStatus }: { onAssetStatus: HallSceneProps["onAssetStatus
       </group>
       {/* Auctioneer stands behind the rostrum on the upper stage */}
       <group position={[0, 0.7, -1.25]} name="auctioneer">
-        <ModelSlot id="auctioneer" onStatus={onAssetStatus} fallback={<StandingPerson look={auctioneer} />} />
+        <ModelSlot id="auctioneer" onStatus={onAssetStatus} fallback={<AnimatedAuctioneer look={auctioneer} />} />
       </group>
     </group>
   );
@@ -395,6 +467,7 @@ function FranchiseArea({
     () => [0, 1].map((k) => lookFor(index * 2 + k, SUITS[(index * 2 + k) % SUITS.length], colour)),
     [index, colour],
   );
+  const ring = useAreaEmphasis(code);
   return (
     <group position={position} rotation={[0, rotationY, 0]} name={`area-${code}`}>
       {/* Raised carpet platform in franchise colour */}
@@ -435,7 +508,11 @@ function FranchiseArea({
         <group key={x} position={[x, 0.08, -0.35]}>
           <Chair colour={isYou ? GOLD : "#111827"} />
           <group name={`representative-${code}`}>
-            <ModelSlot id="representative" onStatus={onAssetStatus} fallback={<SeatedPerson look={looks[k]} />} />
+            <ModelSlot
+              id="representative"
+              onStatus={onAssetStatus}
+              fallback={<AnimatedRepresentative look={looks[k]} code={code} colour={colour} holdsPaddle={k === 0} phase={index * 1.7 + k} />}
+            />
           </group>
         </group>
       ))}
@@ -451,7 +528,7 @@ function FranchiseArea({
         </mesh>
       </group>
       {(isYou || leading) && (
-        <mesh position={[0, 0.09, -0.2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh ref={ring} position={[0, 0.09, -0.2]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[1.62, 1.78, 48]} />
           <meshBasicMaterial color={leading ? "#4ade80" : GOLD} toneMapped={false} />
         </mesh>
@@ -516,6 +593,8 @@ function Audience() {
     }
   }, [spots]);
   const filledCount = spots.filter((s) => s.filled).length;
+  const filledBase = useMemo(() => spots.filter((s) => s.filled), [spots]);
+  useCrowdCheer(filledBase, bodyRef, headRef);
   return (
     <group>
       {/* Stepped risers */}
@@ -652,21 +731,14 @@ function Lifecycle({ onReady, onContextLost }: { onReady: HallSceneProps["onRead
 
 function Lights() {
   const key = useRef<THREE.DirectionalLight>(null);
-  const spot = useRef<THREE.SpotLight>(null);
   const { scene } = useThree();
   useEffect(() => {
-    // Aim lights at fixed points; targets must be in the scene graph.
-    const targets: THREE.Object3D[] = [];
-    for (const [light, at] of [
-      [key.current, [0, 0, 2]],
-      [spot.current, [0, 1.6, -1.2]],
-    ] as const) {
-      if (!light) continue;
-      light.target.position.set(at[0], at[1], at[2]);
-      scene.add(light.target);
-      targets.push(light.target);
-    }
-    return () => targets.forEach((t) => scene.remove(t));
+    // Aim the key light at a fixed point; its target must be in the scene graph.
+    const light = key.current;
+    if (!light) return;
+    light.target.position.set(0, 0, 2);
+    scene.add(light.target);
+    return () => void scene.remove(light.target);
   }, [scene]);
   return (
     <>
@@ -686,8 +758,7 @@ function Lights() {
         shadow-camera-far={45}
         shadow-bias={-0.0005}
       />
-      {/* Warm key on the auctioneer and cool rim lights from the sides */}
-      <spotLight ref={spot} position={[0, 8.6, 4]} angle={0.32} penumbra={0.7} intensity={90} distance={20} color="#fff1c1" />
+      {/* Cool rim lights from the sides; the warm stage spot lives in EventLights */}
       <pointLight position={[-9, 6, -2]} intensity={25} distance={22} color="#60a5fa" />
       <pointLight position={[9, 6, -2]} intensity={25} distance={22} color="#a78bfa" />
       <pointLight position={[0, 5, 9]} intensity={18} distance={18} color="#fde68a" />
@@ -695,9 +766,14 @@ function Lights() {
   );
 }
 
-export default function HallScene({ view, preset, reducedMotion, onReady, onContextLost, onAssetStatus }: HallSceneProps) {
+export default function HallScene({ view, preset, reducedMotion, onReady, onContextLost, onAssetStatus, bus, effects }: HallSceneProps) {
   const seats = useMemo(() => seatLayout(10), []);
   const dpr = useMemo(() => pixelRatioRange(typeof window === "undefined" ? 1 : window.devicePixelRatio), []);
+  const codes = useMemo(() => view.franchises.slice(0, 10).map((f) => f.code), [view.franchises]);
+  const motion = useMemo(
+    () => ({ bus, effects: effects && !reducedMotion, reducedMotion, status: view.status, leader: view.leadingFranchise, codes }),
+    [bus, effects, reducedMotion, view.status, view.leadingFranchise, codes],
+  );
   return (
     <Canvas
       frameloop="demand"
@@ -708,15 +784,19 @@ export default function HallScene({ view, preset, reducedMotion, onReady, onCont
       onCreated={({ gl }) => gl.setClearColor("#050b18")}
     >
       <fog attach="fog" args={["#050b18", 26, 62]} />
-      <Lights />
-      <Floor />
-      <BackWall />
-      <Stage onAssetStatus={onAssetStatus} />
-      <PresentationScreen view={view} />
-      {view.franchises.slice(0, 10).map((f, i) => (
-        <FranchiseArea key={f.code} {...f} index={i} {...seats[i]} onAssetStatus={onAssetStatus} />
-      ))}
-      <Audience />
+      <Motion.Provider value={motion}>
+        <Lights />
+        <EventLights />
+        <Floor />
+        <BackWall />
+        <Stage onAssetStatus={onAssetStatus} />
+        <PresentationScreen view={view} />
+        {view.franchises.slice(0, 10).map((f, i) => (
+          <FranchiseArea key={f.code} {...f} index={i} {...seats[i]} onAssetStatus={onAssetStatus} />
+        ))}
+        <Audience />
+        <Ticker />
+      </Motion.Provider>
       <CameraRig preset={preset} reducedMotion={reducedMotion} />
       <Lifecycle onReady={onReady} onContextLost={onContextLost} />
     </Canvas>

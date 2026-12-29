@@ -141,7 +141,7 @@ export function SoloRoom({ auctionId }: { auctionId: string }) {
         </div>
       </header>
       {hallNotice && <HallNotice message={hallNotice} />}
-      {hallOpen && view && st !== "COMPLETED" && st !== "CANCELLED" && <Hall3D view={view} onClose={closeHall} />}
+      {hallOpen && view && st !== "COMPLETED" && st !== "CANCELLED" && <Hall3D view={view} feed={live.feed} lotId={snap.current_lot?.lot_id ?? null} serverTime={snap.server_time} onClose={closeHall} />}
       {live.connection === "reconnecting" && (
         <Alert tone="info">
           Connection lost. Showing the last known state; bidding resumes and history refreshes once reconnected.

@@ -4,13 +4,18 @@
 // sends anything to the server; the 2D controls below it stay authoritative.
 
 import dynamic from "next/dynamic";
-import { Component, useCallback, useEffect, useState } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { Alert, Button } from "@/components/ui";
 import { CAMERA_PRESETS, webglAvailable } from "@/lib/hall";
 import type { CameraPreset, HallView } from "@/lib/hall";
 import type { AssetStatus } from "@/lib/hallAssets";
+import { NEW_TRACKER, auctioneerPose, defaultEffects, nextCues } from "@/lib/hallCues";
+import type { Cue, CueTracker } from "@/lib/hallCues";
+import type { FeedItem } from "@/lib/solo";
+
+import { AnimationBus } from "./animationBus";
 
 import type { HallInventory } from "./HallScene";
 
@@ -50,7 +55,19 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-export function Hall3D({ view, onClose }: { view: HallView; onClose: (reason?: string) => void }) {
+export function Hall3D({
+  view,
+  feed,
+  lotId,
+  serverTime,
+  onClose,
+}: {
+  view: HallView;
+  feed: FeedItem[];
+  lotId: string | null;
+  serverTime: string;
+  onClose: (reason?: string) => void;
+}) {
   const [supported] = useState(() => webglAvailable(() => document.createElement("canvas")));
   const [ready, setReady] = useState(false);
   const [inventory, setInventory] = useState<HallInventory | null>(null);
@@ -58,6 +75,27 @@ export function Hall3D({ view, onClose }: { view: HallView; onClose: (reason?: s
   const onAssetStatus = useCallback((id: string, s: AssetStatus) => setAssets((a) => (a[id] === s ? a : { ...a, [id]: s })), []);
   const [preset, setPreset] = useState<CameraPreset>("overview");
   const reducedMotion = usePrefersReducedMotion();
+
+  // Animation cues: derived from the de-duplicated feed and the snapshot, never stored as auction state.
+  const bus = useMemo(() => new AnimationBus(), []);
+  const tracker = useRef<CueTracker>(NEW_TRACKER);
+  const [played, setPlayed] = useState<Cue[]>([]);
+  const offset = useMemo(() => Date.parse(serverTime) - Date.now(), [serverTime]);
+  useEffect(() => {
+    const r = nextCues(tracker.current, { feed, status: view.status, lotId, serverNow: Date.now() + offset });
+    tracker.current = r.tracker;
+    if (!r.cues.length) return;
+    const now = performance.now();
+    for (const c of r.cues) bus.push(c, now);
+    setPlayed((p) => [...p, ...r.cues].slice(-40));
+  }, [feed, view.status, lotId, offset, bus]);
+  useEffect(() => () => bus.clear(), [bus]);
+
+  // Effects default off on small screens and always off for reduced motion; the user can toggle.
+  const [effectsChoice, setEffectsChoice] = useState<boolean | null>(null);
+  const [wide, setWide] = useState(true);
+  useEffect(() => setWide(window.innerWidth >= 640), []);
+  const effects = !reducedMotion && (effectsChoice ?? defaultEffects(reducedMotion, wide ? 1024 : 390));
 
   useEffect(() => {
     if (!supported) onClose("Your browser could not start WebGL, so the 2D auction room is shown instead.");
@@ -77,6 +115,10 @@ export function Hall3D({ view, onClose }: { view: HallView; onClose: (reason?: s
       data-hall-bid={view.currentBidPaise ?? ""}
       data-hall-inventory={inventory ? JSON.stringify(inventory) : ""}
       data-hall-assets={JSON.stringify(assets)}
+      data-hall-cues={JSON.stringify(played)}
+      data-hall-pose={auctioneerPose(view.status)}
+      data-hall-motion={reducedMotion ? "reduced" : "full"}
+      data-hall-effects={effects ? "on" : "off"}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
         <div role="group" aria-label="Camera view" className="flex flex-wrap gap-2">
@@ -86,9 +128,20 @@ export function Hall3D({ view, onClose }: { view: HallView; onClose: (reason?: s
             </Button>
           ))}
         </div>
-        <Button variant="ghost" onClick={() => onClose()}>
-          Back to 2D only
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="ghost"
+            aria-pressed={effects}
+            disabled={reducedMotion}
+            title={reducedMotion ? "Off because your device asks for reduced motion" : "Idle motion and crowd and lighting effects"}
+            onClick={() => setEffectsChoice(!effects)}
+          >
+            {effects ? "Effects on" : "Effects off"}
+          </Button>
+          <Button variant="ghost" onClick={() => onClose()}>
+            Back to 2D only
+          </Button>
+        </div>
       </div>
       <div className="relative h-[52vh] min-h-[260px] w-full sm:h-[60vh]" data-hall-state={ready ? "ready" : "loading"}>
         {!ready && (
@@ -106,6 +159,8 @@ export function Hall3D({ view, onClose }: { view: HallView; onClose: (reason?: s
               setReady(true);
             }}
             onAssetStatus={onAssetStatus}
+            bus={bus}
+            effects={effects}
             onContextLost={() => onClose("The 3D hall lost its graphics context, so the 2D auction room is shown instead.")}
           />
         </SceneBoundary>

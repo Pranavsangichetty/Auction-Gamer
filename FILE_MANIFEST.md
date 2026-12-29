@@ -1,6 +1,6 @@
 # Project File Manifest
 
-SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 7B (2026-12-29). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
+SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 7C (2026-12-29). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
 - `.env.example` — `20257c528d73bce8f2d46c93415d99a1b1c82906dd36f7cecc8eb8111d38e8a6`
 - `.gitattributes` — `ff179429193c279ace0a4362ff43478a8412390160a4a29843c1a31a191a5c42`
 - `.gitignore` — `d787b5a36b88a41c5e13a40a98e595662b12e6c2630899a349c69034056c8762`
@@ -186,17 +186,18 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `docs/PHASE_6C_COMPLETION_REPORT.md` — `b71d032993d3827f378d367de661949b762ba04e74a6ae05e936780372ca0e47`
 - `docs/PHASE_7A_COMPLETION_REPORT.md` — `eb55fa2fb8a1605b0051418c3d3aa00522c60e91b3d52adb998c7588488ed91a`
 - `docs/PHASE_7B_COMPLETION_REPORT.md` — `5aa356284156d0162278128506b6a02eac91f7431dcdbe527d8b65aece05bdcf`
+- `docs/PHASE_7C_COMPLETION_REPORT.md` — `abdc3ab0ef01e485766d3bcd43afe64b3e8efca3eba2d0db2d944bded0afda77`
 - `docs/PROJECT_VISION.md` — `e8c228940b922553dea833149e33240eda00cd36f88fb97a2ce378880d486ec3`
 - `docs/SECURITY.md` — `e8ff1c4f75c9cc9d95989e13e27b1b91596ca886a5b19d8c6aa23dc106e17cee`
 - `docs/TESTING.md` — `f5f8d2a59389977322056feb2e82914b7b4502b7e7f427f565cda0b8a99e6ca4`
 - `frontend/.env.example` — `050647f0d04ad10a19c5eacd6cdffd28b5ac45485df66ac5d08113f61f1fc1fb`
 - `frontend/.gitignore` — `a836d14debf9ddcdfd2008d2b5bf24a968c78905256d13c8ac2edbf575091805`
 - `frontend/README.md` — `cac73d9ec62194a7a9a065f9751544650509a2b2e38d8dd0c5da9dfc374301c0`
-- `frontend/e2e/solo.e2e.mjs` — `b7ee75b976f7f2424ed391d5e4d528ca25d9f1defaf96476cb523af3b08653ec`
+- `frontend/e2e/solo.e2e.mjs` — `706ab0815cf54cfc4116c86597de0798ad2d54579ad2cc4ecd19be619b0f5d26`
 - `frontend/eslint.config.mjs` — `780ef586c168b5849bf2becda678d266a86899a9e6d18d8197f6a643589ecac9`
 - `frontend/next.config.ts` — `07b0da00d5f6dc59438e0a38974b307df4006d415930eb7ef916beca24b08b42`
 - `frontend/package-lock.json` — `c67e73e3485255e5fbf937b839bf85e7d6bf7a3de4a08d9cd4716388d9697da3`
-- `frontend/package.json` — `ba4dd5083de65d4b196076fa7546776817cc4c8b4e0f9274e3d8bdc8ed84e01c`
+- `frontend/package.json` — `3936fea3017e4e61c5453eb385c3da379b67ae4c0ba9233c14cdf0d81e777c51`
 - `frontend/postcss.config.mjs` — `141ef24ca27a99d08962210fdf20212d3435fdcfa21b46cd88b44d22f751dfae`
 - `frontend/public/models/ASSETS.md` — `3a8a3c34f986160166d907910c86404c931ebacefade3e2606b80601b0ed4d39`
 - `frontend/public/models/characters/.gitkeep` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
@@ -233,11 +234,13 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `frontend/src/features/catalog/PlayerDirectory.tsx` — `4065f58505a6134dc6f84120ba8f76019832e83c8b7e1ea1a874bc0683caa088`
 - `frontend/src/features/catalog/PlayerProfile.tsx` — `8486a01c5ca7d8a186e4b65b51f70fc054bbb199ce2e319ad92b1d05a572263d`
 - `frontend/src/features/catalog/SeasonRegistry.tsx` — `17c58dcd733b63a4a7a6669ca5870f0243d6815fb724b6d052efc52e355d8d0b`
-- `frontend/src/features/hall/Hall3D.tsx` — `be4237481cf3357f48897748082706e555dedc4f778e0c63a58533e90f95f9ca`
-- `frontend/src/features/hall/HallScene.tsx` — `0091b0c2be8bf3e60a7a27cbdaf179dc60f9b29b59acad11665a7a31062618d0`
-- `frontend/src/features/hall/characters.tsx` — `5b66571df6501f00c0d3bb4e16b717cb893b945db82f385395e4ebb70fe1d9b7`
+- `frontend/src/features/hall/Hall3D.tsx` — `2cd5a6fe7a9d48538ca3880b644f1808990196cedefe7ce39735ccc2720733f6`
+- `frontend/src/features/hall/HallScene.tsx` — `b6348dd5dd2e50c087bf8257820308048dee718548539a65c0d16814ea73c433`
+- `frontend/src/features/hall/animated.tsx` — `99cddf8188fbb8ec278650f38289d54fcd306e5e19ca1ef1e2a25fcbb5356f04`
+- `frontend/src/features/hall/animationBus.ts` — `457b905f3e49e0e6e0bdf41b792e4fc9d7bc44cfd3299f439529ffb040080e45`
+- `frontend/src/features/hall/characters.tsx` — `1c5fb40bb39d3f64830dfca0ae952025cdc96621887452c5d2fee3ffee088ca2`
 - `frontend/src/features/solo/SoloLobby.tsx` — `9c80287c4ca811eccd065045a5f9632a0d9d4c7b42787710d53bfd075c4a5da5`
-- `frontend/src/features/solo/SoloRoom.tsx` — `1d2a5adf3e6941e03a08637af296c919faa0f4e8f98bf5730a4a08f5cf95cbde`
+- `frontend/src/features/solo/SoloRoom.tsx` — `63477eb60fb73db22fd21a980c11df37cde2e28cfe001e95b39653ac755de218`
 - `frontend/src/features/solo/franchise.tsx` — `cb6e20ccb2609e8d7c667b9de97e069878fb8692e2af156b02aae999de663512`
 - `frontend/src/features/solo/useAuctionLive.ts` — `94e2d83d695560fd7a84f60f6b1d6300a93c278c4ed6e48f94678c8b7976139e`
 - `frontend/src/lib/api/auction-types.ts` — `6eb57cf161ffca2923b4f6be242f8b13858c7c3b235a5a50523df20b74df2383`
@@ -249,6 +252,8 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `frontend/src/lib/hall.test.ts` — `8e06a789800890962d0b60da51db098d3f38e950b294da21444ff591ebbbb607`
 - `frontend/src/lib/hall.ts` — `49aa44a70003b20c6d9886bc3e598329aa29f8fc5aca69a67cba78ac66c91cd0`
 - `frontend/src/lib/hallAssets.ts` — `2a83e00284a6262ef752afe476b36bae6cf81ac8e55d01f89efacfc582c04cb2`
+- `frontend/src/lib/hallCues.test.ts` — `a375c68ddca779d30ab8e74318169257adeb7401be21dff3a4f5d5cc31839be0`
+- `frontend/src/lib/hallCues.ts` — `612ba59a98ff2b71791c5cab886ef2be5cabd22e27df7cef7b05e0fc00fd4cf4`
 - `frontend/src/lib/solo.test.ts` — `b49bb3af779d7833c152bd68ac12c1d9a4525be7bb42ad269ffc1e9fe44090e0`
 - `frontend/src/lib/solo.ts` — `ac56484a6c4f5c6f0f89d3c9d36a21b8c3f17613133e89138dd6494b0cc5ebad`
 - `frontend/tsconfig.json` — `0742b5634a2421a2f93c84e7e74e8f4f093c52added7322ecf52dde8c02e9816`

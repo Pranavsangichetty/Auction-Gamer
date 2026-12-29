@@ -2,10 +2,10 @@
 
 // Original procedural characters for the 3D hall, built from simple primitives at real-world
 // scale (metres). They are generic people: no real players, officials or celebrities.
-// No animation is applied here.
+// Joints are exposed through refs so the hall can animate them procedurally.
 
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
@@ -66,8 +66,17 @@ function Head({ look }: { look: Look }) {
   );
 }
 
+/** Joints an animation can drive. All are optional so static figures need none. */
+export interface Rig {
+  body?: RefObject<THREE.Group | null>;
+  head?: RefObject<THREE.Group | null>;
+  leftArm?: RefObject<THREE.Group | null>;
+  rightArm?: RefObject<THREE.Group | null>;
+  rightFore?: RefObject<THREE.Group | null>;
+}
+
 /** Jacket, shirt front, tie and arms. The origin is the base of the torso. */
-function Torso({ look, armsForward }: { look: Look; armsForward: boolean }) {
+function Torso({ look, armsForward, rig, rightHand }: { look: Look; armsForward: boolean; rig?: Rig; rightHand?: ReactNode }) {
   return (
     <group>
       <mesh position={[0, 0.27, 0]} scale={[1, 1, 0.62]} castShadow>
@@ -84,12 +93,17 @@ function Torso({ look, armsForward }: { look: Look; armsForward: boolean }) {
         <meshStandardMaterial color={look.tie} roughness={0.5} />
       </mesh>
       {[-1, 1].map((s) => (
-        <group key={s} position={[s * 0.215, 0.5, 0]} rotation={armsForward ? [-1.05, 0, s * 0.08] : [0.05, 0, s * 0.06]}>
+        <group
+          key={s}
+          ref={s === 1 ? rig?.rightArm : rig?.leftArm}
+          position={[s * 0.215, 0.5, 0]}
+          rotation={armsForward ? [-1.05, 0, s * 0.08] : [0.05, 0, s * 0.06]}
+        >
           <mesh position={[0, -0.16, 0]} castShadow>
             <capsuleGeometry args={[0.05, 0.24, 4, 10]} />
             <meshStandardMaterial color={look.suit} roughness={0.75} />
           </mesh>
-          <group position={[0, -0.32, 0]} rotation={armsForward ? [-0.45, 0, 0] : [0, 0, 0]}>
+          <group ref={s === 1 ? rig?.rightFore : undefined} position={[0, -0.32, 0]} rotation={armsForward ? [-0.45, 0, 0] : [0, 0, 0]}>
             <mesh position={[0, -0.13, 0]} castShadow>
               <capsuleGeometry args={[0.045, 0.2, 4, 10]} />
               <meshStandardMaterial color={look.suit} roughness={0.75} />
@@ -98,6 +112,7 @@ function Torso({ look, armsForward }: { look: Look; armsForward: boolean }) {
               <sphereGeometry args={[0.05, 10, 8]} />
               <meshStandardMaterial color={look.skin} roughness={0.7} />
             </mesh>
+            {s === 1 && rightHand && <group position={[0, -0.3, 0]}>{rightHand}</group>}
           </group>
         </group>
       ))}
@@ -115,7 +130,7 @@ function Shoe({ x, z = 0.04 }: { x: number; z?: number }) {
 }
 
 /** A standing adult about 1.8 m tall. The origin is at floor level. */
-export function StandingPerson({ look }: { look: Look }) {
+export function StandingPerson({ look, rig, rightHand }: { look: Look; rig?: Rig; rightHand?: ReactNode }) {
   return (
     <group>
       {[-0.1, 0.1].map((x) => (
@@ -127,18 +142,18 @@ export function StandingPerson({ look }: { look: Look }) {
           <Shoe x={x} />
         </group>
       ))}
-      <group position={[0, 0.92, 0]}>
-        <Torso look={look} armsForward={false} />
-      </group>
-      <group position={[0, 1.63, 0]}>
-        <Head look={look} />
+      <group ref={rig?.body} position={[0, 0.92, 0]}>
+        <Torso look={look} armsForward={false} rig={rig} rightHand={rightHand} />
+        <group ref={rig?.head} position={[0, 0.71, 0]}>
+          <Head look={look} />
+        </group>
       </group>
     </group>
   );
 }
 
 /** A seated adult with hands resting forward on the table. The origin is on the floor under the seat. */
-export function SeatedPerson({ look }: { look: Look }) {
+export function SeatedPerson({ look, rig, rightHand }: { look: Look; rig?: Rig; rightHand?: ReactNode }) {
   return (
     <group>
       {[-0.1, 0.1].map((x) => (
@@ -154,12 +169,44 @@ export function SeatedPerson({ look }: { look: Look }) {
           <Shoe x={x} z={0.48} />
         </group>
       ))}
-      <group position={[0, 0.5, 0]} rotation={[-0.06, 0, 0]}>
-        <Torso look={look} armsForward />
+      <group ref={rig?.body} position={[0, 0.5, 0]} rotation={[-0.06, 0, 0]}>
+        <Torso look={look} armsForward rig={rig} rightHand={rightHand} />
+        <group ref={rig?.head} position={[0, 0.7, 0.02]}>
+          <Head look={look} />
+        </group>
       </group>
-      <group position={[0, 1.2, 0.02]}>
-        <Head look={look} />
-      </group>
+    </group>
+  );
+}
+
+/** A bidding paddle: a franchise-coloured disc on a short handle, held in the right hand. */
+export function Paddle({ colour }: { colour: string }) {
+  return (
+    <group rotation={[0, 0, Math.PI]}>
+      <mesh position={[0, 0.08, 0]}>
+        <cylinderGeometry args={[0.012, 0.012, 0.18, 6]} />
+        <meshStandardMaterial color="#d6d3d1" roughness={0.5} />
+      </mesh>
+      <mesh position={[0, 0.25, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.11, 0.11, 0.015, 20]} />
+        <meshStandardMaterial color={colour} roughness={0.5} />
+      </mesh>
+    </group>
+  );
+}
+
+/** An original wooden gavel held by its handle. */
+export function Gavel() {
+  return (
+    <group rotation={[Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0.1, 0]}>
+        <cylinderGeometry args={[0.012, 0.014, 0.24, 8]} />
+        <meshStandardMaterial color="#5b3a1e" roughness={0.45} />
+      </mesh>
+      <mesh position={[0, 0.22, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.035, 0.035, 0.14, 12]} />
+        <meshStandardMaterial color="#6b4423" roughness={0.4} />
+      </mesh>
     </group>
   );
 }

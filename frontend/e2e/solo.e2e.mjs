@@ -83,6 +83,8 @@ async function step(name, fn) {
         .$$eval("[data-feed-key]", (els) => els.map((e) => `${e.getAttribute("data-feed-key")} :: ${e.textContent}`))
         .catch(() => []);
       console.log(`--- feed entries (${keys.length}) ---\n${keys.join("\n").slice(0, 4000)}`);
+      const cueLog = await currentPage.locator("[data-hall-cues]").getAttribute("data-hall-cues").catch(() => "(no hall)");
+      console.log(`--- hall cues ---\n${cueLog}`);
     }
     throw err;
   }
@@ -197,74 +199,6 @@ async function main() {
       await page.getByRole("button", { name: "Present next player" }).waitFor();
     });
 
-    await step("11a. withdraw a presented player (host)", async () => {
-      await page.getByRole("button", { name: "Present next player" }).click();
-      await page.getByRole("button", { name: "Withdraw this player" }).click();
-      await page.getByText(/was withdrawn/).first().waitFor();
-      await page.getByRole("button", { name: "Present next player" }).waitFor();
-    });
-
-    await step("7. receive live AI bids", async () => {
-      await page.getByRole("button", { name: "Present next player" }).click();
-      await page.getByRole("button", { name: "Open bidding" }).click();
-      await page.getByText("AI bid").first().waitFor({ timeout: 60_000 });
-    });
-
-    await step("8. place a human bid", async () => {
-      // AI franchises raise between our read and our click, so a stale-state rejection is
-      // possible and is a correct server answer. Retry until one bid is accepted.
-      await waitFor("an accepted human bid", async () => {
-        const bid = page.getByRole("button", { name: /^Bid ₹/ });
-        if (!(await bid.isEnabled())) return false;
-        await bid.click();
-        await page.getByText(/Bid of .* (accepted|rejected)/).first().waitFor();
-        return (await page.getByText(/Bid of .* accepted/).count()) > 0;
-      }, 60_000);
-      await page.getByText("Your bid").first().waitFor();
-    });
-
-    await step("9. bid history survives a page refresh", async () => {
-      const before = await feedKeys(page);
-      await page.reload();
-      await statusBadge(page, "In sync").waitFor();
-      await page.getByText("Your bid").first().waitFor();
-      const after = await feedKeys(page);
-      const missing = before.filter((k) => k.startsWith("bid:") && !after.includes(k));
-      if (missing.length) throw new Error(`history lost ${missing.length} bids`);
-      if (new Set(after).size !== after.length) throw new Error("duplicate feed entries");
-    });
-
-    await step("10. disconnect and reconnect", async () => {
-      stop(api);
-      await statusBadge(page, "Reconnecting").waitFor({ timeout: 30_000 });
-      await page.getByText(/Connection lost/).waitFor();
-      api = startApi();
-      await waitFor("the API to restart", apiUp, 180_000);
-      await statusBadge(page, "Live").waitFor({ timeout: 60_000 });
-      await statusBadge(page, "In sync").waitFor();
-    });
-
-    await step("lot closes on the server clock", async () => {
-      await page.getByRole("button", { name: "Present next player" }).waitFor({ timeout: LONG });
-      const text = await page.getByRole("list", { name: "Bid history" }).innerText();
-      if (!/sold to|went unsold/.test(text)) throw new Error("no sale or unsold notice in history");
-    });
-
-    await step("privacy: no AI internals in auction state", async () => {
-      const leaked = await page.evaluate(async () => {
-        const r = await fetch("/api/v1/auth/refresh", { method: "POST", headers: { "X-AG-CSRF": "1" } });
-        const { access_token } = await r.json();
-        const id = location.pathname.split("/").pop();
-        const h = { Authorization: `Bearer ${access_token}` };
-        const bodies = await Promise.all(
-          ["state", "bids", "events"].map((p) => fetch(`/api/v1/auctions/${id}/${p}`, { headers: h }).then((x) => x.text())),
-        );
-        return bodies.some((b) => /max_justified|valuation|reason_codes/.test(b));
-      });
-      if (leaked) throw new Error("confidential CFAI fields found");
-    });
-
-    // Phase 7A: the optional 3D hall ------------------------------------------------------
     await step("3D-1. no 3D code loads until the hall is opened", async () => {
       const early = scripts.filter((u) => THREE_CHUNK.test(u));
       if (early.length) throw new Error(`3D chunks loaded early: ${early.join(", ")}`);
@@ -346,6 +280,218 @@ async function main() {
       await page.getByRole("button", { name: "Present next player" }).waitFor();
     });
 
+    // Phase 7C: animations driven by real server events -------------------------------------
+    const hall = page.getByRole("region", { name: "3D auction hall" });
+    const cues = async () => JSON.parse((await hall.getAttribute("data-hall-cues")) || "[]");
+    const feedText = (key) => page.locator(`[data-feed-key="${key}"]`).innerText();
+
+    await step("7C-1. history plays no animation when the hall opens", async () => {
+      await page.getByRole("button", { name: "Open 3D hall" }).click();
+      await page.locator("[data-hall-state=ready] canvas").waitFor({ timeout: 60_000 });
+      if ((await cues()).length) throw new Error(`stale cues on open: ${JSON.stringify(await cues())}`);
+      if ((await hall.getAttribute("data-hall-effects")) !== "on") throw new Error("effects should default on for desktop");
+    });
+
+    await step("7C-2. presenting a new player plays the presentation once", async () => {
+      await page.getByRole("button", { name: "Franchise floor" }).click();
+      await page.getByRole("button", { name: "Present next player" }).click();
+      await waitFor("the present cue", async () => (await cues()).some((c) => c.type === "present"), 15_000);
+      await page.getByRole("button", { name: "Open bidding" }).click();
+      const presents = (await cues()).filter((c) => c.type === "present");
+      if (presents.length !== 1) throw new Error(`expected one present cue, got ${presents.length}`);
+    });
+
+    await step("7C-3. an accepted AI bid raises that franchise's paddle", async () => {
+      await waitFor("an AI bid cue", async () => (await cues()).some((c) => c.type === "bid" && !c.human), 60_000);
+      await shot(page, "anim-ai-paddle");
+      const cue = (await cues()).find((c) => c.type === "bid" && !c.human);
+      const text = await feedText(cue.key);
+      if (!text.includes(cue.franchise)) throw new Error(`cue franchise ${cue.franchise} does not match feed entry "${text}"`);
+      console.log(`     AI paddle: ${cue.franchise} for ${cue.key}`);
+    });
+
+    await step("7C-4. a rejected bid plays no paddle animation", async () => {
+      const humanBefore = (await cues()).filter((c) => c.human).length;
+      const status = await page.evaluate(async () => {
+        const r = await fetch("/api/v1/auth/refresh", { method: "POST", headers: { "X-AG-CSRF": "1" } });
+        const { access_token } = await r.json();
+        const h = { Authorization: `Bearer ${access_token}`, "Content-Type": "application/json" };
+        const id = location.pathname.split("/").pop();
+        const s = await (await fetch(`/api/v1/auctions/${id}/state`, { headers: h })).json();
+        const lot = s.current_lot;
+        // Deliberately stale: version 0 never matches, so the server must reject it.
+        const res = await fetch(`/api/v1/auctions/${id}/lots/${lot.lot_id}/bids`, {
+          method: "POST",
+          headers: h,
+          body: JSON.stringify({ amount_paise: lot.next_bid_paise, expected_lot_version: 0, idempotency_key: crypto.randomUUID().replace(/-/g, "") }),
+        });
+        return res.status;
+      });
+      if (status < 400) throw new Error(`stale bid was not rejected (${status})`);
+      await sleep(2000); // give any wrongly broadcast event time to arrive
+      const humanAfter = (await cues()).filter((c) => c.human).length;
+      if (humanAfter !== humanBefore) throw new Error("a rejected bid produced a paddle animation");
+      console.log(`     stale bid rejected with HTTP ${status}; human paddle cues unchanged at ${humanAfter}`);
+    });
+
+    await step("7C-5. an accepted human bid raises your franchise's paddle", async () => {
+      // AI franchises often bid first, so the server correctly rejects some attempts as stale.
+      // Success is judged only by a server-confirmed human bid arriving in the feed.
+      const mine = () => page.locator("[data-feed-key]", { hasText: "Your bid" }).count();
+      await waitFor("a server-confirmed human bid", async () => {
+        if (await mine()) return true;
+        const bid = page.getByRole("button", { name: /^Bid ₹/ });
+        if (await bid.isEnabled()) await bid.click();
+        await sleep(400);
+        return (await mine()) > 0;
+      }, 60_000);
+      await waitFor("the human paddle cue", async () => (await cues()).some((c) => c.type === "bid" && c.human), 10_000);
+      await shot(page, "anim-human-paddle");
+      const human = (await cues()).filter((c) => c.type === "bid" && c.human);
+      if (human.some((c) => c.franchise !== "KKR")) throw new Error(`human paddle on the wrong franchise: ${JSON.stringify(human)}`);
+      const rejected = (await page.getByText(/Bid of .* rejected/).count()) > 0;
+      console.log(`     human paddle cues ${human.length} for KKR${rejected ? " (a stale attempt was correctly rejected first)" : ""}`);
+    });
+    await step("7C-6. the sold or unsold sequence follows the server result", async () => {
+      await waitFor("the lot result", async () => ["SOLD", "UNSOLD"].includes(await hall.getAttribute("data-hall-status")), LONG);
+      const status = await hall.getAttribute("data-hall-status");
+      await waitFor("the result cue", async () => (await cues()).some((c) => c.type === status.toLowerCase()), 10_000);
+      await sleep(900); // the banner pops in after the gavel strike lands
+      await shot(page, "anim-result-floor");
+      await page.getByRole("button", { name: "Stage", exact: true }).click();
+      await sleep(2500);
+      await shot(page, "anim-result-stage");
+      const result = (await cues()).filter((c) => c.type === "sold" || c.type === "unsold");
+      if (result.length !== 1) throw new Error(`expected one result cue, got ${JSON.stringify(result)}`);
+      const pose = await hall.getAttribute("data-hall-pose");
+      if (pose !== status.toLowerCase()) throw new Error(`auctioneer pose ${pose} for status ${status}`);
+      if (status === "SOLD") {
+        const leader = await hall.getAttribute("data-hall-leader");
+        if (result[0].franchise !== leader) throw new Error(`sold cue for ${result[0].franchise} but winner is ${leader}`);
+        const text = await feedText(result[0].key);
+        if (!text.includes(`sold to ${leader}`)) throw new Error(`feed does not confirm the sale: "${text}"`);
+      }
+      console.log(`     result ${status}${result[0].franchise ? ` to ${result[0].franchise}` : ""}`);
+    });
+
+    await step("7C-7. no event animates twice", async () => {
+      const all = await cues();
+      const keys = all.map((c) => c.key);
+      if (new Set(keys).size !== keys.length) throw new Error(`duplicate cue keys: ${keys.join(", ")}`);
+      const bidKeys = new Set(all.filter((c) => c.type === "bid").map((c) => c.key));
+      const feed = await feedKeys(page);
+      for (const k of bidKeys) if (!feed.includes(k)) throw new Error(`cue ${k} has no accepted bid in the feed`);
+      console.log(`     ${all.length} cues, all unique: ${all.map((c) => c.type).join(", ")}`);
+    });
+
+    await step("7C-8. a reconnect resynchronises without replaying animations", async () => {
+      const before = (await cues()).length;
+      const statusBefore = await hall.getAttribute("data-hall-status");
+      stop(api);
+      await statusBadge(page, "Reconnecting").waitFor({ timeout: 30_000 });
+      api = startApi();
+      await waitFor("the API to restart", apiUp, 180_000);
+      await statusBadge(page, "Live").waitFor({ timeout: 60_000 });
+      await statusBadge(page, "In sync").waitFor();
+      await sleep(1500);
+      const after = await cues();
+      if (after.length !== before) throw new Error(`reconnect replayed animations: ${JSON.stringify(after.slice(before))}`);
+      const status = await hall.getAttribute("data-hall-status");
+      const pose = await hall.getAttribute("data-hall-pose");
+      const expected = status === "SOLD" ? "sold" : status === "UNSOLD" ? "unsold" : status === "BIDDING_OPEN" ? "calling" : "idle";
+      if (pose !== expected) throw new Error(`pose ${pose} after reconnect for status ${status}`);
+      console.log(`     status ${statusBefore} -> ${status}, pose ${pose}, cues unchanged at ${after.length}`);
+    });
+
+    await step("7C-9. reduced motion and mobile turn effects off", async () => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await waitFor("reduced motion", async () => (await hall.getAttribute("data-hall-motion")) === "reduced", 5_000);
+      if ((await hall.getAttribute("data-hall-effects")) !== "off") throw new Error("effects stay on with reduced motion");
+      if (!(await page.getByRole("button", { name: "Effects off" }).isDisabled())) throw new Error("effects toggle should be locked");
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.getByRole("button", { name: "Back to 2D only" }).click();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.getByRole("button", { name: "Open 3D hall" }).click();
+      await page.locator("[data-hall-state=ready] canvas").waitFor({ timeout: 60_000 });
+      if ((await hall.getAttribute("data-hall-effects")) !== "off") throw new Error("effects should default off on mobile");
+      await page.getByRole("button", { name: "Effects off" }).click();
+      if ((await hall.getAttribute("data-hall-effects")) !== "on") throw new Error("mobile effects toggle did not turn on");
+      await sleep(1500);
+      await shot(page, "anim-mobile");
+      if ((await renderedColours(page)).colours < 40) throw new Error("mobile canvas blank");
+      await page.getByRole("button", { name: "Back to 2D only" }).click();
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.getByRole("button", { name: "Present next player" }).waitFor();
+    });
+
+    await step("11a. withdraw a presented player (host)", async () => {
+      await page.getByRole("button", { name: "Present next player" }).click();
+      await page.getByRole("button", { name: "Withdraw this player" }).click();
+      await page.getByText(/was withdrawn/).first().waitFor();
+      await page.getByRole("button", { name: "Present next player" }).waitFor();
+    });
+
+    await step("7. receive live AI bids", async () => {
+      await page.getByRole("button", { name: "Present next player" }).click();
+      await page.getByRole("button", { name: "Open bidding" }).click();
+      await page.getByText("AI bid").first().waitFor({ timeout: 60_000 });
+    });
+
+    await step("8. place a human bid", async () => {
+      // AI franchises raise between our read and our click, so a stale-state rejection is
+      // possible and is a correct server answer. Retry until one bid is accepted.
+      await waitFor("an accepted human bid", async () => {
+        const bid = page.getByRole("button", { name: /^Bid ₹/ });
+        if (!(await bid.isEnabled())) return false;
+        await bid.click();
+        await page.getByText(/Bid of .* (accepted|rejected)/).first().waitFor();
+        return (await page.getByText(/Bid of .* accepted/).count()) > 0;
+      }, 60_000);
+      await page.getByText("Your bid").first().waitFor();
+    });
+
+    await step("9. bid history survives a page refresh", async () => {
+      const before = await feedKeys(page);
+      await page.reload();
+      await statusBadge(page, "In sync").waitFor();
+      await page.getByText("Your bid").first().waitFor();
+      const after = await feedKeys(page);
+      const missing = before.filter((k) => k.startsWith("bid:") && !after.includes(k));
+      if (missing.length) throw new Error(`history lost ${missing.length} bids`);
+      if (new Set(after).size !== after.length) throw new Error("duplicate feed entries");
+    });
+
+    await step("10. disconnect and reconnect", async () => {
+      stop(api);
+      await statusBadge(page, "Reconnecting").waitFor({ timeout: 30_000 });
+      await page.getByText(/Connection lost/).waitFor();
+      api = startApi();
+      await waitFor("the API to restart", apiUp, 180_000);
+      await statusBadge(page, "Live").waitFor({ timeout: 60_000 });
+      await statusBadge(page, "In sync").waitFor();
+    });
+
+    await step("lot closes on the server clock", async () => {
+      await page.getByRole("button", { name: "Present next player" }).waitFor({ timeout: LONG });
+      const text = await page.getByRole("list", { name: "Bid history" }).innerText();
+      if (!/sold to|went unsold/.test(text)) throw new Error("no sale or unsold notice in history");
+    });
+
+    await step("privacy: no AI internals in auction state", async () => {
+      const leaked = await page.evaluate(async () => {
+        const r = await fetch("/api/v1/auth/refresh", { method: "POST", headers: { "X-AG-CSRF": "1" } });
+        const { access_token } = await r.json();
+        const id = location.pathname.split("/").pop();
+        const h = { Authorization: `Bearer ${access_token}` };
+        const bodies = await Promise.all(
+          ["state", "bids", "events"].map((p) => fetch(`/api/v1/auctions/${id}/${p}`, { headers: h }).then((x) => x.text())),
+        );
+        return bodies.some((b) => /max_justified|valuation|reason_codes/.test(b));
+      });
+      if (leaked) throw new Error("confidential CFAI fields found");
+    });
+
+    // Phase 7A: the optional 3D hall ------------------------------------------------------
     await step("3D-5. without WebGL the 2D room is shown instead", async () => {
       // A separate sign-in: sharing the refresh cookie would trip refresh-token rotation.
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
