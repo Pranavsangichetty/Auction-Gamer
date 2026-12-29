@@ -4,12 +4,15 @@
 // sends anything to the server; the 2D controls below it stay authoritative.
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useState } from "react";
+import { Component, useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import { Alert, Button } from "@/components/ui";
 import { CAMERA_PRESETS, webglAvailable } from "@/lib/hall";
 import type { CameraPreset, HallView } from "@/lib/hall";
+import type { AssetStatus } from "@/lib/hallAssets";
+
+import type { HallInventory } from "./HallScene";
 
 function SceneLoading() {
   return (
@@ -50,6 +53,9 @@ function usePrefersReducedMotion() {
 export function Hall3D({ view, onClose }: { view: HallView; onClose: (reason?: string) => void }) {
   const [supported] = useState(() => webglAvailable(() => document.createElement("canvas")));
   const [ready, setReady] = useState(false);
+  const [inventory, setInventory] = useState<HallInventory | null>(null);
+  const [assets, setAssets] = useState<Record<string, AssetStatus>>({});
+  const onAssetStatus = useCallback((id: string, s: AssetStatus) => setAssets((a) => (a[id] === s ? a : { ...a, [id]: s })), []);
   const [preset, setPreset] = useState<CameraPreset>("overview");
   const reducedMotion = usePrefersReducedMotion();
 
@@ -65,6 +71,12 @@ export function Hall3D({ view, onClose }: { view: HallView; onClose: (reason?: s
       data-hall-status={view.status}
       data-hall-player={view.playerName ?? ""}
       data-hall-leader={view.leadingFranchise ?? ""}
+      data-hall-role={view.role ?? ""}
+      data-hall-country={view.country ?? ""}
+      data-hall-base={view.basePricePaise ?? ""}
+      data-hall-bid={view.currentBidPaise ?? ""}
+      data-hall-inventory={inventory ? JSON.stringify(inventory) : ""}
+      data-hall-assets={JSON.stringify(assets)}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
         <div role="group" aria-label="Camera view" className="flex flex-wrap gap-2">
@@ -89,7 +101,11 @@ export function Hall3D({ view, onClose }: { view: HallView; onClose: (reason?: s
             view={view}
             preset={preset}
             reducedMotion={reducedMotion}
-            onReady={() => setReady(true)}
+            onReady={(inv) => {
+              setInventory(inv);
+              setReady(true);
+            }}
+            onAssetStatus={onAssetStatus}
             onContextLost={() => onClose("The 3D hall lost its graphics context, so the 2D auction room is shown instead.")}
           />
         </SceneBoundary>

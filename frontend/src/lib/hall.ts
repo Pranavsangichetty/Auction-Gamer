@@ -6,6 +6,10 @@ import type { Snapshot } from "./api/auction-types";
 export interface HallView {
   status: string;
   playerName: string | null;
+  role: string | null;
+  country: string | null;
+  isOverseas: boolean | null;
+  basePricePaise: number | null;
   currentBidPaise: number | null;
   leadingFranchise: string | null;
   franchises: { code: string; isYou: boolean; leading: boolean }[];
@@ -19,6 +23,10 @@ export function hallView(snap: Snapshot): HallView {
   return {
     status: snap.auction.status,
     playerName: shown ? lot!.player_name : null,
+    role: shown ? (lot!.role ?? null) : null,
+    country: shown ? (lot!.country ?? null) : null,
+    isOverseas: shown ? lot!.is_overseas : null,
+    basePricePaise: shown ? lot!.reserve_price_paise : null,
     currentBidPaise: shown ? lot!.current_bid_paise : null,
     leadingFranchise: leader,
     franchises: snap.participants.map((p) => ({ code: p.franchise_code, isYou: p.is_you, leading: p.franchise_code === leader })),

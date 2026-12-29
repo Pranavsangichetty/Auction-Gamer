@@ -11,6 +11,7 @@
  * to make a step pass. Usage: npm run test:e2e   (set E2E_HEADED=1 to watch)
  */
 import { spawn, spawnSync } from "node:child_process";
+import { mkdirSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -109,6 +110,13 @@ async function renderedColours(page) {
 }
 
 const THREE_CHUNK = /three|react-three|HallScene/i;
+const ARTIFACTS = path.join(HERE, "artifacts");
+
+/** Saves a screenshot of the 3D hall for manual visual inspection (not committed). */
+async function shot(page, name) {
+  mkdirSync(ARTIFACTS, { recursive: true });
+  await page.getByRole("region", { name: "3D auction hall" }).screenshot({ path: path.join(ARTIFACTS, `${name}.png`) });
+}
 
 async function main() {
   let api = startApi();
@@ -274,6 +282,22 @@ async function main() {
       const lotName = await page.locator("h2.text-5xl").first().innerText();
       if (!player || player.toUpperCase() !== lotName.toUpperCase()) throw new Error(`scene player "${player}" vs lot "${lotName}"`);
       if ((await hall.getAttribute("data-hall-status")) !== "PLAYER_PRESENTED") throw new Error("scene status not passed");
+      const lotText = await page.locator("h2.text-5xl").first().locator("xpath=..").innerText();
+      const role = await hall.getAttribute("data-hall-role");
+      const country = await hall.getAttribute("data-hall-country");
+      const base = await hall.getAttribute("data-hall-base");
+      if (!role || !/^[A-Z_]+$/.test(role)) throw new Error(`scene role missing: ${role}`);
+      if (country && !lotText.toUpperCase().includes(country.toUpperCase())) throw new Error(`scene country ${country} not on the lot card`);
+      if (!base || Number(base) <= 0) throw new Error(`scene base price missing: ${base}`);
+      const inv = JSON.parse((await hall.getAttribute("data-hall-inventory")) || "{}");
+      console.log(`     inventory ${JSON.stringify(inv)}`);
+      if (inv.auctioneer !== 1) throw new Error("auctioneer not in the scene");
+      if (inv.seatingAreas !== 10) throw new Error(`expected 10 seating areas, got ${inv.seatingAreas}`);
+      if (inv.representatives !== 20) throw new Error(`expected 20 representatives, got ${inv.representatives}`);
+      if (!(inv.maxSeatOffset < 1.5)) throw new Error(`a representative is ${inv.maxSeatOffset} m from its table`);
+      const assets = JSON.parse((await hall.getAttribute("data-hall-assets")) || "{}");
+      if (assets.auctioneer !== "procedural" || assets.representative !== "procedural") throw new Error(`asset status ${JSON.stringify(assets)}`);
+      await shot(page, "desktop-overview");
       const r = await renderedColours(page);
       console.log(`     desktop canvas ${r.width}x${r.height}, ${r.colours} colour buckets`);
       if (r.colours < 40) throw new Error(`canvas looks blank (${r.colours} colours)`);
@@ -284,11 +308,19 @@ async function main() {
     await step("3D-3. camera presets and a narrow phone viewport", async () => {
       await page.getByRole("button", { name: "Stage", exact: true }).click();
       await waitFor("the Stage preset", async () => (await page.getByRole("button", { name: "Stage", exact: true }).getAttribute("aria-pressed")) === "true", 5_000);
+      await sleep(2500); // let the eased camera move settle before the screenshot
+      await shot(page, "desktop-stage");
+      await page.getByRole("button", { name: "Franchise floor" }).click();
+      await sleep(2500);
+      await shot(page, "desktop-floor");
+      await page.getByRole("button", { name: "Hall overview" }).click();
       await page.setViewportSize({ width: 390, height: 844 });
       await waitFor("the canvas to resize", async () => (await page.locator("[data-hall-state=ready] canvas").boundingBox())?.width <= 390, 10_000);
       const r = await renderedColours(page);
       console.log(`     narrow canvas ${r.width}x${r.height}, ${r.colours} colour buckets`);
       if (r.colours < 40) throw new Error(`narrow canvas looks blank (${r.colours} colours)`);
+      await sleep(2500);
+      await shot(page, "mobile-overview");
       await page.setViewportSize({ width: 1280, height: 900 });
     });
 
@@ -298,6 +330,20 @@ async function main() {
       await page.getByRole("button", { name: "Withdraw this player" }).click();
       await page.getByRole("button", { name: "Present next player" }).waitFor();
       await page.getByRole("button", { name: "Open 3D hall" }).waitFor();
+    });
+
+    await step("3D-4b. a model that fails to load falls back to procedural geometry", async () => {
+      await page.evaluate(() => (window.__AG_HALL_ASSETS = { auctioneer: "/models/characters/missing-e2e.glb" }));
+      await page.getByRole("button", { name: "Open 3D hall" }).click();
+      const hall = page.getByRole("region", { name: "3D auction hall" });
+      await page.locator("[data-hall-state=ready] canvas").waitFor({ timeout: 60_000 });
+      await waitFor("the auctioneer fallback", async () => JSON.parse((await hall.getAttribute("data-hall-assets")) || "{}").auctioneer === "fallback", 20_000);
+      const inv = JSON.parse((await hall.getAttribute("data-hall-inventory")) || "{}");
+      if (inv.auctioneer !== 1) throw new Error("fallback auctioneer missing");
+      if ((await renderedColours(page)).colours < 40) throw new Error("canvas blank after asset failure");
+      await page.getByRole("button", { name: "Back to 2D only" }).click();
+      await page.evaluate(() => delete window.__AG_HALL_ASSETS);
+      await page.getByRole("button", { name: "Present next player" }).waitFor();
     });
 
     await step("3D-5. without WebGL the 2D room is shown instead", async () => {
