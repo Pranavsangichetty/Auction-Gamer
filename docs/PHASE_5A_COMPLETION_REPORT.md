@@ -165,4 +165,9 @@ Phase 5B, after your approval:
 
 ## 9. Git
 
-Filled in after the push.
+- **Phase 5A commit:** `5dd762b27fa6e6f567e0f947cfcdfaf054dbe755` (`feat: add deterministic AI auction simulation laboratory`), 10 files, on top of `a9395ad`.
+- **Before committing:** every staged file was in scope. The only Alembic change is the newly added `0007` file; no applied migration was modified. A secret scan of the staged diff found nothing, and no `.env`, PDF, HTML or dump file was staged. Changed files were normalised to LF, and the no-Oxford-comma check found nothing.
+- **Manifest:** regenerated. Existing entries change only for files modified in this phase.
+- **Push:** `git merge-base --is-ancestor origin/main HEAD` confirmed a fast-forward. A plain `git push origin main` (no force) reported `a9395ad..5dd762b  main -> main`.
+- **Hashes:** local `main`, `origin/main` and `git ls-remote origin refs/heads/main` all returned `5dd762b27fa6e6f567e0f947cfcdfaf054dbe755`.
+- **Follow-up commit:** this section was filled in by `docs: record Phase 5A commit and push verification`, which changes only this report and the manifest.
