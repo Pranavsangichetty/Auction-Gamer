@@ -153,4 +153,8 @@ A Solo auction also passes the new `room_mode_seats` readiness check. The Solo f
 
 ## 11. Git
 
-Filled in after the push.
+- Feature commit: `80df06c95ab4019e202e864e44e87cbd78dfd609` (fast-forward `c531629..80df06c`, no force)
+- After the push, local `main`, `origin/main` and GitHub `refs/heads/main` all pointed to `80df06c`.
+- Files changed: `backend/app/auctions/service.py`, `backend/app/auctions/router.py`, the new `backend/tests/test_rooms.py`, this report and `FILE_MANIFEST.md`.
+- No migration, frontend, Supabase or secret changes.
+- This section was recorded in a follow-up docs commit.
