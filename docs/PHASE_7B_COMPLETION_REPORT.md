@@ -180,4 +180,7 @@ No backend code changed in this phase.
 
 ## 11. Git
 
-Filled in after the push.
+- Feature commit: `89d84a1b9228059428c6678aebaa1ef03af097d7` (fast-forward `c26b16a..89d84a1`, no force)
+- After the push, local `main`, `origin/main` and GitHub `refs/heads/main` all pointed to `89d84a1`.
+- The diff contains no binary files, no backend or migration changes and no Supabase files. Screenshots stay local in the gitignored `frontend/e2e/artifacts/`.
+- This section was recorded in a follow-up docs commit.
