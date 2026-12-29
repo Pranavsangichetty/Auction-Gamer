@@ -56,6 +56,15 @@ from app.users.models import User
 
 SEATS = 10
 
+# Human seat limits per declared room mode. Every mode has exactly ten franchise seats; the
+# rest are AI. Auctions created without a mode (Phase 3 clients) keep their old behaviour and
+# get a mode derived from their seats at lock.
+ROOM_LIMITS: dict[str, tuple[int, int]] = {
+    "SOLO": (1, 1),
+    "HYBRID": (2, SEATS - 1),
+    "MULTIPLAYER": (SEATS, SEATS),
+}
+
 
 # Helpers ----------------------------------------------------------------------------------
 
@@ -222,11 +231,17 @@ def create_auction(
     season_year: int | None = None,
     ruleset_code: str | None = None,
     ruleset_version: int | None = None,
+    room_mode: str | None = None,
 ) -> Auction:
     """Create an auction bound to exactly one season, ruleset version and historical event.
 
-    A request without a season keeps its Phase 3 meaning: IPL 2026.
+    A request without a season keeps its Phase 3 meaning: IPL 2026. A room_mode of HYBRID or
+    MULTIPLAYER declares the room's seat rules up front; the host must take a seat.
     """
+    if room_mode is not None and room_mode not in ROOM_LIMITS:
+        raise AppError("UNKNOWN_ROOM_MODE", f"Unknown room mode {room_mode}", 422)
+    if room_mode is not None and not host_franchise_code:
+        raise AppError("HOST_SEAT_REQUIRED", "The host must choose a franchise for this room", 422)
     year = DEFAULT_SEASON if season_year is None else season_year
     if db.get(Season, year) is None:
         raise AppError("SEASON_NOT_FOUND", f"IPL {year} is not in the season registry", 404)
@@ -255,6 +270,14 @@ def create_auction(
             f"IPL {year} cannot run an auction yet: " + "; ".join(b.detail for b in gaps),
             409,
         )
+    if room_mode is not None and rules.missing_essential(ruleset):
+        # A declared room must be playable as created, as Solo already requires.
+        raise AppError(
+            "RULES_INCOMPLETE",
+            "Select a simulation assumption preset or supply rule_overrides for: "
+            + ", ".join(rules.missing_essential(ruleset)),
+            422,
+        )
     row = ensure_ruleset_row(db, ruleset)
     auction = Auction(
         name=name,
@@ -270,6 +293,7 @@ def create_auction(
         event_sequence=0,
         version=0,
         current_round=1,
+        mode=room_mode,
     )
     db.add(auction)
     db.flush()
@@ -282,6 +306,7 @@ def create_auction(
             "rule_mode": rule_mode,
             "season_year": year,
             "ruleset": {"code": ruleset.code, "version": ruleset.version},
+            "room_mode": room_mode,
         },
         now,
     )
@@ -343,6 +368,17 @@ def _seat(
         raise AppError("FRANCHISE_TAKEN", f"{franchise.code} already has a participant", 409)
     if user is not None and any(p.user_id == user.id for p in taken):
         raise AppError("ALREADY_SEATED", "You already hold a seat in this auction", 409)
+    if user is None and auction.mode == "MULTIPLAYER":
+        raise AppError("AI_NOT_ALLOWED", "A Multiplayer room has ten human franchises only", 409)
+    if user is not None and auction.mode in ROOM_LIMITS:
+        humans = sum(p.participant_type == "HUMAN" for p in taken)
+        high = ROOM_LIMITS[auction.mode][1]
+        if humans >= high:
+            raise AppError(
+                "HUMAN_SEATS_FULL",
+                f"A {auction.mode.title()} room allows at most {high} humans",
+                409,
+            )
     if not _in_season(db, franchise.id, auction.season_year):
         raise AppError(
             "FRANCHISE_NOT_IN_SEASON",
@@ -409,6 +445,8 @@ def fill_with_ai(
     require_host(auction, actor)
     if auction.status not in lifecycle.PRE_LOCK:
         raise AppError("AUCTION_LOCKED", "Seats are locked", 409)
+    if auction.mode == "MULTIPLAYER":
+        raise AppError("AI_NOT_ALLOWED", "A Multiplayer room has ten human franchises only", 409)
     taken = set(
         db.scalars(
             select(AuctionParticipant.franchise_id).where(
@@ -416,6 +454,17 @@ def fill_with_ai(
             )
         )
     )
+    if auction.mode == "HYBRID":
+        humans = db.scalar(
+            select(func.count()).where(
+                AuctionParticipant.auction_id == auction.id,
+                AuctionParticipant.participant_type == "HUMAN",
+            )
+        )
+        low = ROOM_LIMITS["HYBRID"][0]
+        if humans < low:
+            # Filling now would close the room before the minimum number of humans joined.
+            raise AppError("NOT_ENOUGH_HUMANS", f"A Hybrid room needs at least {low} humans", 409)
     added = []
     # Only franchises that took part in this auction's season can be seated.
     for franchise in db.scalars(
@@ -525,6 +574,19 @@ def readiness(db: Session, auction: Auction) -> list[ReadinessCheck]:
             ),
         ),
     ]
+    if auction.mode in ROOM_LIMITS:
+        low, high = ROOM_LIMITS[auction.mode]
+        ai = len(parts) - humans
+        ok = low <= humans <= high and (auction.mode != "MULTIPLAYER" or ai == 0)
+        checks.append(
+            ReadinessCheck(
+                "room_mode_seats",
+                ok,
+                f"{auction.mode}: {humans} humans (needs {low}"
+                + (f" to {high}" if high != low else "")
+                + f") and {ai} AI",
+            )
+        )
     return checks
 
 
@@ -533,6 +595,10 @@ def lock(db: Session, auction_id: uuid.UUID, actor: User, now: datetime) -> Auct
     auction = lock_auction(db, auction_id)
     require_host(auction, actor)
     lifecycle.require_transition(auction.status, "READY")
+    if auction.mode == "HYBRID":
+        # Vacant Hybrid seats are filled with AI only now, when the host locks the room.
+        # This runs in the lock transaction, so a failed lock leaves no AI seats behind.
+        fill_with_ai(db, auction_id, actor, now)
     failed = [c for c in readiness(db, auction) if not c.ok]
     if failed:
         raise AppError("NOT_READY", "; ".join(f"{c.name}: {c.detail}" for c in failed), 409)
@@ -617,7 +683,8 @@ def lock(db: Session, auction_id: uuid.UUID, actor: User, now: datetime) -> Auct
             )
         )
     humans = sum(p.participant_type == "HUMAN" for p in parts)
-    auction.mode = "SOLO" if humans == 1 else ("MULTIPLAYER" if humans == SEATS else "HYBRID")
+    if auction.mode is None:  # Phase 3 auctions: derive the mode from the seats
+        auction.mode = "SOLO" if humans == 1 else ("MULTIPLAYER" if humans == SEATS else "HYBRID")
     auction.locked_at = now
     transition(auction, "READY")
     emit(db, auction, "auction.locked", {"mode": auction.mode, "lots": len(records)}, now)

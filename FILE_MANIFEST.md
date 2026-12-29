@@ -1,6 +1,6 @@
 # Project File Manifest
 
-SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 7C (2026-12-29). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
+SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 8A (2026-12-29). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
 - `.env.example` — `20257c528d73bce8f2d46c93415d99a1b1c82906dd36f7cecc8eb8111d38e8a6`
 - `.gitattributes` — `ff179429193c279ace0a4362ff43478a8412390160a4a29843c1a31a191a5c42`
 - `.gitignore` — `d787b5a36b88a41c5e13a40a98e595662b12e6c2630899a349c69034056c8762`
@@ -31,9 +31,9 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/auctions/lifecycle.py` — `decfbf1116845165b86bbc099849d051fc942c3bb649ce9aadcf1502c083903a`
 - `backend/app/auctions/models.py` — `634f8180a6dcb68f464e446dc3ad6d27964c5b1828070ea4c9c8f6bbd1215108`
 - `backend/app/auctions/realtime.py` — `00b71da1d6ede932abdd11770177cd13e3ac7858e22fbbfa18383cd979806aea`
-- `backend/app/auctions/router.py` — `6c5643e034ac3231c43ac4e7b0e45df5f337a2f6bd2e34bd2f08798cb120b9b2`
+- `backend/app/auctions/router.py` — `4cd4ea5fe86ba9bcb73ffabe266943c3d47d3b2e86b041ba07397bc2ed8ed82e`
 - `backend/app/auctions/rules.py` — `a1e17efcd2b0c2aa06ae117eebed3408bc9e360d3a0fb0000e9277b69f2dd833`
-- `backend/app/auctions/service.py` — `b2dc3f3dc3066505b650b73f991b75c9c50cbcbd2200b594fa02b329295a46ca`
+- `backend/app/auctions/service.py` — `c6458e5a4cb561284d1a10e1ba755270e71ae401cd6b287ab23fb6f3f26e5a7b`
 - `backend/app/auctions/snapshot.py` — `35bc0645676e2532b28170251e511d330a6d9261d7b186dd5c3b8f3b7914fbe5`
 - `backend/app/auctions/solo.py` — `129933ade28d371c834dc3e95b6ba7e3569950f01e2e9de5c53f81f6b05104fe`
 - `backend/app/auctions/worker.py` — `bd8d456bace44fbfe3473748a163f83fd61c57023b63ce98e81e537fb660e773`
@@ -124,6 +124,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/tests/test_normalizers.py` — `632f45353aa2a51733808e50fdd0985fbe396a62490ced28bcb8c22b37cbb576`
 - `backend/tests/test_passwords.py` — `100b5370d3fdc0559c028d047d3f6640f2856fc1a50e5831eaeeb4981605400d`
 - `backend/tests/test_realtime_hardening.py` — `53c35104885d862a5006f8cd9a3d055d03caa8067c2fafa10de5e93e936c6405`
+- `backend/tests/test_rooms.py` — `216f0fba8c2bc33467dc53833fcf080de4cedf49124759dfc8832c514ff7134a`
 - `backend/tests/test_season_2025.py` — `997f12f36de6c0230e3a3c68cb533b046d23b552e0ac5760e67394aa100e8f3f`
 - `backend/tests/test_seasons.py` — `ead081682608cbdee4ad0b2f8084a131b107ea8014665492b4695f9d7158b894`
 - `backend/tests/test_simulation.py` — `5cfbd12856510243bb2475890fa6e2c9e3cfa6de3569b83123006a7c3f22d8c2`
@@ -187,6 +188,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `docs/PHASE_7A_COMPLETION_REPORT.md` — `eb55fa2fb8a1605b0051418c3d3aa00522c60e91b3d52adb998c7588488ed91a`
 - `docs/PHASE_7B_COMPLETION_REPORT.md` — `5aa356284156d0162278128506b6a02eac91f7431dcdbe527d8b65aece05bdcf`
 - `docs/PHASE_7C_COMPLETION_REPORT.md` — `c287ce68341ea7ee0b0438db952d586841cfda2e1978aeb6d1f6e21d40a49e34`
+- `docs/PHASE_8A_COMPLETION_REPORT.md` — `d588a7480c84fa1dbb03a40d6d15a3066d6ed0da883daef6ee5448f56be4b544`
 - `docs/PROJECT_VISION.md` — `e8c228940b922553dea833149e33240eda00cd36f88fb97a2ce378880d486ec3`
 - `docs/SECURITY.md` — `e8ff1c4f75c9cc9d95989e13e27b1b91596ca886a5b19d8c6aa23dc106e17cee`
 - `docs/TESTING.md` — `f5f8d2a59389977322056feb2e82914b7b4502b7e7f427f565cda0b8a99e6ca4`

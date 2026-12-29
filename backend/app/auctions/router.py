@@ -54,6 +54,9 @@ class CreateAuction(BaseModel):
     assumption_preset: str | None = Field(default=None, max_length=64)
     rule_overrides: dict[str, Any] = Field(default_factory=dict, max_length=20)
     host_franchise_code: FranchiseCode | None = None
+    # HYBRID (2 to 9 humans, AI fills the rest at lock) or MULTIPLAYER (10 humans, no AI).
+    # Omitted keeps the Phase 3 behaviour. Solo rooms use POST /auctions/solo.
+    room_mode: Literal["HYBRID", "MULTIPLAYER"] | None = None
 
     @model_validator(mode="after")
     def _one_mode(self) -> "CreateAuction":
@@ -145,6 +148,7 @@ def create_auction(body: CreateAuction, principal: CurrentPrincipal, db: DbSessi
         season_year=body.season_year,
         ruleset_code=body.ruleset_code,
         ruleset_version=body.ruleset_version,
+        room_mode=body.room_mode,
     )
     _commit(db, auction.id)
     return _state(db, auction.id, principal)
