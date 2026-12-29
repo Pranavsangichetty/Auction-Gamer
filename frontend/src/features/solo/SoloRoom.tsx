@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 
 import { Badge, ErrorState, Loading, StatTile } from "@/components/data";
 import { Alert, Button, FullScreenLoader, Panel } from "@/components/ui";
@@ -10,12 +11,12 @@ import type { AiSeats, AuctionResults, LotView, Seat, Snapshot } from "@/lib/api
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { useApi } from "@/lib/api/useApi";
 import { ROLE_LABEL, formatInr, formatInrShort } from "@/lib/format";
-import { BLOCK_TEXT, bidBlock, hostControls } from "@/lib/solo";
+import { BLOCK_TEXT, bidBlock, explainRejection, hostControls } from "@/lib/solo";
 import type { FeedItem } from "@/lib/solo";
 
 import { FranchiseBadge, PERSONALITY_LABEL } from "./franchise";
 import { useAuctionLive } from "./useAuctionLive";
-import type { Connection } from "./useAuctionLive";
+import type { Connection, HistoryState } from "./useAuctionLive";
 
 const STATUS_LABEL: Record<string, string> = {
   CREATED: "Created",
@@ -31,7 +32,7 @@ const STATUS_LABEL: Record<string, string> = {
   CANCELLED: "Cancelled",
 };
 
-function ConnectionBadge({ state }: { state: Connection }) {
+function ConnectionBadge({ state, history }: { state: Connection; history: HistoryState }) {
   const map = {
     connecting: ["muted", "Connecting"],
     live: ["pitch", "Live"],
@@ -39,17 +40,37 @@ function ConnectionBadge({ state }: { state: Connection }) {
     offline: ["ember", "Offline"],
   } as const;
   const [tone, label] = map[state];
+  const sync = history === "loading" ? "Syncing history" : history === "error" ? "History unavailable" : "In sync";
   return (
-    <span role="status" aria-live="polite">
+    <span role="status" aria-live="polite" className="flex flex-wrap items-center gap-2">
       <Badge tone={tone}>{label}</Badge>
+      <Badge tone={history === "error" ? "ember" : "muted"}>{sync}</Badge>
     </span>
   );
 }
 
+/** Host-only actions sit in a visibly separate panel. */
+function HostPanel({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="rounded-3xl border border-dashed border-gold-400/50 bg-gold-400/5 p-6">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display text-2xl uppercase tracking-wider">{title}</h2>
+        <Badge tone="gold">Host only</Badge>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const CANCEL_CONFIRM =
+  "Cancel the whole auction? Players already sold stay sold and their results are kept, but no further players can be auctioned. This cannot be undone.";
+
 function useAction(adopt: (s: Snapshot) => void) {
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
-  const run = async (key: string, path: string) => {
+  const run = async (key: string, path: string, confirmText?: string) => {
+    if (pending) return; // one action at a time, even during slow networks
+    if (confirmText && !window.confirm(confirmText)) return;
     setPending(key);
     setError(null);
     try {
@@ -90,19 +111,21 @@ export function SoloRoom({ auctionId }: { auctionId: string }) {
             <span className="text-sm text-white/55">
               You are <FranchiseBadge code={snap.you.franchise_code} size="sm" />
             </span>
+            <Badge title="The host presents and opens each player; the server clock closes bidding">Manual advancement</Badge>
           </div>
         </div>
-        <ConnectionBadge state={live.connection} />
+        <ConnectionBadge state={live.connection} history={live.history} />
       </header>
       {live.connection === "reconnecting" && (
-        <Alert tone="info">Connection lost. Reconnecting; the auction state will refresh automatically.</Alert>
+        <Alert tone="info">
+          Connection lost. Showing the last known state; bidding resumes and history refreshes once reconnected.
+        </Alert>
       )}
       {(st === "CREATED" || st === "CONFIGURING" || st === "READY") && <Setup snap={snap} base={base} adopt={live.adopt} />}
-      {st !== "CREATED" && st !== "CONFIGURING" && st !== "READY" && st !== "COMPLETED" && (
-        <Arena snap={snap} base={base} feed={live.feed} adopt={live.adopt} />
+      {st !== "CREATED" && st !== "CONFIGURING" && st !== "READY" && st !== "COMPLETED" && st !== "CANCELLED" && (
+        <Arena snap={snap} base={base} feed={live.feed} adopt={live.adopt} offline={live.connection !== "live"} />
       )}
-      {st === "COMPLETED" && <Results base={base} snap={snap} />}
-      {st === "CANCELLED" && <Alert>This auction was cancelled.</Alert>}
+      {(st === "COMPLETED" || st === "CANCELLED") && <Results base={base} snap={snap} />}
     </div>
   );
 }
@@ -173,7 +196,8 @@ function Setup({ snap, base, adopt }: { snap: Snapshot; base: string; adopt: (s:
           </p>
         )}
         {snap.you.is_host ? (
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3 rounded-2xl border border-dashed border-gold-400/50 bg-gold-400/5 p-4">
+            <Badge tone="gold">Host only</Badge>
             {snap.auction.status === "CONFIGURING" && (
               <Button disabled={!controls.lock} pending={action.pending === "lock"} onClick={() => action.run("lock", `${base}/lock`)}>
                 Lock auction
@@ -182,6 +206,15 @@ function Setup({ snap, base, adopt }: { snap: Snapshot; base: string; adopt: (s:
             {controls.start && (
               <Button pending={action.pending === "start"} onClick={() => action.run("start", `${base}/start`)}>
                 Start auction
+              </Button>
+            )}
+            {controls.cancel && (
+              <Button
+                variant="danger"
+                pending={action.pending === "cancel"}
+                onClick={() => action.run("cancel", `${base}/cancel`, CANCEL_CONFIRM)}
+              >
+                Cancel auction
               </Button>
             )}
           </div>
@@ -251,7 +284,7 @@ function LotCard({ lot, status, serverTime }: { lot: LotView; status: string; se
   );
 }
 
-function BidPanel({ snap, base, me }: { snap: Snapshot; base: string; me: Seat | undefined }) {
+function BidPanel({ snap, base, me, offline }: { snap: Snapshot; base: string; me: Seat | undefined; offline: boolean }) {
   const lot = snap.current_lot;
   const [passed, setPassed] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -260,22 +293,26 @@ function BidPanel({ snap, base, me }: { snap: Snapshot; base: string; me: Seat |
   useEffect(() => setMessage(null), [lot?.lot_id]);
 
   async function placeBid() {
-    if (!lot || lot.next_bid_paise === null) return;
+    if (pending || !lot || lot.next_bid_paise === null) return; // never two bids in flight
+    const amount = lot.next_bid_paise;
     setPending(true);
     setMessage(null);
     try {
       await apiFetch(`${base}/lots/${lot.lot_id}/bids`, {
         method: "POST",
         body: JSON.stringify({
-          amount_paise: lot.next_bid_paise,
+          amount_paise: amount,
           expected_lot_version: lot.version,
           idempotency_key: crypto.randomUUID().replace(/-/g, ""),
         }),
       });
-      setMessage({ tone: "info", text: `Bid of ${formatInr(lot.next_bid_paise)} accepted` });
+      setMessage({ tone: "info", text: `Bid of ${formatInr(amount)} accepted` });
     } catch (err) {
       const e = err instanceof ApiError ? err : null;
-      setMessage({ tone: "error", text: e ? `Bid rejected: ${e.message} (${e.code})` : "Bid failed" });
+      setMessage({
+        tone: "error",
+        text: e ? `Bid of ${formatInr(amount)} rejected: ${explainRejection(e.code, e.message)}` : "Bid failed",
+      });
     } finally {
       setPending(false);
     }
@@ -300,9 +337,10 @@ function BidPanel({ snap, base, me }: { snap: Snapshot; base: string; me: Seat |
           </div>
         </dl>
       )}
-      <Button className="mt-5 w-full text-2xl" disabled={block !== null} pending={pending} onClick={placeBid}>
+      <Button className="mt-5 w-full text-2xl" disabled={block !== null || offline} pending={pending} onClick={placeBid}>
         {lot?.next_bid_paise != null ? `Bid ${formatInrShort(lot.next_bid_paise)}` : "Bid"}
       </Button>
+      {offline && <p className="mt-2 text-sm text-orange-200">Bidding pauses until the live connection returns.</p>}
       <Button
         variant="ghost"
         className="mt-3 w-full"
@@ -325,23 +363,32 @@ function BidPanel({ snap, base, me }: { snap: Snapshot; base: string; me: Seat |
 }
 
 function Feed({ feed }: { feed: FeedItem[] }) {
+  // Stored history plus live events, oldest first in state; shown newest first.
+  const items = [...feed].reverse();
   return (
     <Panel>
-      <h2 className="font-display text-2xl uppercase tracking-wider">Bid feed</h2>
-      <p className="text-xs text-white/45">Live since you opened this page.</p>
-      {feed.length === 0 ? (
+      <h2 className="font-display text-2xl uppercase tracking-wider">Bid history</h2>
+      <p className="text-xs text-white/45">Every accepted bid in this auction, newest first.</p>
+      {items.length === 0 ? (
         <p className="mt-3 text-sm text-white/55">No bids yet.</p>
       ) : (
-        <ol aria-live="polite" className="mt-3 max-h-80 space-y-2 overflow-y-auto pr-1">
-          {feed.map((f) => (
-            <li key={f.sequence} className="flex items-center justify-between gap-3 rounded-xl bg-arena-950/50 px-3 py-2 text-sm">
-              <span className="flex items-center gap-2">
+        <ol aria-label="Bid history" className="mt-3 max-h-96 space-y-2 overflow-y-auto pr-1">
+          {items.map((f) => (
+            <li key={f.key} data-feed-key={f.key} className="flex items-center justify-between gap-3 rounded-xl bg-arena-950/50 px-3 py-2 text-sm">
+              <span className="flex min-w-0 items-center gap-2">
                 <FranchiseBadge code={f.franchise_code} size="sm" />
-                <span className={f.kind === "bid" ? "" : "font-semibold text-gold-300"}>
-                  {f.kind === "bid" ? (f.participant_type === "AI" ? "AI bid" : "Your bid") : f.text}
+                <span className={clsx("min-w-0", f.kind === "bid" ? "" : "font-semibold text-gold-300")}>
+                  {f.kind === "bid" ? (
+                    <>
+                      {f.participant_type === "AI" ? "AI bid" : "Your bid"}
+                      {f.player_name && <span className="block truncate text-xs text-white/50">{f.player_name}</span>}
+                    </>
+                  ) : (
+                    f.text
+                  )}
                 </span>
               </span>
-              {f.amount_paise !== null && <span className="font-display text-lg">{formatInrShort(f.amount_paise)}</span>}
+              {f.amount_paise !== null && <span className="shrink-0 font-display text-lg">{formatInrShort(f.amount_paise)}</span>}
             </li>
           ))}
         </ol>
@@ -350,7 +397,19 @@ function Feed({ feed }: { feed: FeedItem[] }) {
   );
 }
 
-function Arena({ snap, base, feed, adopt }: { snap: Snapshot; base: string; feed: FeedItem[]; adopt: (s: Snapshot) => void }) {
+function Arena({
+  snap,
+  base,
+  feed,
+  adopt,
+  offline,
+}: {
+  snap: Snapshot;
+  base: string;
+  feed: FeedItem[];
+  adopt: (s: Snapshot) => void;
+  offline: boolean;
+}) {
   const controls = hostControls(snap);
   const action = useAction(adopt);
   const me = snap.participants.find((p) => p.is_you);
@@ -370,8 +429,7 @@ function Arena({ snap, base, feed, adopt }: { snap: Snapshot; base: string; feed
           </Panel>
         )}
         {snap.you.is_host && (
-          <Panel>
-            <h2 className="font-display text-2xl uppercase tracking-wider">Auctioneer controls</h2>
+          <HostPanel title="Auctioneer controls">
             <div className="mt-4 flex flex-wrap gap-3">
               {controls.present && (
                 <Button pending={action.pending === "present"} onClick={() => action.run("present", `${base}/lots/present`)}>
@@ -404,6 +462,36 @@ function Arena({ snap, base, feed, adopt }: { snap: Snapshot; base: string; feed
                 </Button>
               )}
             </div>
+            {(controls.withdraw || controls.cancel) && (
+              <div className="mt-5 border-t border-white/10 pt-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/50">Remove</p>
+                <div className="mt-2 flex flex-wrap gap-3">
+                  {controls.withdraw && lot && (
+                    <Button
+                      variant="danger"
+                      pending={action.pending === "withdraw"}
+                      onClick={() =>
+                        action.run(
+                          "withdraw",
+                          `${base}/lots/${lot.lot_id}/withdraw`,
+                          `Withdraw ${lot.player_name} from this auction? Only this player is removed; the auction carries on.`,
+                        )
+                      }
+                    >
+                      Withdraw this player
+                    </Button>
+                  )}
+                  {controls.cancel && (
+                    <Button variant="danger" pending={action.pending === "cancel"} onClick={() => action.run("cancel", `${base}/cancel`, CANCEL_CONFIRM)}>
+                      Cancel whole auction
+                    </Button>
+                  )}
+                </div>
+                <p className="mt-2 text-xs text-white/45">
+                  Withdrawing removes one player who has no bids yet. Cancelling ends the auction; sold players stay sold.
+                </p>
+              </div>
+            )}
             {st === "BIDDING_OPEN" && (
               <p className="mt-3 text-sm text-white/55">The server clock closes this lot when bidding stops.</p>
             )}
@@ -412,12 +500,12 @@ function Arena({ snap, base, feed, adopt }: { snap: Snapshot; base: string; feed
                 <Alert>{action.error.message}</Alert>
               </div>
             )}
-          </Panel>
+          </HostPanel>
         )}
         <Standings seats={snap.participants} />
       </div>
       <div className="space-y-6">
-        <BidPanel snap={snap} base={base} me={me} />
+        <BidPanel snap={snap} base={base} me={me} offline={offline} />
         <Feed feed={feed} />
       </div>
     </div>
@@ -476,7 +564,10 @@ function Results({ base, snap }: { base: string; snap: Snapshot }) {
   return (
     <div className="space-y-6">
       <Alert tone="info">
-        Auction complete. These outcomes come from this simulated game, not from the real IPL auction.
+        {snap.auction.status === "CANCELLED"
+          ? "This auction was cancelled. Players sold before cancellation stay sold and are shown below."
+          : "Auction complete."}{" "}
+        These outcomes come from this simulated game, not from the real IPL auction.
       </Alert>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {[...res.data.franchises]

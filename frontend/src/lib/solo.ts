@@ -9,18 +9,32 @@ export interface LiveState {
   snapshot: Snapshot | null;
   /** Highest event sequence applied. Events at or below it are duplicates and are ignored. */
   sequence: number;
-  /** Accepted bids for the feed, newest first, de-duplicated by sequence. */
+  /** Bid history merged from stored bids and live events, oldest first, de-duplicated by key. */
   feed: FeedItem[];
 }
 
 export interface FeedItem {
-  sequence: number;
+  /** Stable identity: bid:<lot>:<bid sequence> or result:<lot>. Stored and live copies match. */
+  key: string;
   kind: "bid" | "sold" | "unsold" | "info";
   text: string;
+  player_name: string | null;
   franchise_code: string | null;
   amount_paise: number | null;
   participant_type: string | null;
   at: string;
+}
+
+/** One stored bid as returned by GET /auctions/{id}/bids. */
+export interface StoredBid {
+  id: string;
+  lot_id: string;
+  player_name: string;
+  franchise_code: string;
+  participant_type: string;
+  amount_paise: number;
+  sequence: number;
+  created_at: string;
 }
 
 export type Incoming =
@@ -35,34 +49,70 @@ export interface Applied {
 }
 
 export const EMPTY: LiveState = { snapshot: null, sequence: 0, feed: [] };
-const FEED_LIMIT = 40;
+const FEED_LIMIT = 500;
 
 // Events whose payload is the full current lot, so the lot can be updated in place.
 const LOT_EVENTS = new Set(["bid.accepted", "bidding.opened", "lot.presented"]);
 
+function byTime(a: FeedItem, b: FeedItem): number {
+  const t = Date.parse(a.at) - Date.parse(b.at);
+  return t !== 0 ? t : a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+}
+
+/** Merge items into the feed: one entry per key, oldest first, bounded. */
+export function mergeFeed(feed: FeedItem[], items: FeedItem[]): FeedItem[] {
+  const byKey = new Map(feed.map((f) => [f.key, f]));
+  for (const item of items) if (!byKey.has(item.key)) byKey.set(item.key, item);
+  return [...byKey.values()].sort(byTime).slice(-FEED_LIMIT);
+}
+
+export function storedBidItem(b: StoredBid): FeedItem {
+  return {
+    key: `bid:${b.lot_id}:${b.sequence}`,
+    kind: "bid",
+    text: `${b.franchise_code} bid for ${b.player_name}`,
+    player_name: b.player_name,
+    franchise_code: b.franchise_code,
+    amount_paise: b.amount_paise,
+    participant_type: b.participant_type,
+    at: b.created_at,
+  };
+}
+
+/** Add stored bid history (for example after entering, refreshing or reconnecting). */
+export function withHistory(state: LiveState, bids: StoredBid[]): LiveState {
+  return { ...state, feed: mergeFeed(state.feed, bids.map(storedBidItem)) };
+}
+
 function feedItem(e: AuctionEvent): FeedItem | null {
   const p = e.payload;
   const code = typeof p.franchise_code === "string" ? p.franchise_code : null;
-  const name = typeof p.player_name === "string" ? p.player_name : "Player";
+  const name = typeof p.player_name === "string" ? p.player_name : null;
+  const lot = typeof p.lot_id === "string" ? p.lot_id : `seq${e.sequence}`;
   if (e.event_type === "bid.accepted") {
+    const seq = typeof p.bid_sequence === "number" ? p.bid_sequence : e.sequence;
     return {
-      sequence: e.sequence,
+      key: `bid:${lot}:${seq}`,
       kind: "bid",
-      text: `${code ?? "A franchise"} bid for ${name}`,
+      text: `${code ?? "A franchise"} bid for ${name ?? "this player"}`,
+      player_name: name,
       franchise_code: code,
       amount_paise: typeof p.amount_paise === "number" ? p.amount_paise : null,
       participant_type: typeof p.participant_type === "string" ? p.participant_type : null,
       at: e.occurred_at,
     };
   }
-  if (e.event_type === "lot.sold" || e.event_type === "lot.unsold") {
-    const sold = e.event_type === "lot.sold";
+  if (e.event_type === "lot.sold" || e.event_type === "lot.unsold" || e.event_type === "lot.withdrawn") {
+    const kind = e.event_type === "lot.sold" ? "sold" : e.event_type === "lot.unsold" ? "unsold" : "info";
+    const who = name ?? "The player";
     return {
-      sequence: e.sequence,
-      kind: sold ? "sold" : "unsold",
-      text: sold ? `${name} sold to ${code ?? "a franchise"}` : `${name} went unsold`,
-      franchise_code: sold ? code : null,
-      amount_paise: typeof p.price_paise === "number" ? p.price_paise : null,
+      key: `result:${lot}:${e.event_type}`,
+      kind,
+      text:
+        kind === "sold" ? `${who} sold to ${code ?? "a franchise"}` : kind === "unsold" ? `${who} went unsold` : `${who} was withdrawn`,
+      player_name: name,
+      franchise_code: kind === "sold" ? code : null,
+      amount_paise: kind === "sold" && typeof p.price_paise === "number" ? p.price_paise : null,
       participant_type: null,
       at: e.occurred_at,
     };
@@ -82,7 +132,7 @@ export function apply(state: LiveState, msg: Incoming): Applied {
   if (msg.sequence !== state.sequence + 1) return { state, resync: "after" }; // gap
 
   const item = feedItem(msg);
-  const feed = item ? [item, ...state.feed].slice(0, FEED_LIMIT) : state.feed;
+  const feed = item ? mergeFeed(state.feed, [item]) : state.feed;
   const next: LiveState = { ...state, sequence: msg.sequence, feed };
   if (LOT_EVENTS.has(msg.event_type) && typeof msg.payload.lot_id === "string") {
     const lot = msg.payload as unknown as LotView;
@@ -118,11 +168,16 @@ export interface Controls {
   resume: boolean;
   nextRound: boolean;
   complete: boolean;
+  /** Withdraw the current player: only while presented or open with no bids yet. */
+  withdraw: boolean;
+  /** Cancel the whole auction: any non-final state. Completed sales are kept. */
+  cancel: boolean;
 }
 
 const NONE: Controls = {
   lock: false, start: false, present: false, open: false,
   pause: false, resume: false, nextRound: false, complete: false,
+  withdraw: false, cancel: false,
 }; // prettier-ignore
 
 /** Host controls the lifecycle allows right now. The server re-checks every one of them. */
@@ -130,6 +185,7 @@ export function hostControls(s: Snapshot): Controls {
   if (!s.you.is_host) return NONE;
   const st = s.auction.status;
   const queued = s.lots.queued ?? 0;
+  const lot = s.current_lot;
   const between = st === "RUNNING" || st === "SOLD" || st === "UNSOLD";
   return {
     lock: st === "CONFIGURING" && (s.readiness ?? []).every((c) => c.ok),
@@ -140,6 +196,11 @@ export function hostControls(s: Snapshot): Controls {
     resume: st === "PAUSED",
     nextRound: between && queued === 0 && (s.lots.unsold ?? 0) > 0,
     complete: between && queued === 0,
+    withdraw:
+      !!lot &&
+      ((st === "PLAYER_PRESENTED" && lot.status === "PRESENTED") ||
+        (st === "BIDDING_OPEN" && lot.status === "BIDDING" && lot.bid_count === 0)),
+    cancel: st !== "COMPLETED" && st !== "CANCELLED",
   };
 }
 
@@ -188,6 +249,28 @@ export const BLOCK_TEXT: Record<BidBlock, string> = {
   CANNOT_AFFORD: "The next bid is above what your purse allows",
   PASSED: "You passed on this player",
 };
+
+// Server rejection codes from backend/app/auctions/bidding.py, explained for players.
+const REJECTION_TEXT: Record<string, string> = {
+  STALE_STATE: "Another franchise bid first. The price has moved; check the new amount and bid again",
+  BID_NOT_NEXT_INCREMENT: "That amount is no longer the next legal bid; check the new amount and bid again",
+  BID_NOT_HIGHER: "Your bid was not above the current highest bid",
+  BID_BELOW_INCREMENT: "Your bid was below the next legal increment",
+  ALREADY_LEADING: "You already hold the highest bid",
+  BIDDING_CLOSED: "The server clock had already closed this player",
+  LOT_NOT_OPEN: "This player is not open for bidding",
+  AUCTION_NOT_ACCEPTING_BIDS: "The auction is not accepting bids right now",
+  INSUFFICIENT_PURSE: "Your purse cannot cover this bid while keeping the required reserve",
+  SQUAD_FULL: "Your squad is at the maximum size",
+  OVERSEAS_LIMIT_REACHED: "Your overseas quota is full",
+  NOT_PARTICIPANT: "You do not hold a seat in this auction",
+  NETWORK_ERROR: "The server could not be reached. Your bid may not have been placed; check the feed",
+};
+
+/** A player-facing explanation of a rejected bid; unknown codes fall back to the server text. */
+export function explainRejection(code: string, message: string): string {
+  return REJECTION_TEXT[code] ?? message;
+}
 
 // Seasons -------------------------------------------------------------------------------
 

@@ -4,13 +4,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Snapshot } from "@/lib/api/auction-types";
 import { ApiError, apiFetch } from "@/lib/api/client";
-import { EMPTY, acceptRest, apply } from "@/lib/solo";
-import type { Incoming, LiveState } from "@/lib/solo";
+import { EMPTY, acceptRest, apply, withHistory } from "@/lib/solo";
+import type { Incoming, LiveState, StoredBid } from "@/lib/solo";
 
 export type Connection = "connecting" | "live" | "reconnecting" | "offline";
+export type HistoryState = "loading" | "ready" | "error";
 
 const PING_MS = 20_000;
 const MAX_BACKOFF_MS = 10_000;
+const HISTORY_PAGE = 200;
+const HISTORY_MAX_PAGES = 10;
 
 /**
  * Live auction state over the existing WebSocket, reached through the Next.js /api/v1 proxy.
@@ -22,6 +25,7 @@ export function useAuctionLive(auctionId: string) {
   const [live, setLive] = useState<LiveState>(EMPTY);
   const [connection, setConnection] = useState<Connection>("connecting");
   const [error, setError] = useState<ApiError | null>(null);
+  const [history, setHistory] = useState<HistoryState>("loading");
   const liveRef = useRef(live);
   const socketRef = useRef<WebSocket | null>(null);
 
@@ -42,6 +46,26 @@ export function useAuctionLive(auctionId: string) {
     const send = (ws: WebSocket, body: object) => {
       if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(body));
     };
+
+    // Stored bids (members only, the same data as GET /bids). Loaded after every snapshot, so
+    // entering, refreshing and reconnecting all show the full ordered history. Keys match
+    // live events, so nothing is duplicated.
+    async function loadHistory() {
+      setHistory("loading");
+      try {
+        for (let page = 1; page <= HISTORY_MAX_PAGES; page++) {
+          const res = await apiFetch<{ total: number; items: StoredBid[] }>(
+            `/auctions/${encodeURIComponent(auctionId)}/bids?page=${page}&page_size=${HISTORY_PAGE}`,
+          );
+          if (stopped) return;
+          replace(withHistory(liveRef.current, res.items));
+          if (page * HISTORY_PAGE >= res.total) break;
+        }
+        setHistory("ready");
+      } catch {
+        if (!stopped) setHistory("error");
+      }
+    }
 
     async function connect() {
       if (stopped) return;
@@ -79,6 +103,7 @@ export function useAuctionLive(auctionId: string) {
         }
         const { state, resync } = apply(liveRef.current, msg);
         if (state !== liveRef.current) replace(state);
+        if (msg.type === "snapshot") void loadHistory();
         if (resync === "after") send(ws, { type: "resync", after: liveRef.current.sequence });
         if (resync === "full") send(ws, { type: "resync" });
       };
@@ -128,5 +153,5 @@ export function useAuctionLive(auctionId: string) {
     };
   }, [auctionId, adopt, replace]);
 
-  return { ...live, connection, error, adopt };
+  return { ...live, connection, history, error, adopt };
 }

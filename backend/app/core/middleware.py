@@ -51,7 +51,17 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers.setdefault(
             "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
         )
-        if request.url.path.startswith(("/api/v1/auth", "/api/v1/users", "/api/v1/admin")):
+        # Live auction state, bids, events and results change every second, and simulation
+        # records are private per owner: a browser must never answer these from its cache.
+        no_store = (
+            "/api/v1/auth",
+            "/api/v1/users",
+            "/api/v1/admin",
+            "/api/v1/auctions",
+            "/api/v1/auction-rulesets",
+            "/api/v1/simulation",
+        )
+        if request.url.path.startswith(no_store):
             response.headers["Cache-Control"] = "no-store"
         elif request.url.path.startswith("/api/v1/"):
             # Catalogue data is per-user authorised; never cache it in shared caches.

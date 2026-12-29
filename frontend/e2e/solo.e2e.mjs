@@ -1,0 +1,293 @@
+/**
+ * Solo Auction Mode end-to-end browser test (Phase 6C).
+ *
+ * Runs the real stack in a controlled environment:
+ * - the API from backend/scripts/e2e_server.py on the isolated TEST database, migrated and
+ *   loaded with the committed IPL 2026 dataset (never the development database or live IPL data);
+ * - the Next.js app on its own port, proxying /api/v1 to that API;
+ * - the installed Microsoft Edge driven headless by playwright-core (no browser download).
+ *
+ * Every wait is on a visible condition with a generous ceiling; nothing sleeps for a fixed time
+ * to make a step pass. Usage: npm run test:e2e   (set E2E_HEADED=1 to watch)
+ */
+import { spawn, spawnSync } from "node:child_process";
+import { setTimeout as sleep } from "node:timers/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { chromium } from "playwright-core";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const FRONTEND = path.resolve(HERE, "..");
+const BACKEND = path.resolve(FRONTEND, "..", "backend");
+const API_PORT = 8100;
+const WEB_PORT = 3100;
+const WEB = `http://localhost:${WEB_PORT}`;
+const PYTHON = path.join(BACKEND, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
+const LONG = 120_000; // ceiling for steps that wait on the server clock
+
+const children = [];
+const results = [];
+
+function start(name, cmd, args, opts) {
+  const child = spawn(cmd, args, { ...opts, stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32" && cmd === "npx" });
+  child.output = "";
+  child.stdout.on("data", (d) => (child.output += d));
+  child.stderr.on("data", (d) => (child.output += d));
+  child.label = name;
+  children.push(child);
+  return child;
+}
+
+function stop(child) {
+  if (!child || child.exitCode !== null) return;
+  if (process.platform === "win32") spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"]);
+  else child.kill("SIGTERM");
+}
+
+async function waitFor(what, check, timeout = LONG) {
+  const until = Date.now() + timeout;
+  for (;;) {
+    try {
+      if (await check()) return;
+    } catch {
+      /* not ready yet */
+    }
+    if (Date.now() > until) throw new Error(`Timed out waiting for ${what}`);
+    await sleep(250);
+  }
+}
+
+const startApi = () =>
+  start("api", PYTHON, ["-m", "scripts.e2e_server", "--port", String(API_PORT), "--origin", WEB], { cwd: BACKEND });
+
+async function apiUp() {
+  const r = await fetch(`http://127.0.0.1:${API_PORT}/api/v1/health`);
+  return r.ok;
+}
+
+async function step(name, fn) {
+  const t = Date.now();
+  try {
+    await fn();
+    results.push({ name, ok: true, ms: Date.now() - t });
+    console.log(`ok   ${name} (${Date.now() - t} ms)`);
+  } catch (err) {
+    results.push({ name, ok: false, ms: Date.now() - t, err });
+    console.log(`FAIL ${name}: ${err.message}`);
+    if (currentPage) {
+      const text = await currentPage.locator("main").innerText().catch(() => "(no page text)");
+      console.log(`--- page at failure: ${currentPage.url()} ---\n${text.slice(0, 3000)}`);
+      const keys = await currentPage
+        .$$eval("[data-feed-key]", (els) => els.map((e) => `${e.getAttribute("data-feed-key")} :: ${e.textContent}`))
+        .catch(() => []);
+      console.log(`--- feed entries (${keys.length}) ---\n${keys.join("\n").slice(0, 4000)}`);
+    }
+    throw err;
+  }
+}
+
+let currentPage = null;
+
+const feedKeys = (page) => page.$$eval("[data-feed-key]", (els) => els.map((e) => e.getAttribute("data-feed-key")));
+const statusBadge = (page, text) => page.getByRole("main").getByText(text, { exact: true }).first();
+
+async function main() {
+  let api = startApi();
+  await waitFor("the API on the test database", apiUp, 180_000);
+  start("web", "npx", ["next", "dev", "-p", String(WEB_PORT)], {
+    cwd: FRONTEND,
+    env: { ...process.env, API_ORIGIN: `http://127.0.0.1:${API_PORT}`, NEXT_TELEMETRY_DISABLED: "1" },
+  });
+  await waitFor("the web app", async () => (await fetch(`${WEB}/login`)).ok, 180_000);
+
+  const browser = await chromium.launch({ channel: "msedge", headless: !process.env.E2E_HEADED });
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  page.setDefaultTimeout(30_000);
+  currentPage = page;
+  page.on("dialog", (d) => d.accept()); // confirmations for withdraw and cancel
+  const email = `e2e-${Date.now()}@example.com`;
+  const password = "Gavel-Strike-Paddle-42";
+
+  try {
+    await step("1. register then log in", async () => {
+      await page.goto(`${WEB}/register`);
+      await page.getByLabel("Owner name").fill("E2E Owner");
+      await page.getByLabel("Email").fill(email);
+      await page.getByLabel("Password", { exact: true }).fill(password);
+      await page.getByLabel("Confirm password").fill(password);
+      await page.getByRole("button", { name: /claim your franchise seat/i }).click();
+      await page.waitForURL("**/war-room");
+      await page.getByRole("banner").getByRole("button", { name: "Sign out" }).click();
+      await page.waitForURL("**/login**");
+      await page.getByLabel("Email").fill(email);
+      await page.getByLabel("Password").fill(password);
+      await page.getByRole("main").getByRole("button").first().click();
+      await page.getByRole("link", { name: "Solo auction" }).waitFor();
+    });
+
+    await step("2. open Solo mode", async () => {
+      await page.getByRole("link", { name: "Solo auction" }).click();
+      await page.getByRole("heading", { name: /take your seat/i }).waitFor();
+    });
+
+    await step("3. select an available season and franchise", async () => {
+      const season = page.getByRole("button", { name: /^2026/ });
+      await waitFor("2026 to become selectable", () => season.isEnabled(), 30_000);
+      for (const y of ["2022", "2023", "2024", "2025", "2027"]) {
+        const b = page.getByRole("button", { name: new RegExp(`^${y}`) });
+        if ((await b.count()) && (await b.isEnabled())) throw new Error(`${y} should not be playable`);
+      }
+      await season.click();
+      await page.getByRole("button", { name: /^KKR/ }).click();
+      const create = page.getByRole("button", { name: "Create Solo auction" });
+      if (await create.isEnabled()) throw new Error("Create must wait for the assumptions acknowledgement");
+      await page.getByRole("checkbox").check();
+    });
+
+    let roomUrl = "";
+    await step("4. create a Solo auction", async () => {
+      await page.getByRole("button", { name: "Create Solo auction" }).click();
+      await page.waitForURL(/\/solo\/[0-9a-f-]{36}$/);
+      roomUrl = page.url();
+      await statusBadge(page, "Live").waitFor();
+    });
+
+    await step("5. ten seats with nine AI participants", async () => {
+      await page.getByText("AI · ", { exact: false }).first().waitFor();
+      const seats = await page.locator("section", { hasText: "The ten franchises" }).locator("li").allInnerTexts();
+      const ai = seats.filter((t) => t.includes("AI · ")).length;
+      const you = seats.filter((t) => /\bYou \(/.test(t)).length;
+      if (seats.length !== 10 || ai !== 9 || you !== 1) throw new Error(`seats=${seats.length} ai=${ai} you=${you}`);
+    });
+
+    await step("6. lock and start", async () => {
+      await page.getByRole("button", { name: "Lock auction" }).click();
+      await page.getByRole("button", { name: "Start auction" }).click();
+      await page.getByRole("button", { name: "Present next player" }).waitFor();
+    });
+
+    await step("11a. withdraw a presented player (host)", async () => {
+      await page.getByRole("button", { name: "Present next player" }).click();
+      await page.getByRole("button", { name: "Withdraw this player" }).click();
+      await page.getByText(/was withdrawn/).first().waitFor();
+      await page.getByRole("button", { name: "Present next player" }).waitFor();
+    });
+
+    await step("7. receive live AI bids", async () => {
+      await page.getByRole("button", { name: "Present next player" }).click();
+      await page.getByRole("button", { name: "Open bidding" }).click();
+      await page.getByText("AI bid").first().waitFor({ timeout: 60_000 });
+    });
+
+    await step("8. place a human bid", async () => {
+      // AI franchises raise between our read and our click, so a stale-state rejection is
+      // possible and is a correct server answer. Retry until one bid is accepted.
+      await waitFor("an accepted human bid", async () => {
+        const bid = page.getByRole("button", { name: /^Bid ₹/ });
+        if (!(await bid.isEnabled())) return false;
+        await bid.click();
+        await page.getByText(/Bid of .* (accepted|rejected)/).first().waitFor();
+        return (await page.getByText(/Bid of .* accepted/).count()) > 0;
+      }, 60_000);
+      await page.getByText("Your bid").first().waitFor();
+    });
+
+    await step("9. bid history survives a page refresh", async () => {
+      const before = await feedKeys(page);
+      await page.reload();
+      await statusBadge(page, "In sync").waitFor();
+      await page.getByText("Your bid").first().waitFor();
+      const after = await feedKeys(page);
+      const missing = before.filter((k) => k.startsWith("bid:") && !after.includes(k));
+      if (missing.length) throw new Error(`history lost ${missing.length} bids`);
+      if (new Set(after).size !== after.length) throw new Error("duplicate feed entries");
+    });
+
+    await step("10. disconnect and reconnect", async () => {
+      stop(api);
+      await statusBadge(page, "Reconnecting").waitFor({ timeout: 30_000 });
+      await page.getByText(/Connection lost/).waitFor();
+      api = startApi();
+      await waitFor("the API to restart", apiUp, 180_000);
+      await statusBadge(page, "Live").waitFor({ timeout: 60_000 });
+      await statusBadge(page, "In sync").waitFor();
+    });
+
+    await step("lot closes on the server clock", async () => {
+      await page.getByRole("button", { name: "Present next player" }).waitFor({ timeout: LONG });
+      const text = await page.getByRole("list", { name: "Bid history" }).innerText();
+      if (!/sold to|went unsold/.test(text)) throw new Error("no sale or unsold notice in history");
+    });
+
+    await step("privacy: no AI internals in auction state", async () => {
+      const leaked = await page.evaluate(async () => {
+        const r = await fetch("/api/v1/auth/refresh", { method: "POST", headers: { "X-AG-CSRF": "1" } });
+        const { access_token } = await r.json();
+        const id = location.pathname.split("/").pop();
+        const h = { Authorization: `Bearer ${access_token}` };
+        const bodies = await Promise.all(
+          ["state", "bids", "events"].map((p) => fetch(`/api/v1/auctions/${id}/${p}`, { headers: h }).then((x) => x.text())),
+        );
+        return bodies.some((b) => /max_justified|valuation|reason_codes/.test(b));
+      });
+      if (leaked) throw new Error("confidential CFAI fields found");
+    });
+
+    await step("12. complete the auction and view results", async () => {
+      // Test shortcut: withdraw the remaining queued players through the existing host
+      // endpoints so the test does not have to play all 369 lots on the server clock.
+      const drained = await page.evaluate(async () => {
+        const r = await fetch("/api/v1/auth/refresh", { method: "POST", headers: { "X-AG-CSRF": "1" } });
+        const { access_token } = await r.json();
+        const h = { Authorization: `Bearer ${access_token}`, "Content-Type": "application/json" };
+        const id = location.pathname.split("/").pop();
+        let n = 0;
+        for (;;) {
+          const p = await fetch(`/api/v1/auctions/${id}/lots/present`, { method: "POST", headers: h });
+          if (!p.ok) return { n, code: (await p.json()).error?.code };
+          const s = await p.json();
+          const w = await fetch(`/api/v1/auctions/${id}/lots/${s.current_lot.lot_id}/withdraw`, { method: "POST", headers: h });
+          if (!w.ok) return { n, code: (await w.json()).error?.code };
+          n++;
+        }
+      });
+      if (drained.code !== "NO_LOTS_REMAINING") throw new Error(`drain stopped with ${drained.code}`);
+      await page.reload();
+      await page.getByRole("button", { name: "Finish auction" }).click();
+      await page.getByText(/Auction complete\./).waitFor();
+      await page.getByText("Your franchise").waitFor();
+      const sold = await page.getByText(/Bought here \(\d+\)/i).allInnerTexts();
+      if (sold.length !== 10) throw new Error(`expected 10 franchise result cards, got ${sold.length}`);
+    });
+
+    await step("11b. cancel a second auction (host, confirmed)", async () => {
+      await page.goto(`${WEB}/solo`);
+      const season = page.getByRole("button", { name: /^2026/ });
+      await waitFor("2026 to become selectable", () => season.isEnabled(), 30_000);
+      await season.click();
+      await page.getByRole("button", { name: /^MI/ }).click();
+      await page.getByRole("checkbox").check();
+      await page.getByRole("button", { name: "Create Solo auction" }).click();
+      await page.waitForURL(/\/solo\/[0-9a-f-]{36}$/);
+      if (page.url() === roomUrl) throw new Error("expected a new auction");
+      await page.getByRole("button", { name: "Cancel auction" }).click();
+      await page.getByText(/This auction was cancelled/).waitFor();
+    });
+  } finally {
+    await browser.close();
+    for (const c of children) stop(c);
+  }
+}
+
+main()
+  .then(() => {
+    console.log(`\n${results.length} steps passed`);
+    process.exit(0);
+  })
+  .catch((err) => {
+    console.error(`\nE2E failed: ${err.message}`);
+    for (const c of children) console.error(`--- ${c.label} output (tail) ---\n${String(c.output).slice(-2000)}`);
+    for (const c of children) stop(c);
+    process.exit(1);
+  });

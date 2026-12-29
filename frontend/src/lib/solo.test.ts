@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { AuctionEvent, LotView, Snapshot } from "./api/auction-types.ts";
-import { EMPTY, acceptRest, apply, bidBlock, hostControls, seasonPlayability } from "./solo.ts";
+import { EMPTY, acceptRest, apply, bidBlock, explainRejection, hostControls, mergeFeed, seasonPlayability, withHistory } from "./solo.ts";
+import type { StoredBid } from "./solo.ts";
 
 const LOT: LotView = {
   lot_id: "lot-1", lot_number: 1, round: 1, player_id: "p1", player_name: "A Player",
@@ -151,6 +152,79 @@ describe("host controls", () => {
     assert.equal(hostControls({ ...ready, auction: { ...ready.auction, status: "CONFIGURING" } }).lock, true);
     const notReady = snapshot({ readiness: [{ name: "x", ok: false, detail: "" }] });
     assert.equal(hostControls({ ...notReady, auction: { ...notReady.auction, status: "CONFIGURING" } }).lock, false);
+  });
+});
+
+describe("bid history", () => {
+  const stored = (seq: number, at: string, code = "CSK"): StoredBid => ({
+    id: `b${seq}`, lot_id: "lot-1", player_name: "A Player", franchise_code: code,
+    participant_type: "AI", amount_paise: 200_000_000 + seq * 5_000_000, sequence: seq, created_at: at,
+  }); // prettier-ignore
+  const live = (eventSeq: number, bidSeq: number, at: string) => ({
+    type: "event" as const, sequence: eventSeq, event_type: "bid.accepted", occurred_at: at,
+    payload: { ...LOT, bid_sequence: bidSeq, franchise_code: "RR", amount_paise: 1, participant_type: "AI" },
+  }); // prettier-ignore
+
+  it("loads stored history in chronological order", () => {
+    const s = withHistory(EMPTY, [stored(2, "2026-12-29T00:00:02Z"), stored(1, "2026-12-29T00:00:01Z")]);
+    assert.deepEqual(s.feed.map((f) => f.key), ["bid:lot-1:1", "bid:lot-1:2"]);
+    assert.equal(s.feed[0].player_name, "A Player");
+  });
+
+  it("never duplicates a bid seen both live and in stored history", () => {
+    let s = apply(EMPTY, { type: "snapshot", sequence: 10, state: snapshot() }).state;
+    s = apply(s, live(11, 1, "2026-12-29T00:00:01Z")).state;
+    s = withHistory(s, [stored(1, "2026-12-29T00:00:01Z"), stored(2, "2026-12-29T00:00:02Z")]);
+    s = withHistory(s, [stored(1, "2026-12-29T00:00:01Z"), stored(2, "2026-12-29T00:00:02Z")]);
+    assert.deepEqual(s.feed.map((f) => f.key), ["bid:lot-1:1", "bid:lot-1:2"]);
+  });
+
+  it("keeps order across a reconnect that back-fills missed bids", () => {
+    let s = apply(EMPTY, { type: "snapshot", sequence: 10, state: snapshot() }).state;
+    s = apply(s, live(11, 1, "2026-12-29T00:00:01Z")).state;
+    // Disconnected while bids 2 and 3 happened; the reconnect snapshot is followed by history.
+    s = apply(s, { type: "snapshot", sequence: 20, state: snapshot({}, 20) }).state;
+    s = withHistory(s, [stored(3, "2026-12-29T00:00:03Z"), stored(2, "2026-12-29T00:00:02Z"), stored(1, "2026-12-29T00:00:01Z")]);
+    s = apply(s, live(21, 4, "2026-12-29T00:00:04Z")).state;
+    assert.deepEqual(s.feed.map((f) => f.key), ["bid:lot-1:1", "bid:lot-1:2", "bid:lot-1:3", "bid:lot-1:4"]);
+  });
+
+  it("bounds the feed and keeps the newest entries", () => {
+    const many = Array.from({ length: 600 }, (_, i) => stored(i + 1, new Date(Date.UTC(2026, 11, 29, 0, 0, i)).toISOString()));
+    const feed = mergeFeed([], many.map((b) => withHistory(EMPTY, [b]).feed[0]));
+    assert.equal(feed.length, 500);
+    assert.equal(feed.at(-1)?.key, "bid:lot-1:600");
+  });
+
+  it("records withdrawals as feed notices", () => {
+    const s = apply(EMPTY, { type: "snapshot", sequence: 10, state: snapshot() }).state;
+    const w = apply(s, event(11, "lot.withdrawn", { ...LOT, status: "WITHDRAWN" }));
+    assert.equal(w.resync, "full");
+    assert.equal(w.state.feed[0].kind, "info");
+    assert.match(w.state.feed[0].text, /withdrawn/);
+  });
+});
+
+describe("withdraw and cancel", () => {
+  const at = (status: Snapshot["auction"]["status"], lot: Partial<LotView> = {}) => {
+    const s = snapshot();
+    return hostControls({ ...s, auction: { ...s.auction, status }, current_lot: { ...LOT, ...lot } });
+  };
+  it("allows withdrawal only while the player has no bids", () => {
+    assert.equal(at("PLAYER_PRESENTED", { status: "PRESENTED" }).withdraw, true);
+    assert.equal(at("BIDDING_OPEN", { bid_count: 0 }).withdraw, true);
+    assert.equal(at("BIDDING_OPEN", { bid_count: 3 }).withdraw, false);
+    assert.equal(at("SOLD", { status: "SOLD" }).withdraw, false);
+  });
+  it("allows cancellation in any non-final state only", () => {
+    assert.equal(at("CONFIGURING").cancel, true);
+    assert.equal(at("BIDDING_OPEN").cancel, true);
+    assert.equal(at("COMPLETED").cancel, false);
+    assert.equal(at("CANCELLED").cancel, false);
+  });
+  it("explains rejected bids in plain language", () => {
+    assert.match(explainRejection("STALE_STATE", "x"), /Another franchise bid first/);
+    assert.equal(explainRejection("SOMETHING_NEW", "Server text"), "Server text");
   });
 });
 

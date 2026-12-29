@@ -247,6 +247,37 @@ def test_ai_reasoning_stays_private_in_solo(client, db):
 # Concurrency -------------------------------------------------------------------------------
 
 
+def test_live_auction_and_simulation_reads_are_never_cached(client):
+    """Phase 6C: browsers once reused bid history for up to 60 s from a private cache."""
+    host = new_user(client, "cache")
+    aid = solo(client, host).json()["auction"]["id"]
+    for path in (
+        f"/api/v1/auctions/{aid}/state",
+        f"/api/v1/auctions/{aid}/bids",
+        f"/api/v1/auctions/{aid}/events",
+        f"/api/v1/auctions/{aid}/results",
+        "/api/v1/auctions",
+        "/api/v1/simulations",
+        "/api/v1/simulation-batches",
+        "/api/v1/simulation-benchmarks",
+    ):
+        r = client.get(path, headers=bearer(host))
+        assert r.status_code == 200, (path, r.text)
+        assert r.headers["Cache-Control"] == "no-store", path
+    # Unauthenticated reads are refused and are not cacheable either.
+    r = client.get(f"/api/v1/auctions/{aid}/bids")
+    assert r.status_code == 401 and r.headers["Cache-Control"] == "no-store"
+    # Static catalogue data keeps its existing private caching.
+    assert (
+        client.get("/api/v1/seasons", headers=bearer(host))
+        .headers["Cache-Control"]
+        .startswith("private")
+    )
+
+
+# Concurrency -------------------------------------------------------------------------------
+
+
 def test_concurrent_solo_creations_stay_independent(client, db):
     token = new_user(client, "solo")
     from tests.conftest import ORIGIN_HEADERS  # noqa: F401  (same client headers as other tests)
