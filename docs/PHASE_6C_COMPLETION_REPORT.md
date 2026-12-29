@@ -91,4 +91,7 @@ Advancement stays manual, with the host presenting each player and opening biddi
 
 ## 10. Git
 
-Filled in after the push.
+- Feature commit: `d9288935cfbfd9cc7154ddde41c34e7dc553232f` (fast-forward `b39fbe0..d928893`, no force)
+- After the push, local `main`, `origin/main` and GitHub `refs/heads/main` all pointed to `d928893`.
+- No migration files changed and no Supabase files were added.
+- This section was recorded in a follow-up docs commit.
