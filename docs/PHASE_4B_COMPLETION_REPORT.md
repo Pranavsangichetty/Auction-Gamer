@@ -135,4 +135,9 @@ Pending your approval:
 
 ## 7. Git
 
-Filled in after the push.
+- **Phase 4B commit:** `ad3b0f78ce22a55583601f381f385b61278698bb` (`feat: connect CFAI to AI seats and add six personalities`), 13 files, on top of `5b9521a`.
+- **Before committing:** every staged file was in scope. The only migration change is the new `0006` file; no applied migration was modified. A secret scan of the staged diff found nothing, and no `.env`, PDF, HTML or dump file was staged. Changed files were normalised to LF, and the no-Oxford-comma check found one comment, which was fixed.
+- **Manifest:** regenerated. Existing entries change only for files modified in this phase.
+- **Push:** `git merge-base --is-ancestor origin/main HEAD` confirmed a fast-forward. A plain `git push origin main` (no force) reported `5b9521a..ad3b0f7  main -> main`.
+- **Hashes:** local `main`, `origin/main` and `git ls-remote origin refs/heads/main` all returned `ad3b0f78ce22a55583601f381f385b61278698bb`.
+- **Follow-up commit:** this section was filled in by `docs: record Phase 4B commit and push verification`, which changes only this report and the manifest.
