@@ -168,4 +168,9 @@ Phase 5C, after your approval:
 
 ## 10. Git
 
-Filled in after the push.
+- **Phase 5B commit:** `0829cb28a07515b3436ed1cd440e0426cf85f92b` (`feat: add bounded simulation batches and personality benchmarks`), 9 files, on top of `7e92e15`.
+- **Before committing:** every staged file was in scope. The only Alembic change is the newly added `0008` file; no applied migration was modified. A secret scan of the staged diff found nothing, and no `.env`, PDF, HTML or dump file was staged. Changed files were normalised to LF, and the no-Oxford-comma check found nothing.
+- **Manifest:** regenerated. Existing entries change only for files modified in this phase.
+- **Push:** `git merge-base --is-ancestor origin/main HEAD` confirmed a fast-forward. A plain `git push origin main` (no force) reported `7e92e15..0829cb2  main -> main`.
+- **Hashes:** local `main`, `origin/main` and `git ls-remote origin refs/heads/main` all returned `0829cb28a07515b3436ed1cd440e0426cf85f92b`.
+- **Follow-up commit:** this section was filled in by `docs: record Phase 5B commit and push verification`, which changes only this report and the manifest.
