@@ -36,7 +36,7 @@ from app.provenance.models import (
     PublishedFigure,
     SourceConflict,
 )
-from app.simulation.models import SimulationBatch, SimulationRun
+from app.simulation.models import SimulationBatch, SimulationBenchmarkReport, SimulationRun
 from app.users.models import User
 
 __all__ = [
@@ -70,6 +70,7 @@ __all__ = [
     "PublishedFigure",
     "Season",
     "SimulationBatch",
+    "SimulationBenchmarkReport",
     "SimulationRun",
     "SourceConflict",
     "User",

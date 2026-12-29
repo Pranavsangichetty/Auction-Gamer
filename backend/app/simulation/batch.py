@@ -282,8 +282,14 @@ def _replicates(runs: list[SimulationRun], mode: str) -> list[list[SimulationRun
     return [c for c in cycles.values() if len(c) == CYCLE]
 
 
-def reliability(runs: list[SimulationRun], mode: str, requested: int) -> dict:
-    reps = _replicates(runs, mode)
+def reliability(
+    runs: list[SimulationRun],
+    mode: str,
+    requested: int,
+    reps: list[list[SimulationRun]] | None = None,
+) -> dict:
+    """`reps` lets a combined benchmark supply cycles from several batches; None keeps 5C."""
+    reps = _replicates(runs, mode) if reps is None else reps
     assignment = {p: {} for p in PERSONALITY_ORDER}
     by_franchise: dict[str, list[dict]] = {}
     for run in runs:

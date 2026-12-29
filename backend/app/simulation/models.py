@@ -53,6 +53,26 @@ class SimulationBatch(Base):
         return self.requested_runs - self.completed_runs - self.failed_runs
 
 
+class SimulationBenchmarkReport(Base):
+    """A combined report over finished balanced batches. Batches are referenced, never copied."""
+
+    __tablename__ = "simulation_benchmark_reports"
+    __table_args__ = (
+        Index("ix_simulation_benchmark_reports_owner_created", "owner_user_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    owner_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    batch_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
+    compatibility_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    report: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    # Equal batch selections always produce an equal report and hash.
+    report_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class SimulationRun(Base):
     __tablename__ = "simulation_runs"
     __table_args__ = (

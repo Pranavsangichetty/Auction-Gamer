@@ -12,8 +12,8 @@ from app.auth.dependencies import CurrentPrincipal, DbSession
 from app.core.clock import utc_now
 from app.core.errors import AppError
 from app.simulation import batch as batches
-from app.simulation import runner
-from app.simulation.models import SimulationBatch, SimulationRun
+from app.simulation import benchmark, runner
+from app.simulation.models import SimulationBatch, SimulationBenchmarkReport, SimulationRun
 
 router = APIRouter(tags=["simulations"])
 
@@ -236,3 +236,75 @@ def one_batch(batch_id: uuid.UUID, principal: CurrentPrincipal, db: DbSession):
     if b is None or (b.owner_user_id != principal.user.id and not is_admin(principal.user)):
         raise AppError("NOT_FOUND", "Simulation batch not found", 404)
     return _batch_view(db, b)
+
+
+# Combined benchmark reports (Phase 5D) ----------------------------------------------------
+
+
+class CreateBenchmark(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    # Bounds are checked in benchmark.load_batches for a clear error code.
+    batch_ids: list[uuid.UUID] = Field(min_length=1, max_length=50)
+
+
+def _report_view(r: SimulationBenchmarkReport) -> dict:
+    return {
+        "id": str(r.id),
+        "batch_ids": r.batch_ids,
+        "created_at": r.created_at,
+        "compatibility_sha256": r.compatibility_sha256,
+        "report_sha256": r.report_sha256,
+        "report": r.report,
+    }
+
+
+@router.post("/simulation-benchmarks", status_code=status.HTTP_201_CREATED)
+def create_benchmark(body: CreateBenchmark, principal: CurrentPrincipal, db: DbSession):
+    selected = benchmark.load_batches(db, body.batch_ids, principal.user)
+    report = benchmark.build(db, selected)
+    db.rollback()  # building is read-only; only the report row is written below
+    row = SimulationBenchmarkReport(
+        owner_user_id=principal.user.id,
+        batch_ids=[str(b.id) for b in selected],
+        compatibility_sha256=benchmark.report_hash(report["compatibility"]),
+        report=report,
+        report_sha256=benchmark.report_hash(report),
+        created_at=utc_now(),
+    )
+    db.add(row)
+    db.commit()
+    return _report_view(row)
+
+
+@router.get("/simulation-benchmarks")
+def my_benchmarks(
+    principal: CurrentPrincipal,
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+):
+    rows = db.scalars(
+        select(SimulationBenchmarkReport)
+        .where(SimulationBenchmarkReport.owner_user_id == principal.user.id)
+        .order_by(SimulationBenchmarkReport.created_at.desc())
+        .limit(limit)
+    ).all()
+    return {
+        "benchmarks": [
+            {
+                "id": str(r.id),
+                "batch_ids": r.batch_ids,
+                "created_at": r.created_at,
+                "cycles_used": r.report["cycles_used"],
+                "sufficient_for_intervals": r.report["sufficient_for_intervals"],
+            }
+            for r in rows
+        ]
+    }
+
+
+@router.get("/simulation-benchmarks/{report_id}")
+def one_benchmark(report_id: uuid.UUID, principal: CurrentPrincipal, db: DbSession):
+    r = db.get(SimulationBenchmarkReport, report_id)
+    if r is None or (r.owner_user_id != principal.user.id and not is_admin(principal.user)):
+        raise AppError("NOT_FOUND", "Benchmark report not found", 404)
+    return _report_view(r)
