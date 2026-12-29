@@ -60,6 +60,11 @@ class Settings(BaseSettings):
     auction_ws_poll_seconds: float = Field(default=1.0, ge=0.1, le=60)
     # CFAI: AI seats bid automatically on the clock leaseholder after expired lots are closed.
     cfai_autobid_enabled: bool = True
+    # Simulation batches run inside the request, so both limits bound the work per request.
+    # Runs per batch can be lowered but never raised above 20.
+    simulation_batch_max_runs: int = Field(default=20, ge=1, le=20)
+    # Total lots simulated by one batch (runs x lots per run).
+    simulation_batch_max_lot_runs: int = Field(default=4000, ge=1, le=40_000)
 
     @field_validator("cors_allowed_origins", "trusted_origins", "allowed_hosts", mode="before")
     @classmethod

@@ -1,6 +1,6 @@
 # Project File Manifest
 
-SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 5A (2026-12-29). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
+SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 5B (2026-12-29). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
 - `.env.example` — `20257c528d73bce8f2d46c93415d99a1b1c82906dd36f7cecc8eb8111d38e8a6`
 - `.gitattributes` — `ff179429193c279ace0a4362ff43478a8412390160a4a29843c1a31a191a5c42`
 - `.gitignore` — `d787b5a36b88a41c5e13a40a98e595662b12e6c2630899a349c69034056c8762`
@@ -19,6 +19,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/alembic/versions/20261229_0005_realtime_hardening.py` — `12ab937a608badddeeb048e34c3f916e9d50cba685ddd9413142bd76331c0847`
 - `backend/alembic/versions/20261229_0006_cfai_decisions.py` — `81955c020d6e9fc99b3478cc35e48d929251bffc850fe018991e68130af13777`
 - `backend/alembic/versions/20261229_0007_simulation_runs.py` — `f6677f368b2e5cc71b5efd9bb2969c26176316c3d4b4b54fc0d3e152f6ebba16`
+- `backend/alembic/versions/20261229_0008_simulation_batches.py` — `379fe81e0648faf23f7c74c84f6cb63f705444833d328336bbe13f251943e018`
 - `backend/app/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/api/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/api/v1/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
@@ -56,7 +57,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/cfai/router.py` — `8660507304531fb2e7da47a2419bb86a9cef2835a4a0b85726b0353fc47ee4ab`
 - `backend/app/core/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/core/clock.py` — `17e4d93ea5e48c14745725efed9117a4190a2c65a2a07800db9569b07ac2748c`
-- `backend/app/core/config.py` — `09b74707b1b50829818a6adff6f6018c37c3d361afeba8cac9544483e85f3876`
+- `backend/app/core/config.py` — `3b2dae4aa3a040fad8fcd0d8b7eee1e37f84a8c7a42a3a113dd011d37094e85f`
 - `backend/app/core/errors.py` — `d2d89d764e6d9d802f77dea09a0070d8721297067dc3093a9c3ebb6a2ff46476`
 - `backend/app/core/logging.py` — `b3e37ad86523132b8602cfd4b20633218ef9d585e99aa6377003b745900bf49d`
 - `backend/app/core/middleware.py` — `ef959705fb3293a34cd9efbec363cbe9b1618ec62527f2a6c251a7380e9804d0`
@@ -86,7 +87,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/data_import/validators/dataset_2025.py` — `e5a66ab78efde9ff969c763251fb7b2aad8c41011379add3242bd98e95b87bb4`
 - `backend/app/db/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/db/base.py` — `db65645ff79e00debe614083e2f5f4a487450a15f155f9b6880df7a3262a10f9`
-- `backend/app/db/models.py` — `a6a20ecee9f28e7b8eb67d5927c7cebce2f7a27daeb26d5119cb9db3532b2c0d`
+- `backend/app/db/models.py` — `ddc7568a0c7f3c566fa28a646c00beaed7d08b4464a8f82ba9a7091447fce341`
 - `backend/app/db/session.py` — `99d96257b1fd9207d7c0f8284a37aeee326bd53837567279e5abfa85800316d9`
 - `backend/app/main.py` — `ad061744e941b0712406f074e008f361375bb8340d6ec7d4bd3cbb79a3f6e258`
 - `backend/app/provenance/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
@@ -95,8 +96,9 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/seasons/eligibility.py` — `b580f5ad1c4df80dc60c3d32fefe82d3ddde515dfa56487590d4a94d7528f85c`
 - `backend/app/seasons/router.py` — `dd88408f0ea39344b693b6bb5285e6ca4a81a6e5de6ebf5f1a865008776c3ba2`
 - `backend/app/simulation/__init__.py` — `02042b7774a3a1883b204b42a6289f43ba7f0f6cb3d47d9832c1f23cc77c7b2b`
-- `backend/app/simulation/models.py` — `04b2cd3c7fe902c9e48ac2bb968cad20cf8694ec11c42b958dff4bfb8b4ef013`
-- `backend/app/simulation/router.py` — `7c2b455ebe8d499916a675c12fa8bfa0cabe86ba4972a9b0c7e7504610d19314`
+- `backend/app/simulation/batch.py` — `792111bbc1a80805861367648b2b4c7e4c3a907e204aed41b0911a1fddafcdc5`
+- `backend/app/simulation/models.py` — `6648364233d405156f5cab370c53c916420bb846161e2f59abe2a4c99ca3bd0f`
+- `backend/app/simulation/router.py` — `9400be3a472f00d5b80c920a20f62ac994cff9525fea114f876237098ea0d6d8`
 - `backend/app/simulation/runner.py` — `9f7171d3afefaae3bc7b0d57f7bafb5995a1a2ea82845718fce9a514a652faed`
 - `backend/app/users/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/users/models.py` — `cd53e724ac17157a9eb5ee52eb8da88bf6557125184a6ad0408f631d926fab16`
@@ -119,6 +121,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/tests/test_season_2025.py` — `997f12f36de6c0230e3a3c68cb533b046d23b552e0ac5760e67394aa100e8f3f`
 - `backend/tests/test_seasons.py` — `ead081682608cbdee4ad0b2f8084a131b107ea8014665492b4695f9d7158b894`
 - `backend/tests/test_simulation.py` — `5cfbd12856510243bb2475890fa6e2c9e3cfa6de3569b83123006a7c3f22d8c2`
+- `backend/tests/test_simulation_batch.py` — `75f4337ca8664e84349098bc89b4deb0eaac30dec72813c786f9c64de4d86357`
 - `backend/uv.lock` — `683cae3daf333b83838a84a082b84b990444277619a4f9ee7344dfbf5aaedf38`
 - `data/ipl_2025/README.md` — `aad620c997ae0d683bf169583a6c6be279b5ba0a0cd886ea0a76bf28ee462a56`
 - `data/ipl_2025/auction_list_2025.csv` — `abe47d6b17ad14a4a3f6327848d594c6302b15b985cb77f58129ca1acf6fe73b`
@@ -166,6 +169,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `docs/PHASE_4B_COMPLETION_REPORT.md` — `a0e27464e449968c434041dcd754bbbfe11c1ca2e861c7f3540e9ce83c5ed125`
 - `docs/PHASE_4C_COMPLETION_REPORT.md` — `6c0ec9f22a360f0b0cd6f1376ccf29d251cf50b4c89a218eea7aa4e957a729e3`
 - `docs/PHASE_5A_COMPLETION_REPORT.md` — `ad65c62fc6710cbb679660168c2a40403cf309cd2a2c3e228551e40092675d0b`
+- `docs/PHASE_5B_COMPLETION_REPORT.md` — `9fd110222ff7eccdaa5f75c6f8cfd2bc2dac2f0a2ce8f7cbfce02a52fb8dd801`
 - `docs/PROJECT_VISION.md` — `e8c228940b922553dea833149e33240eda00cd36f88fb97a2ce378880d486ec3`
 - `docs/SECURITY.md` — `e8ff1c4f75c9cc9d95989e13e27b1b91596ca886a5b19d8c6aa23dc106e17cee`
 - `docs/TESTING.md` — `f5f8d2a59389977322056feb2e82914b7b4502b7e7f427f565cda0b8a99e6ca4`
