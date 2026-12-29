@@ -150,6 +150,48 @@ def create_auction(body: CreateAuction, principal: CurrentPrincipal, db: DbSessi
     return _state(db, auction.id, principal)
 
 
+class CreateSoloAuction(BaseModel):
+    """One human franchise (the caller) against the other nine as AI."""
+
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=3, max_length=80)
+    franchise_code: FranchiseCode
+    season_year: int | None = Field(default=None, ge=2008, le=2100)
+    rule_mode: RuleMode = "SIMULATION"
+    ruleset_code: str | None = Field(default=None, max_length=64, pattern=r"^[A-Z0-9_]+$")
+    ruleset_version: int | None = Field(default=None, ge=1, le=10_000)
+    assumption_preset: str | None = Field(default=None, max_length=64)
+    rule_overrides: dict[str, Any] = Field(default_factory=dict, max_length=20)
+    # Optional AI franchise code to CFAI personality; omitted seats keep the seat default.
+    personalities: dict[FranchiseCode, Annotated[str, Field(pattern="^[A-Z_]{3,64}$")]] = Field(
+        default_factory=dict, max_length=9
+    )
+
+
+@router.post("/auctions/solo", status_code=status.HTTP_201_CREATED)
+def create_solo(body: CreateSoloAuction, principal: CurrentPrincipal, db: DbSession):
+    from app.auctions import solo
+
+    auction = solo.create_solo_auction(
+        db,
+        principal.user,
+        body.name,
+        body.franchise_code,
+        utc_now(),
+        season_year=body.season_year,
+        rule_mode=body.rule_mode,
+        assumption_preset=body.assumption_preset,
+        rule_overrides=body.rule_overrides,
+        ruleset_code=body.ruleset_code,
+        ruleset_version=body.ruleset_version,
+        personalities={k.upper(): v for k, v in body.personalities.items()},
+    )
+    _commit(db, auction.id)
+    return _state(db, auction.id, principal) | {
+        "ai_seats": solo.solo_summary(db, auction.id, principal.user)
+    }
+
+
 @router.get("/auctions")
 def my_auctions(principal: CurrentPrincipal, db: DbSession):
     seated = select(AuctionParticipant.auction_id).where(

@@ -368,6 +368,12 @@ def _seat(
     return participant
 
 
+def _require_not_solo(auction: Auction) -> None:
+    """A Solo auction's seats are fixed at creation: one human host and nine AI franchises."""
+    if auction.mode == "SOLO":
+        raise AppError("SOLO_SEATS_FIXED", "Seats in a Solo auction cannot change", 409)
+
+
 def join(
     db: Session,
     auction_id: uuid.UUID,
@@ -381,6 +387,7 @@ def join(
         raise _not_found()  # wrong code looks the same as a missing auction
     if auction.status not in lifecycle.PRE_LOCK:
         raise AppError("AUCTION_LOCKED", "Seats are locked", 409)
+    _require_not_solo(auction)
     return _seat(db, auction, user, _franchise_by_code(db, franchise_code), now)
 
 
@@ -391,6 +398,7 @@ def host_take_seat(
     require_host(auction, host)
     if auction.status not in lifecycle.PRE_LOCK:
         raise AppError("AUCTION_LOCKED", "Seats are locked", 409)
+    _require_not_solo(auction)
     return _seat(db, auction, host, _franchise_by_code(db, franchise_code), now)
 
 
@@ -436,6 +444,7 @@ def remove_participant(
         require_host(auction, actor)
     if auction.status not in lifecycle.PRE_LOCK:
         raise AppError("AUCTION_LOCKED", "Seats cannot change after the auction locks", 409)
+    _require_not_solo(auction)
     payload = _seat_payload(db, participant)
     db.delete(participant)
     db.flush()

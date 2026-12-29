@@ -1,6 +1,6 @@
 # Project File Manifest
 
-SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 5D (2026-12-29). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
+SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 6A (2026-12-29). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
 - `.env.example` — `20257c528d73bce8f2d46c93415d99a1b1c82906dd36f7cecc8eb8111d38e8a6`
 - `.gitattributes` — `ff179429193c279ace0a4362ff43478a8412390160a4a29843c1a31a191a5c42`
 - `.gitignore` — `d787b5a36b88a41c5e13a40a98e595662b12e6c2630899a349c69034056c8762`
@@ -31,10 +31,11 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/auctions/lifecycle.py` — `decfbf1116845165b86bbc099849d051fc942c3bb649ce9aadcf1502c083903a`
 - `backend/app/auctions/models.py` — `634f8180a6dcb68f464e446dc3ad6d27964c5b1828070ea4c9c8f6bbd1215108`
 - `backend/app/auctions/realtime.py` — `00b71da1d6ede932abdd11770177cd13e3ac7858e22fbbfa18383cd979806aea`
-- `backend/app/auctions/router.py` — `5186a52d788532861ba900d7245ae703b4a1fbe179c8ff143d08452c0f3b97b2`
+- `backend/app/auctions/router.py` — `6c5643e034ac3231c43ac4e7b0e45df5f337a2f6bd2e34bd2f08798cb120b9b2`
 - `backend/app/auctions/rules.py` — `a1e17efcd2b0c2aa06ae117eebed3408bc9e360d3a0fb0000e9277b69f2dd833`
-- `backend/app/auctions/service.py` — `944912d23d78749fa311c1df681b8ad736cf0b52e0b7440f4ae15a91e87db94d`
+- `backend/app/auctions/service.py` — `b2dc3f3dc3066505b650b73f991b75c9c50cbcbd2200b594fa02b329295a46ca`
 - `backend/app/auctions/snapshot.py` — `35bc0645676e2532b28170251e511d330a6d9261d7b186dd5c3b8f3b7914fbe5`
+- `backend/app/auctions/solo.py` — `129933ade28d371c834dc3e95b6ba7e3569950f01e2e9de5c53f81f6b05104fe`
 - `backend/app/auctions/worker.py` — `bd8d456bace44fbfe3473748a163f83fd61c57023b63ce98e81e537fb660e773`
 - `backend/app/auth/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/auth/dependencies.py` — `d9ad6ea565099f7b836434558f31d615a5e4dfd6e1f78d006822c74457b0df91`
@@ -127,6 +128,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/tests/test_simulation_batch.py` — `75f4337ca8664e84349098bc89b4deb0eaac30dec72813c786f9c64de4d86357`
 - `backend/tests/test_simulation_benchmark.py` — `05295fa907fad08641830dfbfef6f77e09e36041457bbfe4ee993dece262672c`
 - `backend/tests/test_simulation_stats.py` — `86228b00af18ae88cbc1a889d878ce5414ddd02ed564765ebd4777d795cf391c`
+- `backend/tests/test_solo_auction.py` — `11fc32d51bade4304de4e71230e9725b2b07e03b80012eaf3f7ac02890193664`
 - `backend/uv.lock` — `683cae3daf333b83838a84a082b84b990444277619a4f9ee7344dfbf5aaedf38`
 - `data/ipl_2025/README.md` — `aad620c997ae0d683bf169583a6c6be279b5ba0a0cd886ea0a76bf28ee462a56`
 - `data/ipl_2025/auction_list_2025.csv` — `abe47d6b17ad14a4a3f6327848d594c6302b15b985cb77f58129ca1acf6fe73b`
@@ -177,6 +179,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `docs/PHASE_5B_COMPLETION_REPORT.md` — `b035b7d10c3f865607b5012569a8562f581a5c5fba852144a62dcebbc51b40cc`
 - `docs/PHASE_5C_COMPLETION_REPORT.md` — `69c77e1ded1668955ac57fd8f7594f0773a9ae6887ad2af16519f2ab92e48d81`
 - `docs/PHASE_5D_COMPLETION_REPORT.md` — `118a07e6c15570b2e88d23315fc38590e42f89d94624c86a2ab748bb5cc2dcc5`
+- `docs/PHASE_6A_COMPLETION_REPORT.md` — `55ef85b3e9b177a17bcf25a2c366353cf0c85ad1ce5dc02745b93f18d4b088ef`
 - `docs/PROJECT_VISION.md` — `e8c228940b922553dea833149e33240eda00cd36f88fb97a2ce378880d486ec3`
 - `docs/SECURITY.md` — `e8ff1c4f75c9cc9d95989e13e27b1b91596ca886a5b19d8c6aa23dc106e17cee`
 - `docs/TESTING.md` — `f5f8d2a59389977322056feb2e82914b7b4502b7e7f427f565cda0b8a99e6ca4`
