@@ -153,4 +153,9 @@ This was done with the real API (`uvicorn`, server clock and CFAI on) and the Ne
 
 ## 7. Git
 
-Filled in after the push.
+- **Phase 6B commit:** `b20a75cffa232007e45832690fd090d6ede9cc5f` (`feat: add playable Solo auction interface`), 14 files, on top of `208a50b`.
+- **Before committing:** every staged file was in scope. No backend, migration, `.env`, build output, `node_modules`, screenshot or Supabase file was staged and no applied migration was modified. A secret scan of the staged diff found nothing. Changed files were normalised to LF, and the no-Oxford-comma check prompted one rewording in this report.
+- **Manifest:** regenerated. Existing entries change only for files modified in this phase.
+- **Push:** `git merge-base --is-ancestor origin/main HEAD` confirmed a fast-forward. A plain `git push origin main` (no force) reported `208a50b..b20a75c  main -> main`.
+- **Hashes:** local `main`, `origin/main` and `git ls-remote origin refs/heads/main` all returned `b20a75cffa232007e45832690fd090d6ede9cc5f`.
+- **Follow-up commit:** this section was filled in by `docs: record Phase 6B commit and push verification`, which changes only this report and the manifest.
