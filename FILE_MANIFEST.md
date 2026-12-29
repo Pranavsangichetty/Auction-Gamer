@@ -1,6 +1,6 @@
 # Project File Manifest
 
-SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 3.1 (2026-12-29). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
+SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 4A (2026-12-29). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
 - `.env.example` — `20257c528d73bce8f2d46c93415d99a1b1c82906dd36f7cecc8eb8111d38e8a6`
 - `.gitattributes` — `ff179429193c279ace0a4362ff43478a8412390160a4a29843c1a31a191a5c42`
 - `.gitignore` — `d787b5a36b88a41c5e13a40a98e595662b12e6c2630899a349c69034056c8762`
@@ -44,6 +44,9 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/catalog/models.py` — `5a77359f30f3e012e876ceeed55d4b72e3777dae273e8e40b41de28aa80aff27`
 - `backend/app/catalog/router.py` — `d8a4fc2c79e93ce31b40e4afee941ca75a9c60308583ca326d362444658b896b`
 - `backend/app/catalog/schemas.py` — `d405f305553d7d6bd76bb3e1174ac5c8f7e69d81346d7ef5c8fb7bf0a7ac7795`
+- `backend/app/cfai/__init__.py` — `dd329f4b1eb7a0c9ad0dc647d2c86181f136a79cd4c7a913cf62f9177d1ade09`
+- `backend/app/cfai/context.py` — `4eef821f8dbaaf17fa29ac95aaaa79f9b5d342eff05fc91246cfa75fb1072e7e`
+- `backend/app/cfai/engine.py` — `4a045905ee756b0c81a699455bb20468717035ff1340dda29ddf8ad84c747989`
 - `backend/app/core/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/core/clock.py` — `17e4d93ea5e48c14745725efed9117a4190a2c65a2a07800db9569b07ac2748c`
 - `backend/app/core/config.py` — `ec43f34ecf8552ae65b409c8039db2d31b9463490cffeaaed197133f729db08b`
@@ -94,6 +97,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/tests/test_auth.py` — `7aed137356b61711ccd3fe5b6daa665a168539ddcb9a5baca1e9ad910bf842c7`
 - `backend/tests/test_catalog_api.py` — `a19997e5cc71288bb3fe8639215c17986faec6f0f0b56c663c62f486d73166d6`
 - `backend/tests/test_catalog_data.py` — `13ec3b7669a49cf04656f09a08e253f4908366214589caf27d35f2d3c97c51fe`
+- `backend/tests/test_cfai_engine.py` — `0c28ab3628cf923e0b1c40a356357040ddf95bae05012cc64c74596688c78512`
 - `backend/tests/test_config.py` — `409f98f0a86907be3dfcab4110ade97af31733746a7f66129c54c2232adbf69a`
 - `backend/tests/test_health.py` — `5595509afd9f0e1299087ad1f4c8df65e9422b7f5ecb00d467b5897135e1f23d`
 - `backend/tests/test_normalizers.py` — `632f45353aa2a51733808e50fdd0985fbe396a62490ced28bcb8c22b37cbb576`
@@ -144,6 +148,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `docs/PHASE_3_1_COMPLETION_REPORT.md` — `e116296446922c2179e4e376399b1731a8414fed85666b02437e09bd199989eb`
 - `docs/PHASE_3_2_COMPLETION_REPORT.md` — `48aa30f636d9c6c8ffd218ee16ac02af92ce283fc9e665b774029fb7c938ba96`
 - `docs/PHASE_3_COMPLETION_REPORT.md` — `b4e49313fcd6d41d530025cb4492a1f28b9bdeb37cedc861614c49ccbb1b3873`
+- `docs/PHASE_4A_COMPLETION_REPORT.md` — `493519447fbd974487279fc38027b771079efacd7013a89918b6239a5df02aa0`
 - `docs/PROJECT_VISION.md` — `e8c228940b922553dea833149e33240eda00cd36f88fb97a2ce378880d486ec3`
 - `docs/SECURITY.md` — `e8ff1c4f75c9cc9d95989e13e27b1b91596ca886a5b19d8c6aa23dc106e17cee`
 - `docs/TESTING.md` — `f5f8d2a59389977322056feb2e82914b7b4502b7e7f427f565cda0b8a99e6ca4`
