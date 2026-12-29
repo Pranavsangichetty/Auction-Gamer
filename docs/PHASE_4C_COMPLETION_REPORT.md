@@ -116,4 +116,9 @@ Pending your approval:
 
 ## 8. Git
 
-Filled in after the push.
+- **Phase 4C commit:** `9f2b14aa897fa1f837d02af1b081cf117cec58c6` (`feat: add host AI personality controls and private decision history`), 7 files, on top of `765a527`.
+- **Before committing:** every staged file was in scope. No migration file was staged or modified. A secret scan of the staged diff found nothing, and no `.env`, PDF, HTML or dump file was staged. Changed files were normalised to LF, and the no-Oxford-comma check prompted one rewording in this report.
+- **Manifest:** regenerated. Existing entries change only for files modified in this phase.
+- **Push:** `git merge-base --is-ancestor origin/main HEAD` confirmed a fast-forward. A plain `git push origin main` (no force) reported `765a527..9f2b14a  main -> main`.
+- **Hashes:** local `main`, `origin/main` and `git ls-remote origin refs/heads/main` all returned `9f2b14aa897fa1f837d02af1b081cf117cec58c6`.
+- **Follow-up commit:** this section was filled in by `docs: record Phase 4C commit and push verification`, which changes only this report and the manifest.
