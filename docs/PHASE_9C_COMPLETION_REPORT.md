@@ -196,4 +196,13 @@ I checked `tournament-in-progress.png` myself:
 
 ## 14. Git
 
-GIT_PLACEHOLDER
+- Feature commit: `9de79adfd8ccd2ddc17d70456ad5f91d1f8f6944` (fast-forward `f4c4a75..9de79ad`, no force).
+- The commit has 18 files:
+  - the new migration `0010_tournaments`
+  - the new `app/tournaments` package and its tests
+  - router and model registration and the no-store fix
+  - the frontend route, page, helpers, tests and dashboard entry
+  - the browser steps, this report and the regenerated `FILE_MANIFEST.md`
+- No existing migration, Supabase file, binary or new dependency is included. The secret scan of the staged diff found nothing.
+- After the manifest was regenerated, ruff, format, lint, typecheck and unit tests (79 of 79) were rerun and passed.
+- This section was recorded in a follow-up docs commit, and synchronisation was verified after that push.
