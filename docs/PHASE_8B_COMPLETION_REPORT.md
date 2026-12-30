@@ -176,4 +176,7 @@ A per-card overflow check was added so the second issue cannot recur unnoticed.
 
 ## 12. Git
 
-Filled in after the push.
+- Feature commit: `f91e0baf4d894c2a1dfbe24d2d790e12cd65e685` (fast-forward `eb6677c..f91e0ba`, no force)
+- After the push, local `main`, `origin/main` and GitHub `refs/heads/main` all pointed to `f91e0ba`.
+- The diff contains no migration, Supabase or binary files. The only secret-like match is the throwaway browser-test password, the same one `solo.e2e.mjs` already uses against the isolated test database. Screenshots stay local in the gitignored `frontend/e2e/artifacts/`.
+- This section was recorded in a follow-up docs commit.
