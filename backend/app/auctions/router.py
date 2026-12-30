@@ -31,6 +31,9 @@ from app.auctions.snapshot import build_snapshot
 from app.auth.dependencies import CurrentPrincipal, DbSession
 from app.catalog.models import Franchise, Player
 from app.core.clock import utc_now
+from app.core.config import get_settings
+from app.core.errors import AppError
+from app.core.rate_limit import auth_rate_limiter
 
 router = APIRouter(tags=["auctions"])
 
@@ -87,6 +90,19 @@ class RoomLookup(BaseModel):
     join_code: str = Field(min_length=4, max_length=16, pattern=r"^\s*[A-Za-z0-9]+\s*$")
 
 
+def _limit_room_code(user_id: uuid.UUID) -> None:
+    """Cap room code attempts per user so codes cannot be guessed by brute force."""
+    s = get_settings()
+    allowed, retry = auth_rate_limiter.hit(
+        f"room-code:{user_id}", s.room_code_rate_limit_attempts, s.login_rate_limit_window_seconds
+    )
+    if not allowed:
+        raise AppError(
+            "RATE_LIMITED", "Too many room code attempts. Try again later", 429,
+            {"Retry-After": str(retry)},
+        )  # fmt: skip
+
+
 @router.post("/auctions/rooms/lookup")
 def lookup_room(body: RoomLookup, principal: CurrentPrincipal, db: DbSession):
     """Resolve a shared room code to a seat preview so a signed-in user can pick a seat.
@@ -94,6 +110,7 @@ def lookup_room(body: RoomLookup, principal: CurrentPrincipal, db: DbSession):
     POST keeps the code out of URLs and access logs. Joining still goes through /join, which
     re-checks the code, the lifecycle and every seat rule under the auction row lock.
     """
+    _limit_room_code(principal.user.id)
     return service.room_preview(db, body.join_code)
 
 
@@ -255,6 +272,7 @@ def configure(
 
 @router.post("/auctions/{auction_id}/join", status_code=status.HTTP_201_CREATED)
 def join(auction_id: uuid.UUID, body: JoinAuction, principal: CurrentPrincipal, db: DbSession):
+    _limit_room_code(principal.user.id)
     service.join(db, auction_id, principal.user, body.join_code, body.franchise_code, utc_now())
     _commit(db, auction_id)
     return _state(db, auction_id, principal)

@@ -1,13 +1,16 @@
 # Project File Manifest
 
 SHA-256 checksums of every git-tracked file except this manifest. Regenerated after Phase 9A (2026-12-30). Original starter-pack checksums of files changed in Phase 0.1 are recorded in `docs/PHASE_0_1_DECISION_REPORT.md` section 7.
+- `.dockerignore` — `250c607d03983ac7bb00bac14c80af88ae763179b99cea3ea221e00caabe00a1`
 - `.env.example` — `20257c528d73bce8f2d46c93415d99a1b1c82906dd36f7cecc8eb8111d38e8a6`
+- `.env.production.example` — `95846d3eacf665fd66b287cc146ba45bcf3b90c234c3fcd0176919928eb1afd3`
 - `.gitattributes` — `ff179429193c279ace0a4362ff43478a8412390160a4a29843c1a31a191a5c42`
-- `.gitignore` — `d787b5a36b88a41c5e13a40a98e595662b12e6c2630899a349c69034056c8762`
+- `.gitignore` — `9a966207c9a04dca0c3b9b45f0bfcdb79a5be7ed391b3123af0dba4d70cda541`
 - `CORTEX_CODE_PROMPT.md` — `5bcb51940175736d8dce3a473d710035b947eca50602ef0b8b1e9fe96322d36c`
-- `README.md` — `b447d816fa67bb5223a15b7cc9dec300fe4a7d54fd3ff09a2d4af0c41ee6465e`
+- `README.md` — `d9d4058235df9f3a319bd7177dce64f611c9b3747d986454d354bfc8c4488abb`
 - `assets/README.md` — `67882c9e9d7a0c2b2f908b8e5f77618ea6b11faa6f4bc4baa85608dd858666e7`
 - `backend/.env.example` — `5f1be9423316a085514ba02213c437682a918b8cb145ce39b3c298554ef52e18`
+- `backend/Dockerfile` — `0b0446b93857b011620351dae3010ae4d73a67376fd447fca22f28cd30f74557`
 - `backend/README.md` — `cec591908fc213a808580b7bbc50755abfccb0f6a751c73fbca31c0622d7cfff`
 - `backend/alembic.ini` — `f371d66a04ace87a8f2e8a97ecf90ca1953f75763d9ef07a40f22f5f527d97a2`
 - `backend/alembic/env.py` — `a753717973d5602dc032d817552919e6fdff922b13ed5eb7d1ca0ad6f04de1ea`
@@ -32,8 +35,8 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/auctions/final_results.py` — `23c0c666abc9929596dd2b7a240ba0e50ad70f2f007de40871aabba4791dbfef`
 - `backend/app/auctions/lifecycle.py` — `decfbf1116845165b86bbc099849d051fc942c3bb649ce9aadcf1502c083903a`
 - `backend/app/auctions/models.py` — `634f8180a6dcb68f464e446dc3ad6d27964c5b1828070ea4c9c8f6bbd1215108`
-- `backend/app/auctions/realtime.py` — `00b71da1d6ede932abdd11770177cd13e3ac7858e22fbbfa18383cd979806aea`
-- `backend/app/auctions/router.py` — `6c7541df310086aff8a91332afc4f641fcdae265cf17843a141ece41b7a04022`
+- `backend/app/auctions/realtime.py` — `cbc9880a9fb9b840f9d75bb7f77ef2363bdd87369b5bf9dba85530bc7ee29a96`
+- `backend/app/auctions/router.py` — `de904d116229924dfff8c842d2c017194e9c8f7bce1330041d3b2635d3b2787e`
 - `backend/app/auctions/rules.py` — `a1e17efcd2b0c2aa06ae117eebed3408bc9e360d3a0fb0000e9277b69f2dd833`
 - `backend/app/auctions/service.py` — `18ba7aa8d98ba003732fdc06b11ba8f9d376602c7492ffec9b0ba9b432f5aab0`
 - `backend/app/auctions/snapshot.py` — `35bc0645676e2532b28170251e511d330a6d9261d7b186dd5c3b8f3b7914fbe5`
@@ -61,8 +64,8 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/cfai/router.py` — `8660507304531fb2e7da47a2419bb86a9cef2835a4a0b85726b0353fc47ee4ab`
 - `backend/app/core/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/core/clock.py` — `17e4d93ea5e48c14745725efed9117a4190a2c65a2a07800db9569b07ac2748c`
-- `backend/app/core/config.py` — `3b2dae4aa3a040fad8fcd0d8b7eee1e37f84a8c7a42a3a113dd011d37094e85f`
-- `backend/app/core/errors.py` — `d2d89d764e6d9d802f77dea09a0070d8721297067dc3093a9c3ebb6a2ff46476`
+- `backend/app/core/config.py` — `ba943b651b7e56d15305b0a0c9f297496dae8d8001b655c198638158a153fe26`
+- `backend/app/core/errors.py` — `4cd16240779b35a32817247788d8387b811cf7bb43f4d12a6fafb231c86182ed`
 - `backend/app/core/logging.py` — `b3e37ad86523132b8602cfd4b20633218ef9d585e99aa6377003b745900bf49d`
 - `backend/app/core/middleware.py` — `5c5a8ccadffe2e3014028910ce0cea8923c693ad1421126e0031dc2568cf27ae`
 - `backend/app/core/rate_limit.py` — `4ad0b6bcb05530584fe6455ee270b74d4475b0e55174e1e70684caba6aa19559`
@@ -131,6 +134,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/tests/test_live_rooms.py` — `2901742ae50068d2c8892aefeacc5fe95f632f6796c00b462aba0e794c791b85`
 - `backend/tests/test_normalizers.py` — `632f45353aa2a51733808e50fdd0985fbe396a62490ced28bcb8c22b37cbb576`
 - `backend/tests/test_passwords.py` — `100b5370d3fdc0559c028d047d3f6640f2856fc1a50e5831eaeeb4981605400d`
+- `backend/tests/test_production_readiness.py` — `53aba56b37cf6884991fff55defd4bd55257e5136a8ccb0cb216f2c9ccda4a88`
 - `backend/tests/test_realtime_hardening.py` — `53c35104885d862a5006f8cd9a3d055d03caa8067c2fafa10de5e93e936c6405`
 - `backend/tests/test_rooms.py` — `cb7e48b019e62fa946bbc9e5b2477bb370109179cd59963b14aa1d57fca81f2d`
 - `backend/tests/test_season_2025.py` — `997f12f36de6c0230e3a3c68cb533b046d23b552e0ac5760e67394aa100e8f3f`
@@ -167,6 +171,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `data/ipl_2026/templates/players_template.csv` — `88d744bdde4e602d7163849f85d3e23f0707527d2e77df041ec15ea9f73bd2f9`
 - `data/ipl_2026/templates/released_players_template.csv` — `6fc6cbb58c6e21b9d982dfa1da43ba07fec6dd0e650ba28e53795aca0074d38a`
 - `data/ipl_2026/templates/retained_players_template.csv` — `1425c920b25aad38568af24747093bed2447f3f04e5f3b5b5e31e755c66ac6ed`
+- `docker-compose.prod.yml` — `d3f3935582c485bee4c714f758df975a8b34e5014610fb4d233452bd0ea9ae8d`
 - `docker-compose.yml` — `74cefc3bc4b327ba74a47330dfbe35fa9a5398bc68986b6bc85a752b82c839d5`
 - `docs/3D_EXPERIENCE.md` — `3da5e723795dcdd387c0dd22beb420e282a262e62103fae247fa09162b61a7d6`
 - `docs/AI_SIMULATION_LAB.md` — `7198cff291800c62f0c42d6d01c21fa60f4b9af87e745c5c372560e95149f9dc`
@@ -174,10 +179,12 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `docs/ARCHITECTURE.md` — `87d2e0c887da746aadaf611b9f98f61ab834a77246ce0f3a0bab415afc52b04b`
 - `docs/AUCTION_RULES.md` — `ce1ad7707670f67431f3e5915c1436a0c2a3a106269ce732b04740c6e04cc190`
 - `docs/DATABASE.md` — `c867fa1671a2708d040aa0558fff0ff5d080607206ed400afc425071983069ce`
+- `docs/DEPLOYMENT.md` — `789001102e5ece6925b64c6fb2e9a37f3d34377d7731a141be5b3dbb686ea8cd`
 - `docs/IMPLEMENTATION_PLAN.md` — `8e014c54dff7da82bc9ef199379af9ab51ae71aa66d1db1335034109127547d4`
 - `docs/IPL_2026_DATA.md` — `2d9e742893433702b358a6656cbed89f00c201a29b85ac779cd01bf63bedb157`
 - `docs/PHASE_0_1_DECISION_REPORT.md` — `90a9f3a6faf7e23f49882f43ad0c3b720b0588ffc5e827daf2fecf63b1e94f14`
 - `docs/PHASE_0_AUDIT_REPORT.md` — `8075de8f974668c0546ac846ff5ff2b890f862209b116639bc9433052300a4f0`
+- `docs/PHASE_10_COMPLETION_REPORT.md` — `0e9f0ef239b8770c61bc9fb545d49b0d955fbc19fe1bbd9f336cab05a9a01e70`
 - `docs/PHASE_1_1_REPORT.md` — `d61fc215d2a124a65d723953307c12403e3f81dc9e2a881371baf02d694ae220`
 - `docs/PHASE_1_COMPLETION_REPORT.md` — `46841397bb18a8c747d31502c976bd2a09a5c49cc198df9b45871e238d6a8355`
 - `docs/PHASE_2_COMPLETION_REPORT.md` — `9638c4cf719f7957fd21bc8c803cb92d80343ab7024bc623c9dd75beeec80bd0`
@@ -208,13 +215,14 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `docs/TESTING.md` — `f5f8d2a59389977322056feb2e82914b7b4502b7e7f427f565cda0b8a99e6ca4`
 - `frontend/.env.example` — `050647f0d04ad10a19c5eacd6cdffd28b5ac45485df66ac5d08113f61f1fc1fb`
 - `frontend/.gitignore` — `a836d14debf9ddcdfd2008d2b5bf24a968c78905256d13c8ac2edbf575091805`
+- `frontend/Dockerfile` — `3bc7474cfb1d9d6088b4e465caf0a3465a8d9378474179c71dc86bb7cf349918`
 - `frontend/README.md` — `cac73d9ec62194a7a9a065f9751544650509a2b2e38d8dd0c5da9dfc374301c0`
 - `frontend/e2e/live.e2e.mjs` — `a59d054d2631d2ab74d4073e3eab4bd6d4823bb2bc5f654d8fbc7bfeabc6de7e`
-- `frontend/e2e/results.e2e.mjs` — `c0f0dd8564e5728361eb002b4298c5e46fb288610ee499e781823f7eb49d216a`
+- `frontend/e2e/results.e2e.mjs` — `680f1ee9100a3cd1333f987142ca742791d5e393ff500cc92a0e24dfa6af7648`
 - `frontend/e2e/rooms.e2e.mjs` — `9ed9e0aa5e393ec8296d274e56afcadae497fd1ab175c78dc1c9e1e88a15d027`
 - `frontend/e2e/solo.e2e.mjs` — `706ab0815cf54cfc4116c86597de0798ad2d54579ad2cc4ecd19be619b0f5d26`
 - `frontend/eslint.config.mjs` — `780ef586c168b5849bf2becda678d266a86899a9e6d18d8197f6a643589ecac9`
-- `frontend/next.config.ts` — `07b0da00d5f6dc59438e0a38974b307df4006d415930eb7ef916beca24b08b42`
+- `frontend/next.config.ts` — `f510a7f19de11822dbba4a97a15d67b7b3cb0fd4a672f7c2d64983f29c6dce2a`
 - `frontend/package-lock.json` — `c67e73e3485255e5fbf937b839bf85e7d6bf7a3de4a08d9cd4716388d9697da3`
 - `frontend/package.json` — `6167bf8b6e2573d321400c3382278cf0518f528a59b7b0ac4bcf6e78d114793d`
 - `frontend/postcss.config.mjs` — `141ef24ca27a99d08962210fdf20212d3435fdcfa21b46cd88b44d22f751dfae`

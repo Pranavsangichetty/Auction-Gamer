@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     login_rate_limit_attempts: int = Field(default=5, ge=1)
     login_rate_limit_window_seconds: int = Field(default=300, ge=10)
     auth_ip_rate_limit_attempts: int = Field(default=30, ge=1)
+    # Room codes are 32 random bits; this caps guesses per signed-in user per login window.
+    room_code_rate_limit_attempts: int = Field(default=20, ge=1)
 
     # Server-side lot clock. Disabled in tests, which drive the clock explicitly. Any number of
     # processes may enable it: a PostgreSQL advisory lock lets exactly one of them run at a time.

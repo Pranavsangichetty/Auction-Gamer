@@ -1,0 +1,86 @@
+# Production-style stack for a single host. Not a managed or public deployment by itself:
+# put a TLS-terminating reverse proxy in front of the web service (see docs/DEPLOYMENT.md).
+#   cp .env.production.example .env.production   # fill in real secrets, never commit
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+name: auction-gamer-prod
+
+x-api-env: &api-env
+  ENVIRONMENT: production
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+  CORS_ALLOWED_ORIGINS: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN}
+  TRUSTED_ORIGINS: ${PUBLIC_ORIGIN}
+  # The web service reaches the API as http://api:8000 and the healthcheck as 127.0.0.1.
+  ALLOWED_HOSTS: api,127.0.0.1,${PUBLIC_HOST:?set PUBLIC_HOST}
+  COOKIE_SECURE: "true"
+  COOKIE_SAMESITE: strict
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    # No published port: only services on this network can reach the database.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot: apply migrations and load the committed datasets (both idempotent), then exit.
+  migrate:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment: *api-env
+    command: ["sh", "-c", "alembic upgrade head && python -m app.data_import.cli import --season 2026 && python -m app.data_import.cli import --season 2025"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      # Lots are closed by the dedicated worker below, not by API processes.
+      AUCTION_CLOCK_ENABLED: "false"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    stop_grace_period: 20s
+
+  worker:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      AUCTION_CLOCK_ENABLED: "true"
+    command: ["python", "-m", "app.auctions.worker"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    stop_grace_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args: { API_ORIGIN: "http://api:8000" }
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      # Loopback only: the TLS reverse proxy on this host forwards to it.
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+
+volumes:
+  postgres_data:

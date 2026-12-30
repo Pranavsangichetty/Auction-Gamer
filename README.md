@@ -1,6 +1,6 @@
-# Auction Gamer — Cortex Code Starter Pack
+# Auction Gamer
 
-**Purpose:** A phase-gated engineering blueprint for an immersive IPL 2026 mini-auction simulation. This pack is a specification and scaffold, not a claim that a playable application or verified player database already exists.
+**Purpose:** An immersive IPL auction game. Ten franchises bid in a live, server-authoritative auction against each other and against six AI personalities. The completed squads can then compete in a tournament.
 
 ## Product constraints
 
@@ -13,7 +13,17 @@
 
 ## Current status
 
-Phases 1 (foundation and authentication) and 2 (IPL 2026 data foundation) are implemented. See `docs/PHASE_1_COMPLETION_REPORT.md` and `docs/PHASE_2_COMPLETION_REPORT.md`. There is no auction bidding, AI or 3D yet.
+Phases 0 to 10 are implemented. Each phase has a report in `docs/` (for example `docs/PHASE_10_COMPLETION_REPORT.md`):
+- Authentication and the IPL 2026 and 2025 data foundations.
+- The live auction engine with a server clock and WebSockets.
+- CFAI bidding and the simulation laboratory.
+- Solo, Hybrid and Multiplayer rooms.
+- The 3D auction hall with a 2D fallback.
+- Final results and the squad viewer.
+- Tournaments.
+- Production readiness.
+
+The 2022 to 2025 and 2027 seasons are registered, but only IPL 2026 is playable. Seasons without verified rules and data are never shown as playable.
 
 ## Quick start (local development)
 
@@ -29,7 +39,8 @@ cd backend
 Copy-Item .env.example .env            # set DATABASE_URL, TEST_DATABASE_URL and JWT_SECRET
 uv sync
 uv run alembic upgrade head
-uv run python -m app.data_import.cli import   # load the IPL 2026 dataset (idempotent)
+uv run python -m app.data_import.cli import --season 2026   # load the datasets (idempotent)
+uv run python -m app.data_import.cli import --season 2025
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 # 3. Frontend (http://localhost:3000), in a second terminal
@@ -44,9 +55,22 @@ Open http://localhost:3000. The frontend proxies `/api/v1/*` to the API so the b
 Checks:
 
 ```powershell
-cd backend;  uv run ruff check . ; uv run pytest
-cd frontend; npm run lint ; npm run typecheck ; npm run build
+cd backend;  uv run ruff check . ; uv run pytest ; uv run alembic check
+cd frontend; npm test ; npm run lint ; npm run typecheck ; npm run build
+# Browser suites (start their own API on the test database and a dev server):
+npm run test:e2e ; npm run test:e2e:rooms ; npm run test:e2e:live ; npm run test:e2e:results
 ```
+
+## Production
+
+`docker-compose.prod.yml` runs PostgreSQL, a migration job, the API, the auction worker and the web server. See `docs/DEPLOYMENT.md` for:
+- environment variables
+- the startup and migration procedure
+- health checks and logging
+- backup and recovery
+- what must be done before a public launch
+
+Nothing has been deployed publicly.
 
 See `backend/README.md`, `frontend/README.md` and `docs/SECURITY.md` for details.
 

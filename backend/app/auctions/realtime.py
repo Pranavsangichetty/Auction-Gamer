@@ -185,18 +185,25 @@ ws_router = APIRouter()
 async def auction_socket(websocket: WebSocket, auction_id: uuid.UUID, ticket: str = ""):
     origin = websocket.headers.get("origin")
     if origin is not None and origin.rstrip("/") not in get_settings().trusted_origins:
+        _ws_log(logging.WARNING, "ws rejected", auction_id, close_code=4403, reason="origin")
         await websocket.close(code=4403)
         return
     try:
         claims = _decode_ticket(ticket)
         user_id = await run_in_threadpool(_authorise, claims, auction_id)
         await run_in_threadpool(consume_ticket, claims)
-    except (jwt.InvalidTokenError, AppError, ValueError, KeyError):
+    except (jwt.InvalidTokenError, AppError, ValueError, KeyError) as err:
+        _ws_log(
+            logging.WARNING, "ws rejected", auction_id, close_code=4401, reason=type(err).__name__
+        )
         await websocket.close(code=4401)
         return
 
     poll_seconds = get_settings().auction_ws_poll_seconds
     await websocket.accept()
+    opened = asyncio.get_running_loop().time()
+    close_reason = "client"
+    _ws_log(logging.INFO, "ws opened", auction_id, user_id=str(user_id))
     wake = hub.subscribe(auction_id)
     try:
         snap = await run_in_threadpool(_snapshot, auction_id, user_id)
@@ -252,9 +259,19 @@ async def auction_socket(websocket: WebSocket, auction_id: uuid.UUID, ticket: st
     except (WebSocketDisconnect, RuntimeError):
         pass
     except AppError:
+        close_reason = "access_revoked"
         await websocket.close(code=4401)
     finally:
         hub.unsubscribe(auction_id, wake)
+        _ws_log(
+            logging.INFO, "ws closed", auction_id, user_id=str(user_id), reason=close_reason,
+            seconds=round(asyncio.get_running_loop().time() - opened, 1),
+        )  # fmt: skip
+
+
+def _ws_log(level: int, msg: str, auction_id: uuid.UUID, **fields) -> None:
+    """Structured WebSocket lifecycle log. Never includes the ticket."""
+    logger.log(level, msg, extra={"fields": {"auction_id": str(auction_id), **fields}})
 
 
 def _libpq_url() -> str:

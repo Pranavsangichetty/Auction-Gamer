@@ -89,29 +89,44 @@ async function signUp(browser, label) {
   pages.push([label, page]);
   await page.goto(`${WEB}/register`);
   await page.getByLabel("Owner name").fill(`E2E ${label}`);
-  await page.getByLabel("Email").fill(`e2e-${label}-${Date.now()}@example.com`);
+  const email = `e2e-${label}-${Date.now()}@example.com`;
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Confirm password").fill(PASSWORD);
   await page.getByRole("button", { name: /claim your franchise seat/i }).click();
   await page.waitForURL("**/war-room");
+  emails.set(page, email);
   return page;
 }
 
-/** An authenticated API call from inside the page, using the page's own refresh cookie. */
+const emails = new Map();
+const tokens = new Map();
+
+/**
+ * An authenticated API call for the page's user, made from Node with a separate session.
+ *
+ * Refresh tokens rotate on every use and reuse ends the whole session family. Refreshing with
+ * the page's own cookie from the test therefore raced the app's refresh after reload(), which
+ * either ended the session (a /login redirect) or left the page on "Checking your credentials".
+ * The test now signs in once per user with its own session and never touches the page cookie.
+ */
 async function api(page, method, apiPath, body) {
-  return page.evaluate(
-    async ({ method, apiPath, body }) => {
-      const r = await fetch("/api/v1/auth/refresh", { method: "POST", headers: { "X-AG-CSRF": "1" } });
-      const { access_token } = await r.json();
-      const res = await fetch(`/api/v1${apiPath}`, {
-        method,
-        headers: { Authorization: `Bearer ${access_token}`, "Content-Type": "application/json" },
-        body: body ? JSON.stringify(body) : undefined,
-      });
-      return { status: res.status, body: await res.json().catch(() => null) };
-    },
-    { method, apiPath, body },
-  );
+  const headers = { "Content-Type": "application/json", Origin: WEB, "X-AG-CSRF": "1" };
+  if (!tokens.has(page)) {
+    const login = await fetch(`${WEB}/api/v1/auth/login`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ email: emails.get(page), password: PASSWORD }),
+    });
+    if (!login.ok) throw new Error(`test API sign-in failed with ${login.status}`);
+    tokens.set(page, (await login.json()).access_token);
+  }
+  const res = await fetch(`${WEB}/api/v1${apiPath}`, {
+    method,
+    headers: { ...headers, Authorization: `Bearer ${tokens.get(page)}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return { status: res.status, body: await res.json().catch(() => null) };
 }
 
 async function ok(page, method, apiPath, body) {

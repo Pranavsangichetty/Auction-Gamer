@@ -40,7 +40,21 @@ def _body(code: str, message: str, details: object | None = None) -> dict[str, o
 
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
-    async def _app_error(_: Request, exc: AppError) -> JSONResponse:
+    async def _app_error(request: Request, exc: AppError) -> JSONResponse:
+        # Expected business and auth failures: the code and path make them searchable without
+        # logging request bodies, tokens or the user-facing message.
+        logger.log(
+            logging.WARNING if exc.status_code in (401, 403, 429) else logging.INFO,
+            "request rejected",
+            extra={
+                "fields": {
+                    "code": exc.code,
+                    "status": exc.status_code,
+                    "method": request.method,
+                    "path": request.url.path,
+                }
+            },
+        )
         return JSONResponse(_body(exc.code, exc.message), exc.status_code, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
