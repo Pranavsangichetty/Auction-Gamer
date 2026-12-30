@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { Badge, EmptyState, Loading, StatTile } from "@/components/data";
 import { Alert, Button, Panel } from "@/components/ui";
 import { clsx } from "@/components/ui/clsx";
 import type { Snapshot } from "@/lib/api/auction-types";
+import { ApiError, apiFetch } from "@/lib/api/client";
 import { useApi } from "@/lib/api/useApi";
 import { ROLE_LABEL, formatInr, formatInrShort } from "@/lib/format";
 import {
@@ -38,7 +40,7 @@ export function ResultsDashboard({ auctionId }: { auctionId: string }) {
   const view = resultsView(res.loading, res.error, res.data);
 
   if (view.kind === "loading") return <Loading label="Loading final results" />;
-  if (view.kind === "ready") return <Dashboard data={view.data} mine={me.data?.you?.franchise_code ?? null} />;
+  if (view.kind === "ready") return <Dashboard data={view.data} mine={me.data?.you?.franchise_code ?? null} isHost={me.data?.you?.is_host ?? false} />;
 
   const back = (
     <Link href="/play" className="text-sm text-gold-300 underline underline-offset-2">
@@ -74,7 +76,7 @@ export function ResultsDashboard({ auctionId }: { auctionId: string }) {
   );
 }
 
-function Dashboard({ data, mine }: { data: FinalResults; mine: string | null }) {
+function Dashboard({ data, mine, isHost }: { data: FinalResults; mine: string | null; isHost: boolean }) {
   const s = data.summary;
   const franchises = useMemo(() => orderFranchises(data.franchises, mine), [data.franchises, mine]);
   // Until the user picks a franchise, show their own (known once /state loads) or the first.
@@ -128,6 +130,7 @@ function Dashboard({ data, mine }: { data: FinalResults; mine: string | null }) 
       </Panel>
 
       {current && <SquadViewer f={current} mine={current.franchise_code === mine} />}
+      <TournamentEntry auctionId={s.auction_id} isHost={isHost} />
       <PlayerOutcomes data={data} />
 
       <div className="flex flex-wrap gap-4 text-sm">
@@ -139,6 +142,56 @@ function Dashboard({ data, mine }: { data: FinalResults; mine: string | null }) 
         </Link>
       </div>
     </div>
+  );
+}
+
+function TournamentEntry({ auctionId, isHost }: { auctionId: string; isHost: boolean }) {
+  const path = `/auctions/${encodeURIComponent(auctionId)}/tournament`;
+  const existing = useApi<{ tournament: { id: string; status: string } }>(path);
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (existing.loading) return null;
+  const id = existing.data?.tournament.id;
+  const missing = existing.error?.code === "TOURNAMENT_NOT_FOUND";
+  async function create() {
+    setPending(true);
+    setError(null);
+    try {
+      const t = await apiFetch<{ tournament: { id: string } }>(path, { method: "POST" });
+      router.push(`/tournaments/${encodeURIComponent(t.tournament.id)}`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Something went wrong");
+      setPending(false);
+    }
+  }
+  return (
+    <Panel className="!p-4 sm:!p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4" data-tournament-entry={id ? "exists" : missing ? "none" : "error"}>
+        <div>
+          <h2 className="font-display text-2xl uppercase tracking-wider">Tournament</h2>
+          <p className="mt-1 text-sm text-white/60">
+            {id
+              ? "These squads are competing in a tournament."
+              : missing
+                ? isHost
+                  ? "Take these ten squads into a double round robin tournament."
+                  : "The host has not created a tournament for this auction yet."
+                : "The tournament could not be loaded."}
+          </p>
+        </div>
+        {id ? (
+          <Link href={`/tournaments/${encodeURIComponent(id)}`} className="text-gold-300 underline underline-offset-2">
+            View tournament
+          </Link>
+        ) : missing && isHost ? (
+          <Button pending={pending} onClick={() => void create()}>
+            Create tournament
+          </Button>
+        ) : null}
+      </div>
+      {error && <div className="mt-3"><Alert>{error}</Alert></div>}
+    </Panel>
   );
 }
 

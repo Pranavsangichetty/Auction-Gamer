@@ -21,11 +21,12 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/alembic/versions/20261229_0007_simulation_runs.py` — `f6677f368b2e5cc71b5efd9bb2969c26176316c3d4b4b54fc0d3e152f6ebba16`
 - `backend/alembic/versions/20261229_0008_simulation_batches.py` — `379fe81e0648faf23f7c74c84f6cb63f705444833d328336bbe13f251943e018`
 - `backend/alembic/versions/20261229_0009_simulation_benchmarks.py` — `1bb4c73d9a7f2a09635e48f7fadd962878170f7ffc96ca79004faef35dbb5a07`
+- `backend/alembic/versions/20261230_0010_tournaments.py` — `9ef459bbbcf5c56e3584dc7392ac6d509b6bf481606f3a18665ad2357edfdcc9`
 - `backend/app/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/api/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/api/v1/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/api/v1/health.py` — `c51b7ad765e90545ef406617d998437b55036b3a244bedcf3d04cb0045f7bdd4`
-- `backend/app/api/v1/router.py` — `99df078b3065c73af529b89bd7d658986cfcce9cacc4358edcd3079b4c6aa26f`
+- `backend/app/api/v1/router.py` — `8ac73e2f66a6c3597131a49f8a62bd08e29cb828d9c7be392d78bc7c5ad52586`
 - `backend/app/auctions/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/auctions/bidding.py` — `720bdabab316d659166c1d293a28731eb71a245d27c5406bf35450066f9d49b1`
 - `backend/app/auctions/final_results.py` — `23c0c666abc9929596dd2b7a240ba0e50ad70f2f007de40871aabba4791dbfef`
@@ -63,7 +64,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/core/config.py` — `3b2dae4aa3a040fad8fcd0d8b7eee1e37f84a8c7a42a3a113dd011d37094e85f`
 - `backend/app/core/errors.py` — `d2d89d764e6d9d802f77dea09a0070d8721297067dc3093a9c3ebb6a2ff46476`
 - `backend/app/core/logging.py` — `b3e37ad86523132b8602cfd4b20633218ef9d585e99aa6377003b745900bf49d`
-- `backend/app/core/middleware.py` — `bbb2a301d000e1a0b25d0458e161c1475b351b63d0a6c5ce677f38633adc4440`
+- `backend/app/core/middleware.py` — `5c5a8ccadffe2e3014028910ce0cea8923c693ad1421126e0031dc2568cf27ae`
 - `backend/app/core/rate_limit.py` — `4ad0b6bcb05530584fe6455ee270b74d4475b0e55174e1e70684caba6aa19559`
 - `backend/app/data_import/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/data_import/cli.py` — `f5da539ec40112c35592bf35e4c611e431e1993512fd5bd41491851ba8cb0c9e`
@@ -90,7 +91,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/data_import/validators/dataset_2025.py` — `e5a66ab78efde9ff969c763251fb7b2aad8c41011379add3242bd98e95b87bb4`
 - `backend/app/db/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/db/base.py` — `db65645ff79e00debe614083e2f5f4a487450a15f155f9b6880df7a3262a10f9`
-- `backend/app/db/models.py` — `df51b2091356dfb0f0526081ef7c26597b8757038590d9aa9fc6e0179813e0c9`
+- `backend/app/db/models.py` — `2cee488284a66da4dbe7be7e02b6050313df7816299811aa26b0b6adb43fa2d9`
 - `backend/app/db/session.py` — `99d96257b1fd9207d7c0f8284a37aeee326bd53837567279e5abfa85800316d9`
 - `backend/app/main.py` — `ad061744e941b0712406f074e008f361375bb8340d6ec7d4bd3cbb79a3f6e258`
 - `backend/app/provenance/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
@@ -105,6 +106,10 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/simulation/router.py` — `3eeb55af1d6b52aa95512c66f990e4d6568fd0372ba01a01461f7ef0dfa61fe8`
 - `backend/app/simulation/runner.py` — `9f7171d3afefaae3bc7b0d57f7bafb5995a1a2ea82845718fce9a514a652faed`
 - `backend/app/simulation/stats.py` — `08569c1c74211915ad10ba0125c12fb80d0c223848cd2d0399b21e74036167b9`
+- `backend/app/tournaments/__init__.py` — `89cbab4614eef04edd0adc624db5581ebb5738aafb3f8f232893c829150b6525`
+- `backend/app/tournaments/models.py` — `b454152292347050e889cac77cf9bb4e82ccbc2a37a46ad6d4de3dc0db96394b`
+- `backend/app/tournaments/router.py` — `8f2b0686f4e7be61d9bf49ec454605df27eb4b31c164c8d89f37a5466460c19a`
+- `backend/app/tournaments/service.py` — `e120283151fdddb5d35476a0356fa5bf13de012b643592d8fb5697f4df034366`
 - `backend/app/users/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/users/models.py` — `cd53e724ac17157a9eb5ee52eb8da88bf6557125184a6ad0408f631d926fab16`
 - `backend/app/users/router.py` — `ec65b7ce518422875111ecf71b69cb382cb861a9f6d6c62e6f5bd275748a35b6`
@@ -135,6 +140,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/tests/test_simulation_benchmark.py` — `05295fa907fad08641830dfbfef6f77e09e36041457bbfe4ee993dece262672c`
 - `backend/tests/test_simulation_stats.py` — `86228b00af18ae88cbc1a889d878ce5414ddd02ed564765ebd4777d795cf391c`
 - `backend/tests/test_solo_auction.py` — `9d2c353ebd186e5f9666a0f045efd99bc1e62491bf693f57a35ad582a3d590e0`
+- `backend/tests/test_tournaments.py` — `ee2ce9ccec23017537b49fd2935033ddba7f044dc971fbf366bf6a441d8d6217`
 - `backend/uv.lock` — `683cae3daf333b83838a84a082b84b990444277619a4f9ee7344dfbf5aaedf38`
 - `data/ipl_2025/README.md` — `aad620c997ae0d683bf169583a6c6be279b5ba0a0cd886ea0a76bf28ee462a56`
 - `data/ipl_2025/auction_list_2025.csv` — `abe47d6b17ad14a4a3f6327848d594c6302b15b985cb77f58129ca1acf6fe73b`
@@ -196,6 +202,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `docs/PHASE_8C_COMPLETION_REPORT.md` — `8811fa11b2f6c558a1031f3c09d3c35d514cc09f91b3643c51bb6ec9b0ab80f6`
 - `docs/PHASE_9A_COMPLETION_REPORT.md` — `65bd4c7ed164ef18f0512cdad3b31f204a6bc2ac4cf884fa33b04dd4ee08512c`
 - `docs/PHASE_9B_COMPLETION_REPORT.md` — `78db71956d51546cef44fae414692fda6cd1c681703c2b4fb2b874f095093a2a`
+- `docs/PHASE_9C_COMPLETION_REPORT.md` — `ff1315e719d7752b89f078018534cfe135819e6555b21c6cff32b78e9d421155`
 - `docs/PROJECT_VISION.md` — `e8c228940b922553dea833149e33240eda00cd36f88fb97a2ce378880d486ec3`
 - `docs/SECURITY.md` — `e8ff1c4f75c9cc9d95989e13e27b1b91596ca886a5b19d8c6aa23dc106e17cee`
 - `docs/TESTING.md` — `f5f8d2a59389977322056feb2e82914b7b4502b7e7f427f565cda0b8a99e6ca4`
@@ -203,13 +210,13 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `frontend/.gitignore` — `a836d14debf9ddcdfd2008d2b5bf24a968c78905256d13c8ac2edbf575091805`
 - `frontend/README.md` — `cac73d9ec62194a7a9a065f9751544650509a2b2e38d8dd0c5da9dfc374301c0`
 - `frontend/e2e/live.e2e.mjs` — `a59d054d2631d2ab74d4073e3eab4bd6d4823bb2bc5f654d8fbc7bfeabc6de7e`
-- `frontend/e2e/results.e2e.mjs` — `93b22de5c7c43a9d1ef006611e9c88e3f972f1d99ca83386cc1c1d5388552901`
+- `frontend/e2e/results.e2e.mjs` — `c0f0dd8564e5728361eb002b4298c5e46fb288610ee499e781823f7eb49d216a`
 - `frontend/e2e/rooms.e2e.mjs` — `9ed9e0aa5e393ec8296d274e56afcadae497fd1ab175c78dc1c9e1e88a15d027`
 - `frontend/e2e/solo.e2e.mjs` — `706ab0815cf54cfc4116c86597de0798ad2d54579ad2cc4ecd19be619b0f5d26`
 - `frontend/eslint.config.mjs` — `780ef586c168b5849bf2becda678d266a86899a9e6d18d8197f6a643589ecac9`
 - `frontend/next.config.ts` — `07b0da00d5f6dc59438e0a38974b307df4006d415930eb7ef916beca24b08b42`
 - `frontend/package-lock.json` — `c67e73e3485255e5fbf937b839bf85e7d6bf7a3de4a08d9cd4716388d9697da3`
-- `frontend/package.json` — `9b88334c5093fc8e543e8810746bf5876a3c5b17f5a6cf253cf9bc8934a3c0e8`
+- `frontend/package.json` — `6167bf8b6e2573d321400c3382278cf0518f528a59b7b0ac4bcf6e78d114793d`
 - `frontend/postcss.config.mjs` — `141ef24ca27a99d08962210fdf20212d3435fdcfa21b46cd88b44d22f751dfae`
 - `frontend/public/models/ASSETS.md` — `3a8a3c34f986160166d907910c86404c931ebacefade3e2606b80601b0ed4d39`
 - `frontend/public/models/characters/.gitkeep` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
@@ -234,6 +241,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `frontend/src/app/seasons/page.tsx` — `cfdd6414a2a95bf0f1a590f1a8a61e48e34f99ded4343a887ce035d2a4e7b308`
 - `frontend/src/app/solo/[id]/page.tsx` — `6401e687394078e66967f75693987bee175583515726df06adb72d74eb376bf0`
 - `frontend/src/app/solo/page.tsx` — `f6ecf2b1978209f0168d156830b28e3f189f09f81f5c621dedbf890b482a79c6`
+- `frontend/src/app/tournaments/[id]/page.tsx` — `38641a621d496fff27f86393c67493c58396702daae82e6c19348bc60750b4aa`
 - `frontend/src/app/war-room/page.tsx` — `887735a565d5813c5c7899647d0774ea1e82bab8b20d9b28b03ffd45a7c47347`
 - `frontend/src/components/SiteHeader.tsx` — `6835897a60a360faab548c676a9c142d695d3fc0f6ee01bf55749aa36c0fce58`
 - `frontend/src/components/data.tsx` — `3fe18b537dd6ec3ed394cca16e9b565ae5f5a049c63a2795895591030780598f`
@@ -256,7 +264,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `frontend/src/features/hall/animated.tsx` — `99cddf8188fbb8ec278650f38289d54fcd306e5e19ca1ef1e2a25fcbb5356f04`
 - `frontend/src/features/hall/animationBus.ts` — `457b905f3e49e0e6e0bdf41b792e4fc9d7bc44cfd3299f439529ffb040080e45`
 - `frontend/src/features/hall/characters.tsx` — `1c5fb40bb39d3f64830dfca0ae952025cdc96621887452c5d2fee3ffee088ca2`
-- `frontend/src/features/results/ResultsDashboard.tsx` — `378ada91bfd4bf193a6c017af5be035afe7fd18d6ff94339a82726ab9cdf9943`
+- `frontend/src/features/results/ResultsDashboard.tsx` — `9584dbd64acc71488040a499c18b0caf8381b6c9cb046d31cd1a0bc59c2e8099`
 - `frontend/src/features/rooms/ModeSelect.tsx` — `e728518d04324d851cca4a08bac3d7b6c9c10f6e8e08e27cdd26dff98886a0d2`
 - `frontend/src/features/rooms/RoomJoin.tsx` — `5993792787563f9074d83d2671ef0de0127cb482ef5b4ef0792c1c55faa39683`
 - `frontend/src/features/rooms/RoomLobby.tsx` — `2bf6eca5f87ccec6fc828394dc7ee400f7566f1d3f82474e67a5b2073ebd6b49`
@@ -265,6 +273,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `frontend/src/features/solo/actions.tsx` — `92e2ab634660ddcceee6b026e1e078af66c3458af7cc094c6bfd9f6ce5ce7d89`
 - `frontend/src/features/solo/franchise.tsx` — `cb6e20ccb2609e8d7c667b9de97e069878fb8692e2af156b02aae999de663512`
 - `frontend/src/features/solo/useAuctionLive.ts` — `f30f55f5576fa76413b6986cfe30d9c19d7e9b20cbe6454e5999cd3fd0c3e6fc`
+- `frontend/src/features/tournaments/TournamentView.tsx` — `8cb8d6ecc048a96e1800da90d538e0d401e1dbd52232bdc84fb603eca458236e`
 - `frontend/src/lib/api/auction-types.ts` — `e7f172613c5924b3e7999898badce4288dc1f7fe18d0774ea36091b625034810`
 - `frontend/src/lib/api/catalog-types.ts` — `6c43277cf6cba92f72b25fc08b3f4c489026021beaaaf479c3345aad3e1dddc9`
 - `frontend/src/lib/api/client.ts` — `aa694aaae6d5b7f26a5b6c7d8bbb0dcc80960e54cbadba4c0ebc4647c45a993e`
@@ -282,5 +291,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `frontend/src/lib/rooms.ts` — `96a0544b1c533a2de61c4182135b3db0ba8d0a62e8569b0280042f0ece1457f7`
 - `frontend/src/lib/solo.test.ts` — `79d0d5b2a21c9fe11d366f532afcf85bed4342644ae31144b7092a9c9c172d7e`
 - `frontend/src/lib/solo.ts` — `bfdb5224c08acd2f9bc851a58594359a65de3fdf972bd791b105f271a3fd00b2`
+- `frontend/src/lib/tournament.test.ts` — `22b26237ff3554e9d349bb28dccaee9304a35207625145617f90d455e93cf073`
+- `frontend/src/lib/tournament.ts` — `c32bc5c238fbad10c920a3271e9758d9cf2ca8da9b6d72caa9f9d0f7d177918d`
 - `frontend/tsconfig.json` — `0742b5634a2421a2f93c84e7e74e8f4f093c52added7322ecf52dde8c02e9816`
 - `infra/postgres/init/01-create-test-database.sql` — `3b0df591b4d80797b47923bf588f26e88f226ee0f94f8542b227c2fabbbc9658`

@@ -10,6 +10,7 @@ from app.catalog import router as catalog_router
 from app.cfai import router as cfai_router
 from app.seasons import router as seasons_router
 from app.simulation import router as simulation_router
+from app.tournaments import router as tournaments_router
 from app.users import router as users_router
 
 api_router = APIRouter(prefix="/api/v1")
@@ -21,4 +22,5 @@ api_router.include_router(seasons_router.router)
 api_router.include_router(auctions_router.router)
 api_router.include_router(cfai_router.router)
 api_router.include_router(simulation_router.router)
+api_router.include_router(tournaments_router.router)
 api_router.include_router(auction_realtime.ws_router)
