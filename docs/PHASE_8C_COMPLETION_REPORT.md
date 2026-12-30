@@ -205,4 +205,7 @@ I inspected screenshots myself. They are saved in the gitignored `frontend/e2e/a
 
 ## 15. Git
 
-Filled in after the push.
+- Feature commit: `fb9a81db18ab608183a33149051c37e599c8ce38` (fast-forward `76ed1fc..fb9a81d`, no force)
+- After the push, local `main`, `origin/main` and GitHub `refs/heads/main` all pointed to `fb9a81d`.
+- The diff contains no migration, Supabase or binary files. The only secret-like match is the throwaway browser-test password, the same one the existing suites use against the isolated test database. Screenshots stay local in the gitignored `frontend/e2e/artifacts/`.
+- This section was recorded in a follow-up docs commit.
