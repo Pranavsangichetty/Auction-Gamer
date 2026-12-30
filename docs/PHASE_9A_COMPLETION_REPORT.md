@@ -178,4 +178,7 @@ The completed-auction tests finish by marking still-queued lots `WITHDRAWN` with
 
 ## 13. Git
 
-This section is recorded in a follow-up docs commit after the push.
+- Feature commit: `0b21d549540987b540668d3ebaf034a7ceb6e00c` (fast-forward `8dece27..0b21d54`, no force).
+- After the push, local `main`, `origin/main` and GitHub `refs/heads/main` all pointed to `0b21d54` and the working tree was clean.
+- The commit has five files: the new module, the new endpoint in `router.py`, the new tests, this report and the regenerated `FILE_MANIFEST.md`. It contains no migration, Supabase or binary files, and no secrets.
+- This section was recorded in a follow-up docs commit.
