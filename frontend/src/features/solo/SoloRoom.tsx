@@ -607,6 +607,14 @@ function Results({ base, snap }: { base: string; snap: Snapshot }) {
           : "Auction complete."}{" "}
         These outcomes come from this simulated game, not from the real IPL auction.
       </Alert>
+      {snap.auction.status === "COMPLETED" && (
+        <Link
+          href={`/auctions/${encodeURIComponent(snap.auction.id)}/results`}
+          className="inline-flex items-center rounded-xl bg-gradient-to-b from-gold-400 to-gold-600 px-5 py-3 font-display text-lg uppercase tracking-wider text-arena-950"
+        >
+          View full results and squads
+        </Link>
+      )}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {[...res.data.franchises]
           .sort((a, b) => (a.franchise_code === mine ? -1 : b.franchise_code === mine ? 1 : a.franchise_code.localeCompare(b.franchise_code)))
