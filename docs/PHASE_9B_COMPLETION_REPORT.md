@@ -179,4 +179,10 @@ The screenshots led to two fixes:
 
 ## 10. Git
 
-GIT_PLACEHOLDER
+- Feature commit: `f3202ab097eaf93328107067aae8f082eef96db8` (fast-forward `6f92ba9..f3202ab`, no force).
+- After the push, local `main`, `origin/main` and GitHub `refs/heads/main` all pointed to `f3202ab` and the working tree was clean.
+- The commit has nine files, all frontend, docs or manifest. It contains no backend, migration, Supabase or binary files and no new dependency.
+- The only secret-like value is the throwaway browser-test password the existing suites already use against the isolated test database.
+- Screenshots stay local in the gitignored `frontend/e2e/artifacts/`.
+- `FILE_MANIFEST.md` was regenerated from the staged blobs, and lint, typecheck and unit tests were rerun after it (74 of 74).
+- This section was recorded in a follow-up docs commit.
