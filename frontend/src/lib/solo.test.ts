@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { AuctionEvent, LotView, Snapshot } from "./api/auction-types.ts";
-import { EMPTY, acceptRest, apply, bidBlock, explainRejection, hostControls, mergeFeed, seasonPlayability, withHistory } from "./solo.ts";
+import { EMPTY, acceptRest, apply, bidBlock, explainRejection, hostControls, mergeFeed, seasonPlayability, withHistory, withResults } from "./solo.ts";
 import type { StoredBid } from "./solo.ts";
 
 const LOT: LotView = {
@@ -240,5 +240,28 @@ describe("season playability", () => {
   });
   it("plays verified seasons without a preset", () => {
     assert.equal(seasonPlayability({ ...base, historical_eligible: true }, []).needsPreset, false);
+  });
+});
+
+describe("result history after a refresh", () => {
+  it("restores SOLD and UNSOLD with the same keys as live events, so nothing duplicates", () => {
+    const live = apply(
+      { ...EMPTY, sequence: 9, snapshot: snapshot({}, 9) },
+      event(10, "lot.sold", { lot_id: "lot-1", player_name: "A Player", franchise_code: "MI", price_paise: 300_000_000 }),
+    ).state;
+    const restored = withResults(live, [
+      { lot_id: "lot-1", player_name: "A Player", outcome: "SOLD", franchise_code: "MI", price_paise: 300_000_000, decided_at: "2026-12-29T00:00:01Z" },
+      { lot_id: "lot-2", player_name: "B Player", outcome: "UNSOLD", franchise_code: null, price_paise: null, decided_at: "2026-12-29T00:00:05Z" },
+    ]);
+    const results = restored.feed.filter((f) => f.key.startsWith("result:"));
+    assert.deepEqual(results.map((f) => f.key), ["result:lot-1:lot.sold", "result:lot-2:lot.unsold"]);
+    assert.equal(results[0].text, "A Player sold to MI");
+    assert.equal(results[1].text, "B Player went unsold");
+    assert.equal(results[1].franchise_code, null);
+  });
+
+  it("skips results without a timestamp instead of misordering them", () => {
+    const s = withResults(EMPTY, [{ lot_id: "x", player_name: "P", outcome: "SOLD", franchise_code: "MI", price_paise: 1 }]);
+    assert.equal(s.feed.length, 0);
   });
 });

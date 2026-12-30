@@ -525,6 +525,8 @@ def results(auction_id: uuid.UUID, principal: CurrentPrincipal, db: DbSession):
                 "price_paise": r.price_paise,
                 "decided_by": r.decided_by,
                 "lot_id": str(r.lot_id),
+                # Lets a refreshed or reconnected client rebuild its result history in order.
+                "decided_at": r.created_at,
             }
             for r, name, code in rows
         ],

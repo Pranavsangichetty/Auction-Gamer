@@ -84,6 +84,43 @@ export function withHistory(state: LiveState, bids: StoredBid[]): LiveState {
   return { ...state, feed: mergeFeed(state.feed, bids.map(storedBidItem)) };
 }
 
+/** One stored lot result as returned by GET /auctions/{id}/results. */
+export interface StoredResult {
+  lot_id: string;
+  player_name: string;
+  outcome: "SOLD" | "UNSOLD" | "WITHDRAWN";
+  franchise_code: string | null;
+  price_paise: number | null;
+  decided_at?: string;
+}
+
+/** Same key and wording as the live lot.sold, lot.unsold and lot.withdrawn events. */
+export function storedResultItem(r: StoredResult): FeedItem | null {
+  if (!r.decided_at) return null; // older API without a timestamp: cannot be ordered
+  const kind = r.outcome === "SOLD" ? "sold" : r.outcome === "UNSOLD" ? "unsold" : "info";
+  return {
+    key: `result:${r.lot_id}:lot.${r.outcome.toLowerCase()}`,
+    kind,
+    text:
+      kind === "sold"
+        ? `${r.player_name} sold to ${r.franchise_code ?? "a franchise"}`
+        : kind === "unsold"
+          ? `${r.player_name} went unsold`
+          : `${r.player_name} was withdrawn`,
+    player_name: r.player_name,
+    franchise_code: kind === "sold" ? r.franchise_code : null,
+    amount_paise: kind === "sold" ? r.price_paise : null,
+    participant_type: null,
+    at: r.decided_at,
+  };
+}
+
+/** Add stored results so SOLD and UNSOLD entries survive a refresh or reconnect. */
+export function withResults(state: LiveState, results: StoredResult[]): LiveState {
+  const items = results.map(storedResultItem).filter((i): i is FeedItem => i !== null);
+  return { ...state, feed: mergeFeed(state.feed, items) };
+}
+
 function feedItem(e: AuctionEvent): FeedItem | null {
   const p = e.payload;
   const code = typeof p.franchise_code === "string" ? p.franchise_code : null;

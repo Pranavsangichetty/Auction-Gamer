@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Badge, ErrorState, Loading, StatTile } from "@/components/data";
 import { Alert, Button, FullScreenLoader, Panel } from "@/components/ui";
@@ -66,6 +66,17 @@ export function SoloRoom({ auctionId }: { auctionId: string }) {
     setHallNotice(reason ?? null);
   }, []);
   const view = useMemo(() => (snap ? hallView(snap) : null), [snap]);
+  // "You are back" is shown briefly after a reconnect; the snapshot has already been re-sent.
+  const [back, setBack] = useState(false);
+  const prevConnection = useRef(live.connection);
+  useEffect(() => {
+    const was = prevConnection.current;
+    prevConnection.current = live.connection;
+    if (was !== "reconnecting" || live.connection !== "live") return;
+    setBack(true);
+    const t = setTimeout(() => setBack(false), 6000);
+    return () => clearTimeout(t);
+  }, [live.connection]);
 
   if (live.error && !snap) return <ErrorState error={live.error} />;
   if (!snap) return <FullScreenLoader label="Entering the auction room" />;
@@ -82,6 +93,9 @@ export function SoloRoom({ auctionId }: { auctionId: string }) {
           <h1 className="mt-1 font-display text-4xl uppercase tracking-tight">{snap.auction.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Badge tone="gold">{STATUS_LABEL[st] ?? st}</Badge>
+            <Badge tone="sky" title="Room mode">
+              {snap.auction.mode === "HYBRID" ? "Hybrid" : snap.auction.mode === "MULTIPLAYER" ? "Multiplayer" : "Solo"}
+            </Badge>
             {snap.auction.rule_mode === "SIMULATION" && (
               <Badge tone="ember" title={snap.auction.assumption_preset ?? undefined}>
                 Simulation rules
@@ -112,9 +126,10 @@ export function SoloRoom({ auctionId }: { auctionId: string }) {
       {hallOpen && view && st !== "COMPLETED" && st !== "CANCELLED" && <Hall3D view={view} feed={live.feed} lotId={snap.current_lot?.lot_id ?? null} serverTime={snap.server_time} onClose={closeHall} />}
       {live.connection === "reconnecting" && (
         <Alert tone="info">
-          Connection lost. Showing the last known state; bidding resumes and history refreshes once reconnected.
+          Connection lost. Reconnecting… Showing the last known state; bidding resumes and history refreshes once reconnected.
         </Alert>
       )}
+      {back && live.connection === "live" && <Alert tone="info">You are back in the auction. The latest state and bid history are restored.</Alert>}
       {(st === "CREATED" || st === "CONFIGURING" || st === "READY") &&
         (isRoomMode(snap.auction.mode) ? (
           <RoomLobby snap={snap} base={base} adopt={live.adopt} offline={live.connection !== "live"} />
@@ -290,6 +305,16 @@ function BidPanel({ snap, base, me, offline }: { snap: Snapshot; base: string; m
   const [message, setMessage] = useState<{ tone: "error" | "info"; text: string } | null>(null);
   const block = bidBlock(snap, passed);
   useEffect(() => setMessage(null), [lot?.lot_id]);
+  // Tell a human when they lose the lead; the leader always comes from the server state.
+  const leader = lot?.leading_franchise_code ?? null;
+  const lastLeader = useRef<string | null>(leader);
+  useEffect(() => {
+    const mine = snap.you.franchise_code;
+    if (lastLeader.current === mine && leader && leader !== mine) {
+      setMessage({ tone: "info", text: `${leader} placed a higher bid. You are no longer leading.` });
+    }
+    lastLeader.current = leader;
+  }, [leader, snap.you.franchise_code]);
 
   async function placeBid() {
     if (pending || !lot || lot.next_bid_paise === null) return; // never two bids in flight
@@ -361,7 +386,7 @@ function BidPanel({ snap, base, me, offline }: { snap: Snapshot; base: string; m
   );
 }
 
-function Feed({ feed }: { feed: FeedItem[] }) {
+function Feed({ feed, mine }: { feed: FeedItem[]; mine: string | null }) {
   // Stored history plus live events, oldest first in state; shown newest first.
   const items = [...feed].reverse();
   return (
@@ -379,7 +404,7 @@ function Feed({ feed }: { feed: FeedItem[] }) {
                 <span className={clsx("min-w-0", f.kind === "bid" ? "" : "font-semibold text-gold-300")}>
                   {f.kind === "bid" ? (
                     <>
-                      {f.participant_type === "AI" ? "AI bid" : "Your bid"}
+                      {f.participant_type === "AI" ? "AI bid" : f.franchise_code === mine ? "Your bid" : "Human bid"}
                       {f.player_name && <span className="block truncate text-xs text-white/50">{f.player_name}</span>}
                     </>
                   ) : (
@@ -418,7 +443,8 @@ function Arena({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-      <div className="space-y-6">
+      {/* min-w-0 lets wide tables scroll inside their panel instead of widening the page */}
+      <div className="min-w-0 space-y-6">
         {showLot ? (
           <LotCard lot={lot} status={st} serverTime={snap.server_time} />
         ) : (
@@ -501,11 +527,14 @@ function Arena({
             )}
           </HostPanel>
         )}
-        <Standings seats={snap.participants} />
       </div>
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <BidPanel snap={snap} base={base} me={me} offline={offline} />
-        <Feed feed={feed} />
+        <Feed feed={feed} mine={snap.you.franchise_code} />
+      </div>
+      {/* Purses span the full width last, so on phones the paddle comes before ten table rows. */}
+      <div className="min-w-0 lg:col-span-2">
+        <Standings seats={snap.participants} />
       </div>
     </div>
   );
@@ -520,6 +549,7 @@ function Standings({ seats }: { seats: Seat[] }) {
           <thead className="text-left text-[11px] uppercase tracking-[0.2em] text-white/45">
             <tr>
               <th className="py-2">Franchise</th>
+              <th>Controlled by</th>
               <th>Purse</th>
               <th>Spent</th>
               <th>Squad</th>
@@ -534,6 +564,15 @@ function Standings({ seats }: { seats: Seat[] }) {
                     <FranchiseBadge code={s.franchise_code} size="sm" />
                     {s.is_you && <span className="text-xs text-gold-300">You</span>}
                   </span>
+                </td>
+                <td data-controller={s.franchise_code} className="text-xs">
+                  {s.is_you ? (
+                    <span className="font-semibold text-gold-300">You</span>
+                  ) : s.participant_type === "AI" ? (
+                    <span className="text-white/55">AI</span>
+                  ) : (
+                    <span className="text-sky-300">{s.display_name ?? "Human"}</span>
+                  )}
                 </td>
                 <td>{formatInrShort(s.balance?.remaining_purse_paise)}</td>
                 <td>{formatInrShort(s.balance?.spent_paise)}</td>

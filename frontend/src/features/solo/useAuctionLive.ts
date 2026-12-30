@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Snapshot } from "@/lib/api/auction-types";
 import { ApiError, apiFetch } from "@/lib/api/client";
-import { EMPTY, acceptRest, apply, withHistory } from "@/lib/solo";
-import type { Incoming, LiveState, StoredBid } from "@/lib/solo";
+import { EMPTY, acceptRest, apply, withHistory, withResults } from "@/lib/solo";
+import type { Incoming, LiveState, StoredBid, StoredResult } from "@/lib/solo";
 
 export type Connection = "connecting" | "live" | "reconnecting" | "offline";
 export type HistoryState = "loading" | "ready" | "error";
@@ -61,6 +61,10 @@ export function useAuctionLive(auctionId: string) {
           replace(withHistory(liveRef.current, res.items));
           if (page * HISTORY_PAGE >= res.total) break;
         }
+        // Results too, with the same keys as live lot events, so SOLD and UNSOLD survive a refresh.
+        const res = await apiFetch<{ results: StoredResult[] }>(`/auctions/${encodeURIComponent(auctionId)}/results`);
+        if (stopped) return;
+        replace(withResults(liveRef.current, res.results));
         setHistory("ready");
       } catch {
         if (!stopped) setHistory("error");
