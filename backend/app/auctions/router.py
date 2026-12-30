@@ -545,6 +545,14 @@ def results(auction_id: uuid.UUID, principal: CurrentPrincipal, db: DbSession):
     }
 
 
+@router.get("/auctions/{auction_id}/final-results")
+def final_results(auction_id: uuid.UUID, principal: CurrentPrincipal, db: DbSession):
+    """Final squads, validation and per-player outcomes. Members only, completed auctions only."""
+    from app.auctions.final_results import build_final_results
+
+    return build_final_results(db, _member_auction(db, auction_id, principal))
+
+
 @router.get("/auctions/{auction_id}/events")
 def events(
     auction_id: uuid.UUID,
