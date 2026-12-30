@@ -12,6 +12,8 @@ import { ApiError, apiFetch } from "@/lib/api/client";
 import { useApi } from "@/lib/api/useApi";
 import { formatInrShort } from "@/lib/format";
 import { seasonPlayability } from "@/lib/solo";
+import { MODE_INFO } from "@/lib/rooms";
+import type { RoomMode } from "@/lib/rooms";
 
 import { FranchiseBadge } from "./franchise";
 
@@ -19,13 +21,16 @@ interface SeasonRules {
   simulation_presets: Record<string, { values: Record<string, unknown>; status: string; owner_approved: boolean }>;
 }
 
-export function SoloLobby() {
+/** Season, franchise and assumption choice for creating a Solo auction or a Hybrid or Multiplayer room. */
+export function SoloLobby({ mode = "SOLO" }: { mode?: RoomMode }) {
   const router = useRouter();
+  const solo = mode === "SOLO";
+  const info = MODE_INFO[mode];
   const seasons = useApi<SeasonEntry[]>("/seasons");
   const [year, setYear] = useState<number | null>(null);
   const [presets, setPresets] = useState<Record<number, SeasonRules["simulation_presets"]>>({});
   const [franchise, setFranchise] = useState<string | null>(null);
-  const [name, setName] = useState("My Solo auction");
+  const [name, setName] = useState(solo ? "My Solo auction" : `My ${mode === "HYBRID" ? "Hybrid" : "Multiplayer"} room`);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [pending, setPending] = useState(false);
@@ -56,14 +61,16 @@ export function SoloLobby() {
   const preset = presetName && selected ? presets[selected.season.year][presetName] : null;
 
   async function create() {
-    if (!selected || !franchise) return;
+    if (pending || !selected || !franchise) return; // one creation per click, even on a slow network
     setPending(true);
     setError(null);
     try {
-      const body: Record<string, unknown> = { name, franchise_code: franchise, season_year: selected.season.year };
+      const body: Record<string, unknown> = solo
+        ? { name, franchise_code: franchise, season_year: selected.season.year }
+        : { name, rule_mode: "SIMULATION", host_franchise_code: franchise, season_year: selected.season.year, room_mode: mode };
       if (selected.play.needsPreset) body.assumption_preset = presetName;
-      const snap = await apiFetch<Snapshot>("/auctions/solo", { method: "POST", body: JSON.stringify(body) });
-      router.push(`/solo/${snap.auction.id}`);
+      const snap = await apiFetch<Snapshot>(solo ? "/auctions/solo" : "/auctions", { method: "POST", body: JSON.stringify(body) });
+      router.push(solo ? `/solo/${snap.auction.id}` : `/rooms/${snap.auction.id}`);
     } catch (err) {
       // Selections stay as they were so the player can correct and retry.
       setError(err instanceof ApiError ? err : new ApiError(0, "UNKNOWN", "Something went wrong"));
@@ -75,9 +82,13 @@ export function SoloLobby() {
 
   return (
     <div>
-      <PageHeader eyebrow="Solo auction mode" title={<>Take your seat at the <span className="gold-text">table</span></>}>
-        You run one franchise. The other nine are run by the AI using its six personalities. The server enforces every
-        rule and decides every bid.
+      <PageHeader
+        eyebrow={solo ? "Solo auction mode" : `${info.title} · create a room`}
+        title={<>Take your seat at the <span className="gold-text">table</span></>}
+      >
+        {solo
+          ? "You run one franchise. The other nine are run by the AI using its six personalities. The server enforces every rule and decides every bid."
+          : `${info.detail} You get a room code to share once the room is created.`}
       </PageHeader>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
@@ -166,9 +177,9 @@ export function SoloLobby() {
             </ul>
           )}
           <div className="mt-6 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
-            <TextField label="Auction name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+            <TextField label={solo ? "Auction name" : "Room name"} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
             <Button disabled={!ready} pending={pending} onClick={create}>
-              Create Solo auction
+              {solo ? "Create Solo auction" : `Create ${mode === "HYBRID" ? "Hybrid" : "Multiplayer"} room`}
             </Button>
           </div>
           {error && (

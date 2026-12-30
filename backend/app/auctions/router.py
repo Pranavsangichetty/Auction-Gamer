@@ -82,6 +82,21 @@ class JoinAuction(BaseModel):
     franchise_code: FranchiseCode
 
 
+class RoomLookup(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    join_code: str = Field(min_length=4, max_length=16, pattern=r"^\s*[A-Za-z0-9]+\s*$")
+
+
+@router.post("/auctions/rooms/lookup")
+def lookup_room(body: RoomLookup, principal: CurrentPrincipal, db: DbSession):
+    """Resolve a shared room code to a seat preview so a signed-in user can pick a seat.
+
+    POST keeps the code out of URLs and access logs. Joining still goes through /join, which
+    re-checks the code, the lifecycle and every seat rule under the auction row lock.
+    """
+    return service.room_preview(db, body.join_code)
+
+
 class TakeSeat(BaseModel):
     model_config = ConfigDict(extra="forbid")
     franchise_code: FranchiseCode

@@ -410,6 +410,57 @@ def _require_not_solo(auction: Auction) -> None:
         raise AppError("SOLO_SEATS_FIXED", "Seats in a Solo auction cannot change", 409)
 
 
+def room_preview(db: Session, join_code: str) -> dict:
+    """What a user holding a room code may see before joining: no names and no balances.
+
+    Only declared Hybrid and Multiplayer rooms are found this way; Solo auctions and Phase 3
+    auctions are never exposed. A code shared by two open rooms is refused rather than guessed.
+    """
+    code = join_code.strip().upper()
+    rooms = db.scalars(
+        select(Auction).where(
+            Auction.join_code == code, Auction.mode.in_(("HYBRID", "MULTIPLAYER"))
+        )
+    ).all()
+    if not rooms:
+        raise AppError("ROOM_NOT_FOUND", "No room matches that code", 404)
+    if len(rooms) > 1:
+        raise AppError("ROOM_CODE_AMBIGUOUS", "That code matches more than one room", 409)
+    auction = rooms[0]
+    taken = {
+        fid: kind
+        for fid, kind in db.execute(
+            select(AuctionParticipant.franchise_id, AuctionParticipant.participant_type).where(
+                AuctionParticipant.auction_id == auction.id
+            )
+        )
+    }
+    franchises = db.execute(
+        select(Franchise.id, Franchise.code, Franchise.name)
+        .join(FranchiseSeason, FranchiseSeason.franchise_id == Franchise.id)
+        .where(Franchise.is_active.is_(True), FranchiseSeason.season_year == auction.season_year)
+        .order_by(Franchise.code)
+    ).all()
+    humans = sum(kind == "HUMAN" for kind in taken.values())
+    low, high = ROOM_LIMITS[auction.mode]
+    return {
+        "auction_id": str(auction.id),
+        "name": auction.name,
+        "season_year": auction.season_year,
+        "mode": auction.mode,
+        "status": auction.status,
+        "rule_mode": auction.rule_mode,
+        "joinable": auction.status in lifecycle.PRE_LOCK and humans < high,
+        "humans": humans,
+        "min_humans": low,
+        "max_humans": high,
+        "seats": [
+            {"franchise_code": c, "franchise_name": n, "occupied_by": taken.get(fid)}
+            for fid, c, n in franchises
+        ],
+    }
+
+
 def join(
     db: Session,
     auction_id: uuid.UUID,

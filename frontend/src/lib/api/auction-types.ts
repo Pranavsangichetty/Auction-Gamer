@@ -133,3 +133,18 @@ export interface AuctionResults {
     squad: { player_id: string; source: string; price_paise: number | null; is_overseas: boolean }[];
   }[];
 }
+
+/** POST /auctions/rooms/lookup: what a code holder sees before joining. No names or balances. */
+export interface RoomPreview {
+  auction_id: string;
+  name: string;
+  season_year: number;
+  mode: "HYBRID" | "MULTIPLAYER";
+  status: AuctionStatus;
+  rule_mode: "HISTORICAL" | "SIMULATION";
+  joinable: boolean;
+  humans: number;
+  min_humans: number;
+  max_humans: number;
+  seats: { franchise_code: string; franchise_name: string; occupied_by: "HUMAN" | "AI" | null }[];
+}

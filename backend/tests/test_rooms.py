@@ -328,3 +328,51 @@ def test_solo_and_phase_3_auctions_keep_their_behaviour(client, db):
         )
         == 1
     )
+
+
+# Room lookup (Phase 8B) --------------------------------------------------------------------
+
+
+def lookup(client, token, code):
+    return client.post(
+        "/api/v1/auctions/rooms/lookup", json={"join_code": code}, headers=bearer(token)
+    )
+
+
+def test_room_lookup_previews_seats_without_names(client, db):
+    aid, code, tokens = open_room(client, "HYBRID", humans=2)
+    stranger = new_user(client, "stranger")
+    r = lookup(client, stranger, f"  {code.lower()} ")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["auction_id"] == aid and body["mode"] == "HYBRID" and body["joinable"] is True
+    assert (body["humans"], body["min_humans"], body["max_humans"]) == (2, 2, 9)
+    occupied = {s["franchise_code"]: s["occupied_by"] for s in body["seats"]}
+    assert len(occupied) == 10 and occupied["CSK"] == "HUMAN" and occupied["DC"] == "HUMAN"
+    assert occupied["MI"] is None
+    assert "display_name" not in repr(body) and "join_code" not in body
+    # After lock the preview reports the room as closed and AI seats as AI.
+    assert post(client, aid, "lock", tokens[0]).status_code == 200
+    after = lookup(client, stranger, code).json()
+    assert after["joinable"] is False and after["status"] == "READY"
+    assert sum(s["occupied_by"] == "AI" for s in after["seats"]) == 8
+
+
+def test_room_lookup_rejects_bad_codes_and_hides_solo(client, db):
+    token = new_user(client, "seeker")
+    assert lookup(client, token, "ZZZZ9999").json()["error"]["code"] == "ROOM_NOT_FOUND"
+    assert lookup(client, token, "bad code!").status_code == 422
+    r = client.post("/api/v1/auctions/rooms/lookup", json={"join_code": "ABCD1234"})
+    assert r.status_code == 401
+    solo_code = db.scalar(
+        select(Auction.join_code).where(
+            Auction.id == uuid.UUID(solo(client, token).json()["auction"]["id"])
+        )
+    )
+    assert lookup(client, token, solo_code).status_code == 404
+
+
+def test_full_multiplayer_room_is_not_joinable(client, db):
+    aid, code, _ = open_room(client, "MULTIPLAYER", humans=10)
+    body = lookup(client, new_user(client, "eleventh"), code).json()
+    assert body["joinable"] is False and body["humans"] == 10

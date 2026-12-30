@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
 
 import { Badge, ErrorState, Loading, StatTile } from "@/components/data";
 import { Alert, Button, FullScreenLoader, Panel } from "@/components/ui";
@@ -18,7 +17,10 @@ import { Hall3D, HallNotice } from "../hall/Hall3D";
 import type { FeedItem } from "@/lib/solo";
 
 import { FranchiseBadge, PERSONALITY_LABEL } from "./franchise";
+import { CANCEL_CONFIRM, HostPanel, useAction } from "./actions";
 import { useAuctionLive } from "./useAuctionLive";
+import { RoomLobby } from "../rooms/RoomLobby";
+import { isRoomMode } from "@/lib/rooms";
 import type { Connection, HistoryState } from "./useAuctionLive";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -52,40 +54,6 @@ function ConnectionBadge({ state, history }: { state: Connection; history: Histo
   );
 }
 
-/** Host-only actions sit in a visibly separate panel. */
-function HostPanel({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="rounded-3xl border border-dashed border-gold-400/50 bg-gold-400/5 p-6">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-2xl uppercase tracking-wider">{title}</h2>
-        <Badge tone="gold">Host only</Badge>
-      </div>
-      {children}
-    </section>
-  );
-}
-
-const CANCEL_CONFIRM =
-  "Cancel the whole auction? Players already sold stay sold and their results are kept, but no further players can be auctioned. This cannot be undone.";
-
-function useAction(adopt: (s: Snapshot) => void) {
-  const [pending, setPending] = useState<string | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-  const run = async (key: string, path: string, confirmText?: string) => {
-    if (pending) return; // one action at a time, even during slow networks
-    if (confirmText && !window.confirm(confirmText)) return;
-    setPending(key);
-    setError(null);
-    try {
-      adopt(await apiFetch<Snapshot>(path, { method: "POST" }));
-    } catch (err) {
-      setError(err instanceof ApiError ? err : new ApiError(0, "UNKNOWN", "Something went wrong"));
-    } finally {
-      setPending(null);
-    }
-  };
-  return { pending, error, run };
-}
 
 export function SoloRoom({ auctionId }: { auctionId: string }) {
   const live = useAuctionLive(auctionId);
@@ -109,7 +77,7 @@ export function SoloRoom({ auctionId }: { auctionId: string }) {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold-300">
-            Solo auction · IPL {snap.auction.season_year}
+            {isRoomMode(snap.auction.mode) ? `${snap.auction.mode === "HYBRID" ? "Hybrid" : "Multiplayer"} room` : "Solo auction"} · IPL {snap.auction.season_year}
           </p>
           <h1 className="mt-1 font-display text-4xl uppercase tracking-tight">{snap.auction.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -147,7 +115,12 @@ export function SoloRoom({ auctionId }: { auctionId: string }) {
           Connection lost. Showing the last known state; bidding resumes and history refreshes once reconnected.
         </Alert>
       )}
-      {(st === "CREATED" || st === "CONFIGURING" || st === "READY") && <Setup snap={snap} base={base} adopt={live.adopt} />}
+      {(st === "CREATED" || st === "CONFIGURING" || st === "READY") &&
+        (isRoomMode(snap.auction.mode) ? (
+          <RoomLobby snap={snap} base={base} adopt={live.adopt} offline={live.connection !== "live"} />
+        ) : (
+          <Setup snap={snap} base={base} adopt={live.adopt} />
+        ))}
       {st !== "CREATED" && st !== "CONFIGURING" && st !== "READY" && st !== "COMPLETED" && st !== "CANCELLED" && (
         <Arena snap={snap} base={base} feed={live.feed} adopt={live.adopt} offline={live.connection !== "live"} />
       )}

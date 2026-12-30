@@ -10,8 +10,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/solo.test.ts src/lib/hall.test.ts src/lib/hallCues.test.ts",
+    "test": "node --test src/lib/solo.test.ts src/lib/hall.test.ts src/lib/hallCues.test.ts src/lib/rooms.test.ts",
     "test:e2e": "node e2e/solo.e2e.mjs",
+    "test:e2e:rooms": "node e2e/rooms.e2e.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
