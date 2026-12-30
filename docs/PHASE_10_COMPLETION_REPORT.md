@@ -246,4 +246,15 @@ Not tested: real mobile devices, separate networks and concurrent load.
 
 ## 14. Git
 
-GIT_PLACEHOLDER
+- **Feature commit:** `2d39ea10f6dd8290fd36a1a8b180c0d769461a23` (fast-forward `ca7f427..2d39ea1`, no force).
+- **Contents:** 17 files:
+  - deployment files (`.dockerignore`, `.env.production.example`, two Dockerfiles, `docker-compose.prod.yml`)
+  - `docs/DEPLOYMENT.md`, this report and the README update
+  - the `.gitignore` exception
+  - backend changes in `realtime.py`, `router.py`, `config.py` and `errors.py`, with their new tests
+  - the browser suite fix and `next.config.ts`
+  - the regenerated `FILE_MANIFEST.md`
+- **Excluded:** no migration, Supabase file, binary or new dependency. The temporary performance probe was deleted before staging.
+- **Secret scan:** the only matches are the placeholder values in `.env.production.example`.
+- **Rechecked after the manifest:** ruff (130 files formatted), lint, typecheck and unit tests (79 of 79).
+- **Follow-up:** this section was recorded in a docs commit, and synchronisation was verified after that push.
