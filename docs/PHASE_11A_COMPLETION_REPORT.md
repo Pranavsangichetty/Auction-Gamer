@@ -106,4 +106,12 @@ No frontend files changed, so the frontend typecheck, build and browser suites w
 
 ## 8. Git
 
-GIT_PLACEHOLDER
+- **Feature commit:** `3cd455f6e9b7c3f22275f5602ab44885f19702d1` (fast-forward `c32390b..3cd455f`, no force).
+- **Contents:** 12 files:
+  - the `app/analytics` package (5 modules) and `tests/test_analytics.py`
+  - `backend/.env.example` and `backend/pyproject.toml`
+  - the architecture document and this report
+  - the regenerated `FILE_MANIFEST.md`
+- **Excluded:** no migration, no `uv.lock` change, no frontend file and no new dependency.
+- **Secret scan:** the staged diff found no real credential. The only password-like value is the obvious fake `not-a-real-password` in the tests, which checks that credentials are never echoed.
+- **Follow-up:** this section was recorded in a docs commit, and synchronisation was verified after that push.
