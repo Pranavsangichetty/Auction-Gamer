@@ -9,7 +9,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `CORTEX_CODE_PROMPT.md` — `5bcb51940175736d8dce3a473d710035b947eca50602ef0b8b1e9fe96322d36c`
 - `README.md` — `d9d4058235df9f3a319bd7177dce64f611c9b3747d986454d354bfc8c4488abb`
 - `assets/README.md` — `67882c9e9d7a0c2b2f908b8e5f77618ea6b11faa6f4bc4baa85608dd858666e7`
-- `backend/.env.example` — `5f1be9423316a085514ba02213c437682a918b8cb145ce39b3c298554ef52e18`
+- `backend/.env.example` — `bcf1d1c455333ad3773bc8a4164e144c680fc0d707eed2ec7d0a517683f41722`
 - `backend/Dockerfile` — `0b0446b93857b011620351dae3010ae4d73a67376fd447fca22f28cd30f74557`
 - `backend/README.md` — `cec591908fc213a808580b7bbc50755abfccb0f6a751c73fbca31c0622d7cfff`
 - `backend/alembic.ini` — `f371d66a04ace87a8f2e8a97ecf90ca1953f75763d9ef07a40f22f5f527d97a2`
@@ -26,6 +26,12 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/alembic/versions/20261229_0009_simulation_benchmarks.py` — `1bb4c73d9a7f2a09635e48f7fadd962878170f7ffc96ca79004faef35dbb5a07`
 - `backend/alembic/versions/20261230_0010_tournaments.py` — `9ef459bbbcf5c56e3584dc7392ac6d509b6bf481606f3a18665ad2357edfdcc9`
 - `backend/app/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+- `backend/app/analytics/__init__.py` — `3dd11c85c202532cced7dcdc831f1eaf9ac8625cab6ee92dbc9564aa5b7a7c24`
+- `backend/app/analytics/cli.py` — `d655f413beee9c195048b370c4ef97c4392af4a3076256160f01b05e25f5e8e1`
+- `backend/app/analytics/config.py` — `0a470441bf88384f7cbbcc356603cea97630cc9ba941d16e4909fb29caad7166`
+- `backend/app/analytics/datasets.py` — `e90aa0c0aa7f3a14cc4b7b848cfdb0e6c55d207386b92f23204fe47350346315`
+- `backend/app/analytics/extract.py` — `c26bedf0e8d6e26d4053ac545428ebcd6e49175752a014ff56294c9878bcdc50`
+- `backend/app/analytics/sink.py` — `de4b8db11e757115f55ce030cb205d390dba44fc187a281b0e6338eec2fc8d57`
 - `backend/app/api/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/api/v1/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/api/v1/health.py` — `c51b7ad765e90545ef406617d998437b55036b3a244bedcf3d04cb0045f7bdd4`
@@ -116,11 +122,12 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/users/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/users/models.py` — `cd53e724ac17157a9eb5ee52eb8da88bf6557125184a6ad0408f631d926fab16`
 - `backend/app/users/router.py` — `ec65b7ce518422875111ecf71b69cb382cb861a9f6d6c62e6f5bd275748a35b6`
-- `backend/pyproject.toml` — `047b5eba325557466ae1d7a6b1169c651b66629074979c8a8e982bcc7851de70`
+- `backend/pyproject.toml` — `d51924469ac0d3207c2362e3f26c86e9cf9e015703d04bf2603eac3b8bb04eb4`
 - `backend/scripts/__init__.py` — `bb0fbc169213ec2a50af7c112c5c2a7679dc9a54b20187cee6dbcb950f6b20cc`
 - `backend/scripts/e2e_server.py` — `6775c9e15d399589d2eec6c6da4351530aedc6063fa78ab51defc3615f403417`
 - `backend/tests/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/tests/conftest.py` — `10b7243ad0c566d41d9121f7af0a8d7a30e0afd2f2e50069e1314f1fed478ba2`
+- `backend/tests/test_analytics.py` — `75d3bfe5c12462d1a9b2dc490663fe4ce94438c995cf95e502bc0d21bce7f5a5`
 - `backend/tests/test_auctions.py` — `99170b391a8631e361d40aaa9641567211d94fd592ab0bcd773848fd1ea10e88`
 - `backend/tests/test_auth.py` — `7aed137356b61711ccd3fe5b6daa665a168539ddcb9a5baca1e9ad910bf842c7`
 - `backend/tests/test_catalog_api.py` — `a19997e5cc71288bb3fe8639215c17986faec6f0f0b56c663c62f486d73166d6`
@@ -185,6 +192,8 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `docs/PHASE_0_1_DECISION_REPORT.md` — `90a9f3a6faf7e23f49882f43ad0c3b720b0588ffc5e827daf2fecf63b1e94f14`
 - `docs/PHASE_0_AUDIT_REPORT.md` — `8075de8f974668c0546ac846ff5ff2b890f862209b116639bc9433052300a4f0`
 - `docs/PHASE_10_COMPLETION_REPORT.md` — `de41b24a48be81030edc8cc6db9cd26b6a9a7a887ef5e65e007f8f749c14d014`
+- `docs/PHASE_11A_COMPLETION_REPORT.md` — `9efd609b38f0d6f6dd0598fa5ccaf9c0731c80dbd6917e2b31489e5a1a5f1c1a`
+- `docs/PHASE_11A_SNOWFLAKE_ARCHITECTURE.md` — `1a5ea84b1bf4b268e177db3d65f668c68fe6e3c80e397b4e9a73ec104601e067`
 - `docs/PHASE_1_1_REPORT.md` — `d61fc215d2a124a65d723953307c12403e3f81dc9e2a881371baf02d694ae220`
 - `docs/PHASE_1_COMPLETION_REPORT.md` — `46841397bb18a8c747d31502c976bd2a09a5c49cc198df9b45871e238d6a8355`
 - `docs/PHASE_2_COMPLETION_REPORT.md` — `9638c4cf719f7957fd21bc8c803cb92d80343ab7024bc623c9dd75beeec80bd0`
