@@ -156,4 +156,18 @@ No frontend file changed, so the frontend checks were not rerun.
 
 ## 10. Git
 
-GIT_PLACEHOLDER
+- **Feature commit:** `b7c97a60586dc8a295d95e98f089c0975de8aba7` (fast-forward `5286802..b7c97a6`, no force).
+- **Contents:** 8 files:
+  - `app/analytics/cli.py`, `reconcile.py` (new) and `sink.py`
+  - `tests/test_analytics.py`
+  - `pyproject.toml` and `uv.lock`
+  - this report
+  - the regenerated `FILE_MANIFEST.md`
+- **Excluded:** no migration and no frontend file.
+- **Secret scan of the staged diff:**
+  - The key passphrase does not appear.
+  - No private key block appears.
+  - `backend/.env` is ignored and untracked.
+  - No `.p8`, `.pem` or `.env` file is tracked.
+  - The only `.p8` mention is the key's location in section 4, which is not a secret.
+- **Follow-up:** this section was recorded in a docs commit, and synchronisation was verified after that push.
