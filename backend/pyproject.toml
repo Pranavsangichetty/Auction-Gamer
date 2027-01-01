@@ -48,3 +48,4 @@ ignore = ["S101"]
 # Snowflake SQL names schemas and tables from code constants, each checked by sink.ident();
 # every value is a bound parameter.
 "app/analytics/sink.py" = ["S608"]
+"tests/test_cfai_analytics.py" = ["S608"]
