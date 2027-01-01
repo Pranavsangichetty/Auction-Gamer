@@ -22,6 +22,10 @@ dev = [
     "pytest>=8,<10",
     "ruff>=0.14,<1",
 ]
+# Optional: only the analytics sync needs it (uv sync --group snowflake). The API never imports it.
+snowflake = [
+    "snowflake-connector-python>=3.12,<5",
+]
 
 [tool.uv]
 package = false

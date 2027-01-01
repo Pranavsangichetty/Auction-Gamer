@@ -59,6 +59,10 @@ class MemorySink:
     def set_watermark(self, ds: Dataset, until: datetime, rows: int) -> None:
         self.marks[ds.table] = until
 
+    def keys(self, ds: Dataset) -> tuple[int, list[str]]:
+        keys = list(self.tables.get(ds.table, {}))
+        return len(keys), keys
+
 
 # Snowflake ----------------------------------------------------------------------------------
 
@@ -133,11 +137,20 @@ class SnowflakeSink:
         self.conn, self.schema = conn, schema
 
     def ensure_schema(self) -> None:
+        """Create the RAW tables if missing. The schema itself is provisioned by an admin, so the
+        least-privilege loader role needs only USAGE and CREATE TABLE on it."""
         with self.conn.cursor() as cur:
-            cur.execute(f"CREATE SCHEMA IF NOT EXISTS {ident(self.schema)}")
+            cur.execute(f"USE SCHEMA {ident(self.schema)}")
             cur.execute(sync_state_ddl(self.schema))
             for ds in DATASETS:
                 cur.execute(raw_table_ddl(self.schema, ds))
+
+    def keys(self, ds: Dataset) -> tuple[int, list[str]]:
+        """(row count, every RECORD_KEY) in the RAW table, for reconciliation."""
+        with self.conn.cursor() as cur:
+            cur.execute(f"SELECT RECORD_KEY FROM {ident(self.schema)}.{ident(ds.table)}")
+            keys = [r[0] for r in cur.fetchall()]
+        return len(keys), keys
 
     def watermark(self, ds: Dataset) -> datetime | None:
         with self.conn.cursor() as cur:

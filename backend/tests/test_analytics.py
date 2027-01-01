@@ -262,3 +262,58 @@ def test_the_api_starts_and_serves_without_snowflake_and_never_imports_it():
     )
     assert out.returncode == 0, out.stderr
     assert out.stdout.split()[-3:] == ["200", "False", "False"]
+
+
+# Phase 11B: reconciliation and the least-privilege loader ---------------------------------------
+
+
+def test_reconciliation_detects_duplicates_missing_and_extra_keys():
+    from app.analytics.reconcile import compare
+
+    ok = compare("t", {"a", "b"}, ["a", "b"])
+    assert ok.ok and (ok.source_rows, ok.target_rows) == (2, 2)
+    bad = compare("t", {"a", "b", "c"}, ["a", "a", "d"])
+    assert not bad.ok
+    assert (bad.duplicates, bad.missing, bad.extra) == (1, 2, 1)
+
+
+@pytest.mark.usefixtures("imported_dataset")
+def test_reconcile_after_a_memory_sync_matches_postgres(client, db):
+    from app.analytics.reconcile import reconcile
+
+    played(client, "HYBRID", 2)
+    sink = MemorySink()
+    run_sync(db, sink, FUTURE)
+    checks = reconcile(db, sink, FUTURE)
+    assert len(checks) == len(DATASETS) and all(c.ok for c in checks)
+    # Removing a stored row is reported as missing, never silently accepted.
+    sink.tables["players"].pop(next(iter(sink.tables["players"])))
+    players = next(c for c in reconcile(db, sink, FUTURE) if c.table == "players")
+    assert players.missing == 1 and not players.ok
+
+
+def test_loader_never_creates_schemas_and_only_creates_raw_tables():
+    from app.analytics.sink import SnowflakeSink
+
+    executed = []
+
+    class Cursor:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def execute(self, sql, params=None):
+            executed.append(sql)
+
+    class Conn:
+        def cursor(self):
+            return Cursor()
+
+    SnowflakeSink(Conn(), "RAW").ensure_schema()
+    assert executed[0] == "USE SCHEMA RAW"
+    assert not any("CREATE SCHEMA" in s for s in executed)
+    assert (
+        sum(s.startswith("CREATE TABLE IF NOT EXISTS RAW.") for s in executed) == len(DATASETS) + 1
+    )

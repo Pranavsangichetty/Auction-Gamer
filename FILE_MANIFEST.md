@@ -27,11 +27,12 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/alembic/versions/20261230_0010_tournaments.py` — `9ef459bbbcf5c56e3584dc7392ac6d509b6bf481606f3a18665ad2357edfdcc9`
 - `backend/app/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/analytics/__init__.py` — `3dd11c85c202532cced7dcdc831f1eaf9ac8625cab6ee92dbc9564aa5b7a7c24`
-- `backend/app/analytics/cli.py` — `d655f413beee9c195048b370c4ef97c4392af4a3076256160f01b05e25f5e8e1`
+- `backend/app/analytics/cli.py` — `8ca657d159317a81c9a9cae561df4c73efbf47f5fdb692f4220fd140cced9958`
 - `backend/app/analytics/config.py` — `0a470441bf88384f7cbbcc356603cea97630cc9ba941d16e4909fb29caad7166`
 - `backend/app/analytics/datasets.py` — `e90aa0c0aa7f3a14cc4b7b848cfdb0e6c55d207386b92f23204fe47350346315`
 - `backend/app/analytics/extract.py` — `c26bedf0e8d6e26d4053ac545428ebcd6e49175752a014ff56294c9878bcdc50`
-- `backend/app/analytics/sink.py` — `de4b8db11e757115f55ce030cb205d390dba44fc187a281b0e6338eec2fc8d57`
+- `backend/app/analytics/reconcile.py` — `cfac4e743c82fa1e9c26e7bfb34c07dba043da0e6948ea4f72a0509f7c7031ca`
+- `backend/app/analytics/sink.py` — `6ede97d719c6b95eb694dd3bb7ed0bc7722ba349db639e1f2d6b1ffe9746ef87`
 - `backend/app/api/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/api/v1/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/api/v1/health.py` — `c51b7ad765e90545ef406617d998437b55036b3a244bedcf3d04cb0045f7bdd4`
@@ -122,12 +123,12 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/app/users/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/app/users/models.py` — `cd53e724ac17157a9eb5ee52eb8da88bf6557125184a6ad0408f631d926fab16`
 - `backend/app/users/router.py` — `ec65b7ce518422875111ecf71b69cb382cb861a9f6d6c62e6f5bd275748a35b6`
-- `backend/pyproject.toml` — `d51924469ac0d3207c2362e3f26c86e9cf9e015703d04bf2603eac3b8bb04eb4`
+- `backend/pyproject.toml` — `cdc9a381bc98ec2ce490d80a2098af55da3d06e32fc7f2ed3d1d1da74ba8ba03`
 - `backend/scripts/__init__.py` — `bb0fbc169213ec2a50af7c112c5c2a7679dc9a54b20187cee6dbcb950f6b20cc`
 - `backend/scripts/e2e_server.py` — `6775c9e15d399589d2eec6c6da4351530aedc6063fa78ab51defc3615f403417`
 - `backend/tests/__init__.py` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 - `backend/tests/conftest.py` — `10b7243ad0c566d41d9121f7af0a8d7a30e0afd2f2e50069e1314f1fed478ba2`
-- `backend/tests/test_analytics.py` — `75d3bfe5c12462d1a9b2dc490663fe4ce94438c995cf95e502bc0d21bce7f5a5`
+- `backend/tests/test_analytics.py` — `f40b109916c44ebf6bbcd322d1c7add44453de867ed2c6e768885b08ce809d81`
 - `backend/tests/test_auctions.py` — `99170b391a8631e361d40aaa9641567211d94fd592ab0bcd773848fd1ea10e88`
 - `backend/tests/test_auth.py` — `7aed137356b61711ccd3fe5b6daa665a168539ddcb9a5baca1e9ad910bf842c7`
 - `backend/tests/test_catalog_api.py` — `a19997e5cc71288bb3fe8639215c17986faec6f0f0b56c663c62f486d73166d6`
@@ -152,7 +153,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `backend/tests/test_simulation_stats.py` — `86228b00af18ae88cbc1a889d878ce5414ddd02ed564765ebd4777d795cf391c`
 - `backend/tests/test_solo_auction.py` — `9d2c353ebd186e5f9666a0f045efd99bc1e62491bf693f57a35ad582a3d590e0`
 - `backend/tests/test_tournaments.py` — `ee2ce9ccec23017537b49fd2935033ddba7f044dc971fbf366bf6a441d8d6217`
-- `backend/uv.lock` — `683cae3daf333b83838a84a082b84b990444277619a4f9ee7344dfbf5aaedf38`
+- `backend/uv.lock` — `b6d34d337a42a6495be5a4fd8ed32d451cd38a942316801e11373c31a0dd2424`
 - `data/ipl_2025/README.md` — `aad620c997ae0d683bf169583a6c6be279b5ba0a0cd886ea0a76bf28ee462a56`
 - `data/ipl_2025/auction_list_2025.csv` — `abe47d6b17ad14a4a3f6327848d594c6302b15b985cb77f58129ca1acf6fe73b`
 - `data/ipl_2025/auction_results_2025.csv` — `fb4b3428271366567634e22a19f12491c19b468aa23e47bc6df46782e92e1b98`
@@ -194,6 +195,7 @@ SHA-256 checksums of every git-tracked file except this manifest. Regenerated af
 - `docs/PHASE_10_COMPLETION_REPORT.md` — `de41b24a48be81030edc8cc6db9cd26b6a9a7a887ef5e65e007f8f749c14d014`
 - `docs/PHASE_11A_COMPLETION_REPORT.md` — `98d81974b26f7fe284e69e3aac879071b3206be016119b6b39cd000e8105ba48`
 - `docs/PHASE_11A_SNOWFLAKE_ARCHITECTURE.md` — `1a5ea84b1bf4b268e177db3d65f668c68fe6e3c80e397b4e9a73ec104601e067`
+- `docs/PHASE_11B_COMPLETION_REPORT.md` — `616f3ccd53721c120294f0008f97d70ce5c2eb97d752702616a3e4d9c5eeba82`
 - `docs/PHASE_1_1_REPORT.md` — `d61fc215d2a124a65d723953307c12403e3f81dc9e2a881371baf02d694ae220`
 - `docs/PHASE_1_COMPLETION_REPORT.md` — `46841397bb18a8c747d31502c976bd2a09a5c49cc198df9b45871e238d6a8355`
 - `docs/PHASE_2_COMPLETION_REPORT.md` — `9638c4cf719f7957fd21bc8c803cb92d80343ab7024bc623c9dd75beeec80bd0`

@@ -6,6 +6,7 @@
     uv run python -m app.analytics.cli check     # connect to Snowflake and run one query
     uv run python -m app.analytics.cli sync      # incremental sync to the RAW schema
     uv run python -m app.analytics.cli sync --backfill   # ignore watermarks and resend everything
+    uv run python -m app.analytics.cli reconcile  # compare PostgreSQL with the RAW copy
 
 Exit codes: 0 success, 1 failure, 2 disabled or misconfigured.
 """
@@ -65,7 +66,7 @@ def check_connection(s: SnowflakeSettings) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="app.analytics.cli")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("status", "plan", "dry-run", "check"):
+    for name in ("status", "plan", "dry-run", "check", "reconcile"):
         sub.add_parser(name)
     sync = sub.add_parser("sync")
     sync.add_argument("--backfill", action="store_true")
@@ -103,6 +104,14 @@ def main(argv: list[str] | None = None) -> int:
             conn = connect(settings)
             try:
                 sink = SnowflakeSink(conn, settings.raw_schema)
+                if args.command == "reconcile":
+                    from app.analytics.reconcile import reconcile
+
+                    checks = reconcile(db, sink, until)
+                    for c in checks:
+                        print(json.dumps(c.__dict__ | {"ok": c.ok}))
+                    db.rollback()
+                    return 0 if all(c.ok for c in checks) else 1
                 sink.ensure_schema()
                 results = run_sync(
                     db,
