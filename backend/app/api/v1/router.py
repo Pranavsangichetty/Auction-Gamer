@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter
 
+from app.analytics_api import router as analytics_router
 from app.api.v1 import health
 from app.auctions import realtime as auction_realtime
 from app.auctions import router as auctions_router
@@ -23,4 +24,5 @@ api_router.include_router(auctions_router.router)
 api_router.include_router(cfai_router.router)
 api_router.include_router(simulation_router.router)
 api_router.include_router(tournaments_router.router)
+api_router.include_router(analytics_router.router)
 api_router.include_router(auction_realtime.ws_router)

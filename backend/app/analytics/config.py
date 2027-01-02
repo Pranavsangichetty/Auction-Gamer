@@ -33,6 +33,12 @@ class SnowflakeSettings(BaseSettings):
     login_timeout_seconds: int = Field(default=10, ge=1, le=120)
     network_timeout_seconds: int = Field(default=30, ge=1, le=600)
     batch_rows: int = Field(default=500, ge=1, le=10_000)
+    # Read side (Phase 11D analytics API). Each dashboard query is bounded by this timeout and
+    # answers are cached in process so repeated views do not wake the warehouse.
+    query_timeout_seconds: int = Field(default=20, ge=1, le=120)
+    cache_seconds: int = Field(default=300, ge=0, le=3600)
+    # Cortex insights stay off unless a model is named, for example llama3.1-8b.
+    cortex_model: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._-]{1,64}$")
 
 
 @dataclass(frozen=True)

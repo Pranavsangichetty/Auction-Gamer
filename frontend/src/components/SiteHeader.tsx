@@ -14,6 +14,7 @@ const NAV = [
   { href: "/franchises", label: "Franchises" },
   { href: "/players", label: "Players" },
   { href: "/auction/2026", label: "Auction 2026" },
+  { href: "/analytics", label: "Analytics" },
 ];
 
 export function SiteHeader() {

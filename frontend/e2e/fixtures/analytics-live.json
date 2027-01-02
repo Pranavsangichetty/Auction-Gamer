@@ -1,0 +1,1449 @@
+{
+ "recorded_from": "AUCTION_GAMER_ANALYTICS.RAW CFAI views via app.analytics.dashboard (Phase 11D)",
+ "status": {
+  "state": "CONFIGURED",
+  "cortex": "CONFIGURED",
+  "questions": [
+   {
+    "id": "top_spender",
+    "text": "Which franchise spent the most?"
+   },
+   {
+    "id": "most_purse",
+    "text": "Which franchise has the most remaining purse?"
+   },
+   {
+    "id": "role_gaps",
+    "text": "Which player roles are underrepresented?"
+   },
+   {
+    "id": "competitive_lots",
+    "text": "Which lots attracted the strongest bidding competition?"
+   },
+   {
+    "id": "valuation_accuracy",
+    "text": "How accurate were CFAI valuation estimates?"
+   },
+   {
+    "id": "decision_patterns",
+    "text": "What patterns appear in CFAI bidding decisions?"
+   }
+  ]
+ },
+ "auctions": [
+  {
+   "auction_id": "77c04988-1690-4a09-bfcd-245fca015c86",
+   "name": "Recorded Solo auction",
+   "season_year": 2026,
+   "mode": "SOLO",
+   "status": "COMPLETED",
+   "ended_at": "2026-12-29T15:23:57.575448+00:00",
+   "lots": 369,
+   "sold_lots": 2
+  }
+ ],
+ "dashboard": {
+  "auction_id": "77c04988-1690-4a09-bfcd-245fca015c86",
+  "kpis": {
+   "AUCTION_ID": "77c04988-1690-4a09-bfcd-245fca015c86",
+   "SEASON_YEAR": 2026,
+   "AUCTION_MODE": "SOLO",
+   "RULE_MODE": "SIMULATION",
+   "AUCTION_STATUS": "COMPLETED",
+   "STARTED_AT": "2026-12-29T15:19:15.210858+00:00",
+   "ENDED_AT": "2026-12-29T15:23:57.575448+00:00",
+   "DURATION_SECONDS": 282,
+   "PARTICIPANTS": 10,
+   "HUMAN_PARTICIPANTS": 1,
+   "LOTS": 369,
+   "SOLD_LOTS": 2,
+   "UNSOLD_LOTS": 0,
+   "WITHDRAWN_LOTS": 367,
+   "LOTS_WITHOUT_RESULT": 0,
+   "TOTAL_SPEND_PAISE": 15750000000,
+   "AVG_SOLD_PRICE_PAISE": 7875000000,
+   "TOP_SOLD_PRICE_PAISE": 8000000000,
+   "BIDS": 55,
+   "HUMAN_BIDS": 13,
+   "AI_BIDS": 42,
+   "HUMAN_BID_SHARE": 0.2364,
+   "CONTESTED_LOTS": 2,
+   "CFAI_DECISIONS": 118
+  },
+  "franchises": [
+   {
+    "FRANCHISE_CODE": "CSK",
+    "CONTROLLER_TYPE": "AI",
+    "TOTAL_PURSE_PAISE": 125000000000,
+    "RETAINED_SPEND_PAISE": 81600000000,
+    "STARTING_PURSE_PAISE": 43400000000,
+    "SPENT_PAISE": 15750000000,
+    "REMAINING_PURSE_PAISE": 27650000000,
+    "RETAINED_COUNT": 16,
+    "SQUAD_COUNT": 18,
+    "OVERSEAS_COUNT": 6,
+    "AUCTION_BUYS": 2,
+    "AUCTION_SPEND_PAISE": 15750000000,
+    "PURSE_USED_RATIO": 0.3629,
+    "SPEND_RECONCILES": true,
+    "AVG_PRICE_PER_BUY_PAISE": 7875000000,
+    "RESERVE_OF_BUYS_PAISE": 4000000000,
+    "PREMIUM_OVER_RESERVE_PAISE": 11750000000,
+    "SPEND_TO_RESERVE_RATIO": 3.9375,
+    "CONTESTED_BUYS": 2
+   },
+   {
+    "FRANCHISE_CODE": "DC",
+    "CONTROLLER_TYPE": "AI",
+    "TOTAL_PURSE_PAISE": 125000000000,
+    "RETAINED_SPEND_PAISE": 103200000000,
+    "STARTING_PURSE_PAISE": 21800000000,
+    "SPENT_PAISE": 0,
+    "REMAINING_PURSE_PAISE": 21800000000,
+    "RETAINED_COUNT": 17,
+    "SQUAD_COUNT": 17,
+    "OVERSEAS_COUNT": 3,
+    "AUCTION_BUYS": 0,
+    "AUCTION_SPEND_PAISE": 0,
+    "PURSE_USED_RATIO": 0,
+    "SPEND_RECONCILES": true,
+    "AVG_PRICE_PER_BUY_PAISE": null,
+    "RESERVE_OF_BUYS_PAISE": null,
+    "PREMIUM_OVER_RESERVE_PAISE": null,
+    "SPEND_TO_RESERVE_RATIO": null,
+    "CONTESTED_BUYS": 0
+   },
+   {
+    "FRANCHISE_CODE": "GT",
+    "CONTROLLER_TYPE": "AI",
+    "TOTAL_PURSE_PAISE": 125000000000,
+    "RETAINED_SPEND_PAISE": 112100000000,
+    "STARTING_PURSE_PAISE": 12900000000,
+    "SPENT_PAISE": 0,
+    "REMAINING_PURSE_PAISE": 12900000000,
+    "RETAINED_COUNT": 20,
+    "SQUAD_COUNT": 20,
+    "OVERSEAS_COUNT": 4,
+    "AUCTION_BUYS": 0,
+    "AUCTION_SPEND_PAISE": 0,
+    "PURSE_USED_RATIO": 0,
+    "SPEND_RECONCILES": true,
+    "AVG_PRICE_PER_BUY_PAISE": null,
+    "RESERVE_OF_BUYS_PAISE": null,
+    "PREMIUM_OVER_RESERVE_PAISE": null,
+    "SPEND_TO_RESERVE_RATIO": null,
+    "CONTESTED_BUYS": 0
+   },
+   {
+    "FRANCHISE_CODE": "KKR",
+    "CONTROLLER_TYPE": "HUMAN",
+    "TOTAL_PURSE_PAISE": 125000000000,
+    "RETAINED_SPEND_PAISE": 60700000000,
+    "STARTING_PURSE_PAISE": 64300000000,
+    "SPENT_PAISE": 0,
+    "REMAINING_PURSE_PAISE": 64300000000,
+    "RETAINED_COUNT": 12,
+    "SQUAD_COUNT": 12,
+    "OVERSEAS_COUNT": 2,
+    "AUCTION_BUYS": 0,
+    "AUCTION_SPEND_PAISE": 0,
+    "PURSE_USED_RATIO": 0,
+    "SPEND_RECONCILES": true,
+    "AVG_PRICE_PER_BUY_PAISE": null,
+    "RESERVE_OF_BUYS_PAISE": null,
+    "PREMIUM_OVER_RESERVE_PAISE": null,
+    "SPEND_TO_RESERVE_RATIO": null,
+    "CONTESTED_BUYS": 0
+   },
+   {
+    "FRANCHISE_CODE": "LSG",
+    "CONTROLLER_TYPE": "AI",
+    "TOTAL_PURSE_PAISE": 125000000000,
+    "RETAINED_SPEND_PAISE": 102050000000,
+    "STARTING_PURSE_PAISE": 22950000000,
+    "SPENT_PAISE": 0,
+    "REMAINING_PURSE_PAISE": 22950000000,
+    "RETAINED_COUNT": 19,
+    "SQUAD_COUNT": 19,
+    "OVERSEAS_COUNT": 4,
+    "AUCTION_BUYS": 0,
+    "AUCTION_SPEND_PAISE": 0,
+    "PURSE_USED_RATIO": 0,
+    "SPEND_RECONCILES": true,
+    "AVG_PRICE_PER_BUY_PAISE": null,
+    "RESERVE_OF_BUYS_PAISE": null,
+    "PREMIUM_OVER_RESERVE_PAISE": null,
+    "SPEND_TO_RESERVE_RATIO": null,
+    "CONTESTED_BUYS": 0
+   },
+   {
+    "FRANCHISE_CODE": "MI",
+    "CONTROLLER_TYPE": "AI",
+    "TOTAL_PURSE_PAISE": 125000000000,
+    "RETAINED_SPEND_PAISE": 122250000000,
+    "STARTING_PURSE_PAISE": 2750000000,
+    "SPENT_PAISE": 0,
+    "REMAINING_PURSE_PAISE": 2750000000,
+    "RETAINED_COUNT": 20,
+    "SQUAD_COUNT": 20,
+    "OVERSEAS_COUNT": 7,
+    "AUCTION_BUYS": 0,
+    "AUCTION_SPEND_PAISE": 0,
+    "PURSE_USED_RATIO": 0,
+    "SPEND_RECONCILES": true,
+    "AVG_PRICE_PER_BUY_PAISE": null,
+    "RESERVE_OF_BUYS_PAISE": null,
+    "PREMIUM_OVER_RESERVE_PAISE": null,
+    "SPEND_TO_RESERVE_RATIO": null,
+    "CONTESTED_BUYS": 0
+   },
+   {
+    "FRANCHISE_CODE": "PBKS",
+    "CONTROLLER_TYPE": "AI",
+    "TOTAL_PURSE_PAISE": 125000000000,
+    "RETAINED_SPEND_PAISE": 113500000000,
+    "STARTING_PURSE_PAISE": 11500000000,
+    "SPENT_PAISE": 0,
+    "REMAINING_PURSE_PAISE": 11500000000,
+    "RETAINED_COUNT": 21,
+    "SQUAD_COUNT": 21,
+    "OVERSEAS_COUNT": 6,
+    "AUCTION_BUYS": 0,
+    "AUCTION_SPEND_PAISE": 0,
+    "PURSE_USED_RATIO": 0,
+    "SPEND_RECONCILES": true,
+    "AVG_PRICE_PER_BUY_PAISE": null,
+    "RESERVE_OF_BUYS_PAISE": null,
+    "PREMIUM_OVER_RESERVE_PAISE": null,
+    "SPEND_TO_RESERVE_RATIO": null,
+    "CONTESTED_BUYS": 0
+   },
+   {
+    "FRANCHISE_CODE": "RCB",
+    "CONTROLLER_TYPE": "AI",
+    "TOTAL_PURSE_PAISE": 125000000000,
+    "RETAINED_SPEND_PAISE": 108600000000,
+    "STARTING_PURSE_PAISE": 16400000000,
+    "SPENT_PAISE": 0,
+    "REMAINING_PURSE_PAISE": 16400000000,
+    "RETAINED_COUNT": 17,
+    "SQUAD_COUNT": 17,
+    "OVERSEAS_COUNT": 6,
+    "AUCTION_BUYS": 0,
+    "AUCTION_SPEND_PAISE": 0,
+    "PURSE_USED_RATIO": 0,
+    "SPEND_RECONCILES": true,
+    "AVG_PRICE_PER_BUY_PAISE": null,
+    "RESERVE_OF_BUYS_PAISE": null,
+    "PREMIUM_OVER_RESERVE_PAISE": null,
+    "SPEND_TO_RESERVE_RATIO": null,
+    "CONTESTED_BUYS": 0
+   },
+   {
+    "FRANCHISE_CODE": "RR",
+    "CONTROLLER_TYPE": "AI",
+    "TOTAL_PURSE_PAISE": 125000000000,
+    "RETAINED_SPEND_PAISE": 108950000000,
+    "STARTING_PURSE_PAISE": 16050000000,
+    "SPENT_PAISE": 0,
+    "REMAINING_PURSE_PAISE": 16050000000,
+    "RETAINED_COUNT": 16,
+    "SQUAD_COUNT": 16,
+    "OVERSEAS_COUNT": 7,
+    "AUCTION_BUYS": 0,
+    "AUCTION_SPEND_PAISE": 0,
+    "PURSE_USED_RATIO": 0,
+    "SPEND_RECONCILES": true,
+    "AVG_PRICE_PER_BUY_PAISE": null,
+    "RESERVE_OF_BUYS_PAISE": null,
+    "PREMIUM_OVER_RESERVE_PAISE": null,
+    "SPEND_TO_RESERVE_RATIO": null,
+    "CONTESTED_BUYS": 0
+   },
+   {
+    "FRANCHISE_CODE": "SRH",
+    "CONTROLLER_TYPE": "AI",
+    "TOTAL_PURSE_PAISE": 125000000000,
+    "RETAINED_SPEND_PAISE": 99500000000,
+    "STARTING_PURSE_PAISE": 25500000000,
+    "SPENT_PAISE": 0,
+    "REMAINING_PURSE_PAISE": 25500000000,
+    "RETAINED_COUNT": 15,
+    "SQUAD_COUNT": 15,
+    "OVERSEAS_COUNT": 6,
+    "AUCTION_BUYS": 0,
+    "AUCTION_SPEND_PAISE": 0,
+    "PURSE_USED_RATIO": 0,
+    "SPEND_RECONCILES": true,
+    "AVG_PRICE_PER_BUY_PAISE": null,
+    "RESERVE_OF_BUYS_PAISE": null,
+    "PREMIUM_OVER_RESERVE_PAISE": null,
+    "SPEND_TO_RESERVE_RATIO": null,
+    "CONTESTED_BUYS": 0
+   }
+  ],
+  "squads": [
+   {
+    "FRANCHISE_CODE": "CSK",
+    "PRIMARY_ROLE": "ALL_ROUNDER",
+    "PLAYER_COUNT": 3,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 3,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "CSK",
+    "PRIMARY_ROLE": "BATTER",
+    "PLAYER_COUNT": 4,
+    "OVERSEAS_COUNT": 3,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 2,
+    "CARRY_OVERS": 2,
+    "AUCTION_SPEND_PAISE": 15750000000
+   },
+   {
+    "FRANCHISE_CODE": "CSK",
+    "PRIMARY_ROLE": "BOWLER",
+    "PLAYER_COUNT": 6,
+    "OVERSEAS_COUNT": 2,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 6,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "CSK",
+    "PRIMARY_ROLE": "UNKNOWN",
+    "PLAYER_COUNT": 4,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 4,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "CSK",
+    "PRIMARY_ROLE": "WICKETKEEPER",
+    "PLAYER_COUNT": 1,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 1,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 1,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "DC",
+    "PRIMARY_ROLE": "ALL_ROUNDER",
+    "PLAYER_COUNT": 7,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 7,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "DC",
+    "PRIMARY_ROLE": "BATTER",
+    "PLAYER_COUNT": 1,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 1,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "DC",
+    "PRIMARY_ROLE": "BOWLER",
+    "PLAYER_COUNT": 4,
+    "OVERSEAS_COUNT": 2,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 4,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "DC",
+    "PRIMARY_ROLE": "UNKNOWN",
+    "PLAYER_COUNT": 4,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 4,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "DC",
+    "PRIMARY_ROLE": "WICKETKEEPER",
+    "PLAYER_COUNT": 1,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 1,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 1,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "GT",
+    "PRIMARY_ROLE": "ALL_ROUNDER",
+    "PLAYER_COUNT": 5,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 5,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "GT",
+    "PRIMARY_ROLE": "BATTER",
+    "PLAYER_COUNT": 1,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 1,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "GT",
+    "PRIMARY_ROLE": "BOWLER",
+    "PLAYER_COUNT": 6,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 6,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "GT",
+    "PRIMARY_ROLE": "UNKNOWN",
+    "PLAYER_COUNT": 5,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 5,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "GT",
+    "PRIMARY_ROLE": "WICKETKEEPER",
+    "PLAYER_COUNT": 3,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 3,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 3,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "KKR",
+    "PRIMARY_ROLE": "ALL_ROUNDER",
+    "PLAYER_COUNT": 1,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 1,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "KKR",
+    "PRIMARY_ROLE": "BATTER",
+    "PLAYER_COUNT": 4,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 4,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "KKR",
+    "PRIMARY_ROLE": "BOWLER",
+    "PLAYER_COUNT": 2,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 2,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "KKR",
+    "PRIMARY_ROLE": "UNKNOWN",
+    "PLAYER_COUNT": 5,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 5,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "LSG",
+    "PRIMARY_ROLE": "ALL_ROUNDER",
+    "PLAYER_COUNT": 3,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 3,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "LSG",
+    "PRIMARY_ROLE": "BATTER",
+    "PLAYER_COUNT": 4,
+    "OVERSEAS_COUNT": 2,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 4,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "LSG",
+    "PRIMARY_ROLE": "BOWLER",
+    "PLAYER_COUNT": 4,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 4,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "LSG",
+    "PRIMARY_ROLE": "UNKNOWN",
+    "PLAYER_COUNT": 8,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 8,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "MI",
+    "PRIMARY_ROLE": "ALL_ROUNDER",
+    "PLAYER_COUNT": 6,
+    "OVERSEAS_COUNT": 3,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 6,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "MI",
+    "PRIMARY_ROLE": "BATTER",
+    "PLAYER_COUNT": 1,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 1,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "MI",
+    "PRIMARY_ROLE": "BOWLER",
+    "PLAYER_COUNT": 5,
+    "OVERSEAS_COUNT": 2,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 5,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "MI",
+    "PRIMARY_ROLE": "UNKNOWN",
+    "PLAYER_COUNT": 6,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 6,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "MI",
+    "PRIMARY_ROLE": "WICKETKEEPER",
+    "PLAYER_COUNT": 2,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 2,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 2,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "PBKS",
+    "PRIMARY_ROLE": "ALL_ROUNDER",
+    "PLAYER_COUNT": 7,
+    "OVERSEAS_COUNT": 3,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 7,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "PBKS",
+    "PRIMARY_ROLE": "BATTER",
+    "PLAYER_COUNT": 4,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 4,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "PBKS",
+    "PRIMARY_ROLE": "BOWLER",
+    "PLAYER_COUNT": 6,
+    "OVERSEAS_COUNT": 2,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 6,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "PBKS",
+    "PRIMARY_ROLE": "UNKNOWN",
+    "PLAYER_COUNT": 3,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 3,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "PBKS",
+    "PRIMARY_ROLE": "WICKETKEEPER",
+    "PLAYER_COUNT": 1,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 1,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 1,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "RCB",
+    "PRIMARY_ROLE": "ALL_ROUNDER",
+    "PLAYER_COUNT": 5,
+    "OVERSEAS_COUNT": 3,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 5,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "RCB",
+    "PRIMARY_ROLE": "BATTER",
+    "PLAYER_COUNT": 1,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 1,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "RCB",
+    "PRIMARY_ROLE": "BOWLER",
+    "PLAYER_COUNT": 6,
+    "OVERSEAS_COUNT": 2,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 6,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "RCB",
+    "PRIMARY_ROLE": "UNKNOWN",
+    "PLAYER_COUNT": 3,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 3,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "RCB",
+    "PRIMARY_ROLE": "WICKETKEEPER",
+    "PLAYER_COUNT": 2,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 2,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 2,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "RR",
+    "PRIMARY_ROLE": "ALL_ROUNDER",
+    "PLAYER_COUNT": 2,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 2,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "RR",
+    "PRIMARY_ROLE": "BATTER",
+    "PLAYER_COUNT": 2,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 2,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "RR",
+    "PRIMARY_ROLE": "BOWLER",
+    "PLAYER_COUNT": 4,
+    "OVERSEAS_COUNT": 3,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 4,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "RR",
+    "PRIMARY_ROLE": "UNKNOWN",
+    "PLAYER_COUNT": 7,
+    "OVERSEAS_COUNT": 2,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 7,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "RR",
+    "PRIMARY_ROLE": "WICKETKEEPER",
+    "PLAYER_COUNT": 1,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 1,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 1,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "SRH",
+    "PRIMARY_ROLE": "ALL_ROUNDER",
+    "PLAYER_COUNT": 4,
+    "OVERSEAS_COUNT": 2,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 4,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "SRH",
+    "PRIMARY_ROLE": "BATTER",
+    "PLAYER_COUNT": 1,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 1,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "SRH",
+    "PRIMARY_ROLE": "BOWLER",
+    "PLAYER_COUNT": 3,
+    "OVERSEAS_COUNT": 1,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 3,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "SRH",
+    "PRIMARY_ROLE": "UNKNOWN",
+    "PLAYER_COUNT": 6,
+    "OVERSEAS_COUNT": 3,
+    "WICKETKEEPER_COUNT": 0,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 6,
+    "AUCTION_SPEND_PAISE": 0
+   },
+   {
+    "FRANCHISE_CODE": "SRH",
+    "PRIMARY_ROLE": "WICKETKEEPER",
+    "PLAYER_COUNT": 1,
+    "OVERSEAS_COUNT": 0,
+    "WICKETKEEPER_COUNT": 1,
+    "AUCTION_BUYS": 0,
+    "CARRY_OVERS": 1,
+    "AUCTION_SPEND_PAISE": 0
+   }
+  ],
+  "lots": [
+   {
+    "LOT_NUMBER": 1,
+    "ROUND": 1,
+    "PLAYER_NAME": "Devon Conway",
+    "PRIMARY_ROLE": "BATTER",
+    "IS_OVERSEAS": true,
+    "RESERVE_PRICE_PAISE": 2000000000,
+    "OUTCOME": "SOLD",
+    "BUYER_FRANCHISE_CODE": "CSK",
+    "FINAL_PRICE_PAISE": 8000000000,
+    "BID_COUNT": 28,
+    "BIDDING_FRANCHISES": 8,
+    "HUMAN_BIDS": 1,
+    "AI_BIDS": 27,
+    "IS_CONTESTED": true,
+    "PRICE_TO_RESERVE_RATIO": 4,
+    "CFAI_DECISIONS": 72
+   },
+   {
+    "LOT_NUMBER": 2,
+    "ROUND": 1,
+    "PLAYER_NAME": "Jake Fraser-McGurk",
+    "PRIMARY_ROLE": "BATTER",
+    "IS_OVERSEAS": true,
+    "RESERVE_PRICE_PAISE": 2000000000,
+    "OUTCOME": "SOLD",
+    "BUYER_FRANCHISE_CODE": "CSK",
+    "FINAL_PRICE_PAISE": 7750000000,
+    "BID_COUNT": 27,
+    "BIDDING_FRANCHISES": 6,
+    "HUMAN_BIDS": 12,
+    "AI_BIDS": 15,
+    "IS_CONTESTED": true,
+    "PRICE_TO_RESERVE_RATIO": 3.875,
+    "CFAI_DECISIONS": 46
+   }
+  ],
+  "alignment": [
+   {
+    "PROFILE_CODE": "AGGRESSIVE_BIDDER",
+    "DECISION_ALIGNMENT": "BID_AND_WON",
+    "DECISIONS": 7
+   },
+   {
+    "PROFILE_CODE": "AGGRESSIVE_BIDDER",
+    "DECISION_ALIGNMENT": "BID_SOLD_ELSEWHERE",
+    "DECISIONS": 5
+   },
+   {
+    "PROFILE_CODE": "AGGRESSIVE_BIDDER",
+    "DECISION_ALIGNMENT": "PASSED_BUT_WON",
+    "DECISIONS": 3
+   },
+   {
+    "PROFILE_CODE": "AGGRESSIVE_BIDDER",
+    "DECISION_ALIGNMENT": "PASSED_SOLD_ELSEWHERE",
+    "DECISIONS": 7
+   },
+   {
+    "PROFILE_CODE": "BALANCED_FRANCHISE",
+    "DECISION_ALIGNMENT": "BID_SOLD_ELSEWHERE",
+    "DECISIONS": 12
+   },
+   {
+    "PROFILE_CODE": "BALANCED_FRANCHISE",
+    "DECISION_ALIGNMENT": "PASSED_SOLD_ELSEWHERE",
+    "DECISIONS": 7
+   },
+   {
+    "PROFILE_CODE": "BOWLING_SPECIALIST",
+    "DECISION_ALIGNMENT": "BID_SOLD_ELSEWHERE",
+    "DECISIONS": 6
+   },
+   {
+    "PROFILE_CODE": "BOWLING_SPECIALIST",
+    "DECISION_ALIGNMENT": "PASSED_SOLD_ELSEWHERE",
+    "DECISIONS": 14
+   },
+   {
+    "PROFILE_CODE": "DATA_DRIVEN_BIDDER",
+    "DECISION_ALIGNMENT": "PASSED_SOLD_ELSEWHERE",
+    "DECISIONS": 12
+   },
+   {
+    "PROFILE_CODE": "STRATEGIC_BUYER",
+    "DECISION_ALIGNMENT": "PASSED_SOLD_ELSEWHERE",
+    "DECISIONS": 12
+   },
+   {
+    "PROFILE_CODE": "YOUNG_TALENT_HUNTER",
+    "DECISION_ALIGNMENT": "BID_SOLD_ELSEWHERE",
+    "DECISIONS": 12
+   },
+   {
+    "PROFILE_CODE": "YOUNG_TALENT_HUNTER",
+    "DECISION_ALIGNMENT": "PASSED_SOLD_ELSEWHERE",
+    "DECISIONS": 21
+   }
+  ],
+  "valuations": [
+   {
+    "PLAYER_NAME": "Devon Conway",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "AGGRESSIVE_BIDDER",
+    "DECISION_FRANCHISE_CODE": "RCB",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 9000000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 6560000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 8000000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": -1000000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Devon Conway",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "AGGRESSIVE_BIDDER",
+    "DECISION_FRANCHISE_CODE": "CSK",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 0,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 0,
+    "OBSERVED_FINAL_PRICE_PAISE": 8000000000,
+    "OBSERVED_WON_LOT": true,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": 8000000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Devon Conway",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "BALANCED_FRANCHISE",
+    "DECISION_FRANCHISE_CODE": "LSG",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 8100000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 6885000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 8000000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": -100000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Devon Conway",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "BOWLING_SPECIALIST",
+    "DECISION_FRANCHISE_CODE": "RR",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 7500000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 4725000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 8000000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": 500000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Devon Conway",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "BOWLING_SPECIALIST",
+    "DECISION_FRANCHISE_CODE": "DC",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 7500000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 6540000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 8000000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": 500000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Devon Conway",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "DATA_DRIVEN_BIDDER",
+    "DECISION_FRANCHISE_CODE": "MI",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 7500000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 825000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 8000000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": 500000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Devon Conway",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "STRATEGIC_BUYER",
+    "DECISION_FRANCHISE_CODE": "PBKS",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 6900000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 2300000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 8000000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": 1100000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Devon Conway",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "YOUNG_TALENT_HUNTER",
+    "DECISION_FRANCHISE_CODE": "SRH",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 7500000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 7470000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 8000000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": 500000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Devon Conway",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "YOUNG_TALENT_HUNTER",
+    "DECISION_FRANCHISE_CODE": "GT",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 7500000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 3870000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 8000000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": 500000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Jake Fraser-McGurk",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "AGGRESSIVE_BIDDER",
+    "DECISION_FRANCHISE_CODE": "CSK",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 0,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 0,
+    "OBSERVED_FINAL_PRICE_PAISE": 7750000000,
+    "OBSERVED_WON_LOT": true,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": 7750000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Jake Fraser-McGurk",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "AGGRESSIVE_BIDDER",
+    "DECISION_FRANCHISE_CODE": "RCB",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 9000000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 6560000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 7750000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": -1250000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Jake Fraser-McGurk",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "BALANCED_FRANCHISE",
+    "DECISION_FRANCHISE_CODE": "LSG",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 8100000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 6885000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 7750000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": -350000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Jake Fraser-McGurk",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "BOWLING_SPECIALIST",
+    "DECISION_FRANCHISE_CODE": "DC",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 7500000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 6540000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 7750000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": 250000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Jake Fraser-McGurk",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "BOWLING_SPECIALIST",
+    "DECISION_FRANCHISE_CODE": "RR",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 7500000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 4725000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 7750000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": 250000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Jake Fraser-McGurk",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "DATA_DRIVEN_BIDDER",
+    "DECISION_FRANCHISE_CODE": "MI",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 7500000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 825000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 7750000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": 250000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Jake Fraser-McGurk",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "STRATEGIC_BUYER",
+    "DECISION_FRANCHISE_CODE": "PBKS",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 6900000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 2300000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 7750000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": 850000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Jake Fraser-McGurk",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "YOUNG_TALENT_HUNTER",
+    "DECISION_FRANCHISE_CODE": "SRH",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 9375000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 7470000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 7750000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": -1625000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   },
+   {
+    "PLAYER_NAME": "Jake Fraser-McGurk",
+    "PRIMARY_ROLE": "BATTER",
+    "PROFILE_CODE": "YOUNG_TALENT_HUNTER",
+    "DECISION_FRANCHISE_CODE": "GT",
+    "ACTION": "PASS",
+    "PREDICTED_VALUATION_PAISE": 9375000000,
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE": 3870000000,
+    "OBSERVED_FINAL_PRICE_PAISE": 7750000000,
+    "OBSERVED_WON_LOT": false,
+    "PRICE_MINUS_PREDICTED_VALUATION_PAISE": -1625000000,
+    "PRICE_WITHIN_PREDICTED_MAX": false
+   }
+  ],
+  "profiles": [
+   {
+    "PROFILE_CODE": "AGGRESSIVE_BIDDER",
+    "FRANCHISES": 2,
+    "DECISIONS": 22,
+    "BID_DECISIONS": 12,
+    "PASS_DECISIONS": 10,
+    "ACCEPTED_BIDS": 12,
+    "UNACCEPTED_BIDS": 0,
+    "LOTS_EVALUATED": 2,
+    "SOLD_LOTS_EVALUATED": 2,
+    "LOTS_WON": 2,
+    "AVG_PREDICTED_VALUATION_PAISE": 7772727273,
+    "VALUATION_ERROR_SAMPLES": 22,
+    "MEAN_ABS_VALUATION_ERROR_PAISE": 2000000000
+   },
+   {
+    "PROFILE_CODE": "BALANCED_FRANCHISE",
+    "FRANCHISES": 1,
+    "DECISIONS": 19,
+    "BID_DECISIONS": 12,
+    "PASS_DECISIONS": 7,
+    "ACCEPTED_BIDS": 12,
+    "UNACCEPTED_BIDS": 0,
+    "LOTS_EVALUATED": 2,
+    "SOLD_LOTS_EVALUATED": 2,
+    "LOTS_WON": 0,
+    "AVG_PREDICTED_VALUATION_PAISE": 8100000000,
+    "VALUATION_ERROR_SAMPLES": 19,
+    "MEAN_ABS_VALUATION_ERROR_PAISE": 244736842
+   },
+   {
+    "PROFILE_CODE": "BOWLING_SPECIALIST",
+    "FRANCHISES": 2,
+    "DECISIONS": 20,
+    "BID_DECISIONS": 6,
+    "PASS_DECISIONS": 14,
+    "ACCEPTED_BIDS": 6,
+    "UNACCEPTED_BIDS": 0,
+    "LOTS_EVALUATED": 2,
+    "SOLD_LOTS_EVALUATED": 2,
+    "LOTS_WON": 0,
+    "AVG_PREDICTED_VALUATION_PAISE": 7500000000,
+    "VALUATION_ERROR_SAMPLES": 20,
+    "MEAN_ABS_VALUATION_ERROR_PAISE": 450000000
+   },
+   {
+    "PROFILE_CODE": "DATA_DRIVEN_BIDDER",
+    "FRANCHISES": 1,
+    "DECISIONS": 12,
+    "BID_DECISIONS": 0,
+    "PASS_DECISIONS": 12,
+    "ACCEPTED_BIDS": 0,
+    "UNACCEPTED_BIDS": 0,
+    "LOTS_EVALUATED": 2,
+    "SOLD_LOTS_EVALUATED": 2,
+    "LOTS_WON": 0,
+    "AVG_PREDICTED_VALUATION_PAISE": 7500000000,
+    "VALUATION_ERROR_SAMPLES": 12,
+    "MEAN_ABS_VALUATION_ERROR_PAISE": 416666667
+   },
+   {
+    "PROFILE_CODE": "STRATEGIC_BUYER",
+    "FRANCHISES": 1,
+    "DECISIONS": 12,
+    "BID_DECISIONS": 0,
+    "PASS_DECISIONS": 12,
+    "ACCEPTED_BIDS": 0,
+    "UNACCEPTED_BIDS": 0,
+    "LOTS_EVALUATED": 2,
+    "SOLD_LOTS_EVALUATED": 2,
+    "LOTS_WON": 0,
+    "AVG_PREDICTED_VALUATION_PAISE": 6900000000,
+    "VALUATION_ERROR_SAMPLES": 12,
+    "MEAN_ABS_VALUATION_ERROR_PAISE": 1016666667
+   },
+   {
+    "PROFILE_CODE": "YOUNG_TALENT_HUNTER",
+    "FRANCHISES": 2,
+    "DECISIONS": 33,
+    "BID_DECISIONS": 12,
+    "PASS_DECISIONS": 21,
+    "ACCEPTED_BIDS": 12,
+    "UNACCEPTED_BIDS": 0,
+    "LOTS_EVALUATED": 2,
+    "SOLD_LOTS_EVALUATED": 2,
+    "LOTS_WON": 0,
+    "AVG_PREDICTED_VALUATION_PAISE": 8465909091,
+    "VALUATION_ERROR_SAMPLES": 33,
+    "MEAN_ABS_VALUATION_ERROR_PAISE": 1079545455
+   }
+  ],
+  "labels": {
+   "observed": "Historical facts from accepted auction results",
+   "predicted": "CFAI model estimates recorded at decision time",
+   "predicted_fields": [
+    "PREDICTED_VALUATION_PAISE",
+    "PREDICTED_MAX_JUSTIFIED_BID_PAISE",
+    "AVG_PREDICTED_VALUATION_PAISE"
+   ]
+  },
+  "sample": {
+   "auctions": 1,
+   "note": "One auction is a single observation. Comparisons are descriptive, not statistically significant."
+  }
+ },
+ "insights": {
+  "top_spender": {
+   "question_id": "top_spender",
+   "question": "Which franchise spent the most?",
+   "answer": "CSK spent the most: Rs 15.75 crore.",
+   "answer_source": "COMPUTED",
+   "facts": [
+    {
+     "franchise": "CSK",
+     "spent_paise": 15750000000
+    },
+    {
+     "franchise": "DC",
+     "spent_paise": 0
+    },
+    {
+     "franchise": "GT",
+     "spent_paise": 0
+    },
+    {
+     "franchise": "KKR",
+     "spent_paise": 0
+    },
+    {
+     "franchise": "LSG",
+     "spent_paise": 0
+    },
+    {
+     "franchise": "MI",
+     "spent_paise": 0
+    },
+    {
+     "franchise": "PBKS",
+     "spent_paise": 0
+    },
+    {
+     "franchise": "RCB",
+     "spent_paise": 0
+    },
+    {
+     "franchise": "RR",
+     "spent_paise": 0
+    },
+    {
+     "franchise": "SRH",
+     "spent_paise": 0
+    }
+   ],
+   "narrative": "The Chennai Super Kings (CSK) franchise spent the most, with a total of Rs 15.75 crore. This is the only non-zero expenditure among the listed franchises. All other franchises, including Delhi Capitals (DC), Gujarat Titans (GT), Kolkata Knight Riders (KKR), Lucknow Super Giants (LSG), Mumbai Indians (MI), Punjab Kings (PBKS), Royal Challengers Bangalore (RCB), Rajasthan Royals (RR), and Sunrisers Hyderabad (SRH), spent zero rupees.",
+   "cortex": {
+    "state": "OK",
+    "model": "llama3.1-8b"
+   }
+  },
+  "most_purse": {
+   "question_id": "most_purse",
+   "question": "Which franchise has the most remaining purse?",
+   "answer": "KKR has the most remaining purse: Rs 64.30 crore.",
+   "answer_source": "COMPUTED",
+   "facts": [
+    {
+     "franchise": "KKR",
+     "remaining_purse_paise": 64300000000
+    },
+    {
+     "franchise": "CSK",
+     "remaining_purse_paise": 27650000000
+    },
+    {
+     "franchise": "SRH",
+     "remaining_purse_paise": 25500000000
+    },
+    {
+     "franchise": "LSG",
+     "remaining_purse_paise": 22950000000
+    },
+    {
+     "franchise": "DC",
+     "remaining_purse_paise": 21800000000
+    },
+    {
+     "franchise": "RCB",
+     "remaining_purse_paise": 16400000000
+    },
+    {
+     "franchise": "RR",
+     "remaining_purse_paise": 16050000000
+    },
+    {
+     "franchise": "GT",
+     "remaining_purse_paise": 12900000000
+    },
+    {
+     "franchise": "PBKS",
+     "remaining_purse_paise": 11500000000
+    },
+    {
+     "franchise": "MI",
+     "remaining_purse_paise": 2750000000
+    }
+   ],
+   "narrative": "The Kolkata Knight Riders (KKR) franchise has the most remaining purse with Rs 64.30 crore. This is more than the remaining purse of the Chennai Super Kings (CSK) franchise, which is Rs 27.65 crore.",
+   "cortex": {
+    "state": "OK",
+    "model": "llama3.1-8b"
+   }
+  },
+  "role_gaps": {
+   "question_id": "role_gaps",
+   "question": "Which player roles are underrepresented?",
+   "answer": "WICKETKEEPER is the least represented role across all squads with 12 players.",
+   "answer_source": "COMPUTED",
+   "facts": [
+    {
+     "role": "WICKETKEEPER",
+     "players": 12
+    },
+    {
+     "role": "BATTER",
+     "players": 23
+    },
+    {
+     "role": "ALL_ROUNDER",
+     "players": 43
+    },
+    {
+     "role": "BOWLER",
+     "players": 46
+    },
+    {
+     "role": "UNKNOWN",
+     "players": 51
+    }
+   ],
+   "narrative": "WICKETKEEPER is the least represented role with 12 players. BATTER is the second least represented role with 23 players. The roles of BOWLER and ALL_ROUNDER are the most represented with 46 and 43 players respectively.",
+   "cortex": {
+    "state": "OK",
+    "model": "llama3.1-8b"
+   }
+  },
+  "competitive_lots": {
+   "question_id": "competitive_lots",
+   "question": "Which lots attracted the strongest bidding competition?",
+   "answer": "Devon Conway drew the strongest competition: 28 bids from 8 franchises.",
+   "answer_source": "COMPUTED",
+   "facts": [
+    {
+     "player": "Devon Conway",
+     "bids": 28,
+     "bidding_franchises": 8,
+     "outcome": "SOLD",
+     "final_price_paise": 8000000000
+    },
+    {
+     "player": "Jake Fraser-McGurk",
+     "bids": 27,
+     "bidding_franchises": 6,
+     "outcome": "SOLD",
+     "final_price_paise": 7750000000
+    }
+   ],
+   "narrative": "Devon Conway attracted the strongest bidding competition with 28 bids from 8 franchises. He was the only player to receive bids from 8 franchises. Jake Fraser-McGurk received 27 bids from 6 franchises.",
+   "cortex": {
+    "state": "OK",
+    "model": "llama3.1-8b"
+   }
+  },
+  "valuation_accuracy": {
+   "question_id": "valuation_accuracy",
+   "question": "How accurate were CFAI valuation estimates?",
+   "answer": "BALANCED_FRANCHISE had the smallest mean absolute gap between predicted valuation and observed price (Rs 0.24 crore over 19 estimates). This is one auction, not a significant result.",
+   "answer_source": "COMPUTED",
+   "facts": [
+    {
+     "profile": "BALANCED_FRANCHISE",
+     "samples": 19,
+     "mean_abs_error_paise": 244736842
+    },
+    {
+     "profile": "DATA_DRIVEN_BIDDER",
+     "samples": 12,
+     "mean_abs_error_paise": 416666667
+    },
+    {
+     "profile": "BOWLING_SPECIALIST",
+     "samples": 20,
+     "mean_abs_error_paise": 450000000
+    },
+    {
+     "profile": "STRATEGIC_BUYER",
+     "samples": 12,
+     "mean_abs_error_paise": 1016666667
+    },
+    {
+     "profile": "YOUNG_TALENT_HUNTER",
+     "samples": 33,
+     "mean_abs_error_paise": 1079545455
+    },
+    {
+     "profile": "AGGRESSIVE_BIDDER",
+     "samples": 22,
+     "mean_abs_error_paise": 2000000000
+    }
+   ],
+   "narrative": "BALANCED_FRANCHISE had the smallest mean absolute gap between predicted valuation and observed price at Rs 0.24 crore over 19 estimates. This was the lowest among the six CFAI valuation profiles. The other profiles had mean absolute errors ranging from 0.42 to 2.0 crore.",
+   "cortex": {
+    "state": "OK",
+    "model": "llama3.1-8b"
+   }
+  },
+  "decision_patterns": {
+   "question_id": "decision_patterns",
+   "question": "What patterns appear in CFAI bidding decisions?",
+   "answer": "The most common CFAI pattern was PASSED_SOLD_ELSEWHERE (73 of 118 decisions).",
+   "answer_source": "COMPUTED",
+   "facts": [
+    {
+     "alignment": "BID_AND_WON",
+     "decisions": 7
+    },
+    {
+     "alignment": "BID_SOLD_ELSEWHERE",
+     "decisions": 35
+    },
+    {
+     "alignment": "PASSED_BUT_WON",
+     "decisions": 3
+    },
+    {
+     "alignment": "PASSED_SOLD_ELSEWHERE",
+     "decisions": 73
+    }
+   ],
+   "narrative": "In the simulated auction, the most common CFAI bidding decision was PASSED_SOLD_ELSEWHERE, occurring 73 times. This was followed by BID_SOLD_ELSEWHERE, which happened 35 times. The least common decision was BID_AND_WON, which occurred 7 times.",
+   "cortex": {
+    "state": "OK",
+    "model": "llama3.1-8b"
+   }
+  }
+ }
+}

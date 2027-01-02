@@ -62,6 +62,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "/api/v1/auction-rulesets",
             "/api/v1/simulation",
             "/api/v1/tournaments",
+            "/api/v1/analytics",
         )
         if request.url.path.startswith(no_store):
             response.headers["Cache-Control"] = "no-store"
